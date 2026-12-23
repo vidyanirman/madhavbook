@@ -145,6 +145,28 @@
 .menu-style-add:hover{background:#d77c4d;transform:translateY(-1px)}
 @media(max-width:600px){.menu-style-row{gap:7px;padding:10px 8px;min-height:50px}.menu-style-number{flex-basis:24px;font-size:8px}.menu-style-name{font-size:11px}.menu-style-action{gap:7px}.menu-style-price{font-size:12px}.menu-style-add{padding:7px 9px;font-size:9px}}
 
+
+/* Keep the sticky header fully inside the page on every screen */
+.nav.wrap{
+  box-sizing:border-box;
+  width:min(1160px,calc(100% - 30px));
+  max-width:1160px;
+  margin-left:auto;
+  margin-right:auto;
+  padding-left:clamp(10px,2vw,24px);
+  padding-right:clamp(10px,2vw,24px);
+  gap:12px;
+}
+.nav .brand{min-width:0;flex-shrink:1}
+.nav .header-cart{flex-shrink:0}
+@media(max-width:600px){
+  .nav.wrap{width:calc(100% - 20px);padding-left:10px;padding-right:10px;gap:8px}
+  .nav .brand{gap:7px}
+  .nav .brandmark{flex:0 0 34px;width:34px;height:34px}
+  .nav .brand b{font-size:11px;letter-spacing:1.2px}
+  .nav .brand small{font-size:7px;letter-spacing:1px}
+  .nav .header-cart{padding:0 9px}
+}
 </style>
 </head>
 <body>
