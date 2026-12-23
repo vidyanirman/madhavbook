@@ -214,6 +214,57 @@ header.nav .brand small{
   header.nav .brand small{font-size:6px;letter-spacing:.8px}
 }
 
+
+/* Premium dark collection portals */
+.portal-grid{gap:18px}
+.portal{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:154px;padding:20px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(145deg,#1d352c 0%,#14271f 58%,#101f1a 100%);
+  color:#f7f3e9;border:1px solid rgba(201,170,112,.25);
+  border-radius:14px;
+  box-shadow:0 12px 28px rgba(16,31,25,.12);
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.portal:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 100% 0%,rgba(190,157,99,.18),transparent 52%);
+}
+.portal:after{
+  content:"";position:absolute;left:20px;right:20px;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,#c7a66b,transparent);opacity:.8;
+}
+.portal:hover{
+  transform:translateY(-5px);
+  border-color:rgba(214,184,126,.65);
+  box-shadow:0 18px 38px rgba(16,31,25,.22),0 0 22px rgba(177,145,88,.12);
+}
+.portal-num{color:#c9ad79;font-size:9px;font-weight:700;letter-spacing:1.8px}
+.portal-foot{position:relative;z-index:1;gap:12px;align-items:center;padding:28px 0 0}
+.portal-foot h3{color:#fffaf0;font-size:24px;letter-spacing:.1px;margin:0 0 7px}
+.portal-foot p{color:#bdc9bf;font-size:10px;line-height:1.6;max-width:190px}
+.round-arrow{
+  flex:0 0 38px;width:38px;height:38px;
+  color:#e7d2a7;border:1px solid rgba(214,184,126,.42);
+  background:rgba(255,255,255,.055);font-size:17px;
+  transition:background .2s ease,transform .2s ease,border-color .2s ease;
+}
+.portal:hover .round-arrow{background:#c7a66b;color:#14271f;border-color:#c7a66b;transform:translate(2px,-2px)}
+.portal-books{background:linear-gradient(145deg,#203d32,#14271f 72%)}
+.portal-notebooks{background:linear-gradient(145deg,#263b36,#142722 72%)}
+.portal-pens{background:linear-gradient(145deg,#3a3028,#211f1a 72%)}
+.portal-play{background:linear-gradient(145deg,#283b32,#15271f 72%)}
+@media(max-width:600px){
+  .portal-grid{gap:11px}
+  .portal{min-height:142px;padding:14px;border-radius:12px}
+  .portal:after{left:14px;right:14px}
+  .portal-foot{padding-top:22px;gap:7px}
+  .portal-foot h3{font-size:18px}
+  .portal-foot p{font-size:8px;line-height:1.5}
+  .round-arrow{width:30px;height:30px;flex-basis:30px;font-size:14px}
+}
+
 </style>
 </head>
 <body>
