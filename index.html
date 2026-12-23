@@ -91,6 +91,13 @@
 @media(max-width:480px){.catalog-heading{align-items:flex-start}.catalog-heading h2{font-size:34px}.catalog-count{gap:5px}.catalog-count strong{font-size:28px}.catalog-count span{font-size:7px}.catalog-filters{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}.filter-chip{flex:0 0 auto}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.product-image{height:155px}.product-info h3{font-size:12px;min-height:34px}.product-sub{margin-bottom:8px}.product-buy{align-items:center}.add-cart{font-size:9px;padding:8px 7px}.catalog-meta span:last-child{max-width:125px;text-align:right}.cart-drawer{padding:18px}}
 @media(prefers-reduced-motion:reduce){.product-card,.product-image img,.cart-drawer,.cart-overlay{transition:none}}
 
+
+/* Sticky navigation and always-visible cart access */
+.nav{position:sticky;top:0;z-index:900;background:rgba(245,242,233,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(36,75,63,.10);padding-left: max(24px,calc((100% - 1160px)/2));padding-right:max(24px,calc((100% - 1160px)/2));transition:box-shadow .2s}
+.header-cart{height:42px;border:0;border-radius:5px;background:var(--green);color:#fff;padding:0 13px;display:flex;align-items:center;gap:8px;font:700 11px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.header-cart b{min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#f4ead7;color:var(--green);display:grid;place-items:center;font-size:10px}
+@media(max-width:600px){.nav{padding-left:15px;padding-right:15px}.header-cart{height:38px;padding:0 10px;font-size:10px}.header-cart span{display:none}}
+
 </style>
 </head>
 <body>
@@ -98,7 +105,7 @@
 <header class="nav wrap">
 <a class="brand" href="index.html"><span class="brandmark">M</span><span><b>MADHAV</b><small>BOOK DEPO · HALDI</small></span></a>
 <nav><a href="#home">Home</a><a href="#collections">Collections</a><a href="#about">About</a><a href="#visit">Visit us</a></nav>
-<a class="nav-cta" href="#collections">Explore store <span>↗</span></a>
+<button class="header-cart" id="headerCart" type="button" aria-label="Open shopping cart">🛒 <span>My Cart</span><b id="headerCartCount">0</b></button>
 </header>
 <main>
 <section class="welcome-banner wrap" aria-label="Welcome to Madhav Book Depo">
@@ -163,7 +170,7 @@ function saveCart(){try{localStorage.setItem('madhavBookCart',JSON.stringify(car
 function renderCart(){
  const entries=Object.entries(cart).filter(([id,q])=>q>0);
  const count=entries.reduce((s,[id,q])=>s+q,0),total=entries.reduce((s,[id,q])=>s+products[Number(id)].price*q,0);
- document.getElementById('cartCount').textContent=count;document.getElementById('drawerCount').textContent='('+count+')';document.getElementById('cartTotal').textContent=rupee(total);
+ document.getElementById('cartCount').textContent=count;document.getElementById('headerCartCount').textContent=count;document.getElementById('drawerCount').textContent='('+count+')';document.getElementById('cartTotal').textContent=rupee(total);
  document.getElementById('cartItems').innerHTML=entries.length?entries.map(([id,q])=>{const p=products[Number(id)];return '<div class="cart-line"><img src="'+p.image+'" alt=""><div><h4>'+p.name+'</h4><small>'+rupee(p.price)+' each</small><div class="qty-controls"><button data-qty="'+id+'" data-step="-1" aria-label="Decrease quantity">−</button><span>'+q+'</span><button data-qty="'+id+'" data-step="1" aria-label="Increase quantity">+</button></div></div><strong>'+rupee(p.price*q)+'</strong></div>'}).join(''):'<div class="cart-empty">Your cart is waiting for something lovely.</div>';
 }
 function openCart(){document.getElementById('cartDrawer').classList.add('open');document.getElementById('cartOverlay').classList.add('open');document.getElementById('cartDrawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
@@ -172,7 +179,7 @@ grid.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)r
 document.getElementById('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(!b)return;const id=b.dataset.qty;cart[id]=(cart[id]||0)+Number(b.dataset.step);if(cart[id]<=0)delete cart[id];saveCart()});
 filters.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;filters.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});
 search.addEventListener('input',renderProducts);
-document.getElementById('openCart').addEventListener('click',openCart);document.getElementById('closeCart').addEventListener('click',closeCart);document.getElementById('cartOverlay').addEventListener('click',closeCart);
+document.getElementById('headerCart').addEventListener('click',openCart);document.getElementById('openCart').addEventListener('click',openCart);document.getElementById('closeCart').addEventListener('click',closeCart);document.getElementById('cartOverlay').addEventListener('click',closeCart);
 document.getElementById('clearCart').addEventListener('click',()=>{cart={};saveCart()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
 renderProducts();renderCart();
