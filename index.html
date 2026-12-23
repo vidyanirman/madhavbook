@@ -481,6 +481,33 @@ header.nav .brand{flex:0 0 auto}
  .stationery-showcase-copy p{font-size:10px}
 }
 
+
+/* Checkout step */
+.proceed-checkout{width:100%;margin-top:10px;border:0;border-radius:5px;background:#151515;color:#fff;padding:15px 16px;font:700 12px 'DM Sans',sans-serif;letter-spacing:.2px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .2s}
+.proceed-checkout:hover{background:#303030}
+.checkout-overlay{position:fixed;inset:0;z-index:1200;background:rgba(12,22,18,.68);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;visibility:hidden;transition:.22s}
+.checkout-overlay.open{opacity:1;visibility:visible}
+.checkout-panel{width:min(520px,100%);max-height:min(90dvh,850px);overflow:auto;background:#fffdf7;border-radius:10px;padding:clamp(20px,4vw,32px);box-shadow:0 24px 80px #0003;transform:translateY(12px);transition:transform .22s}
+.checkout-overlay.open .checkout-panel{transform:translateY(0)}
+.checkout-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;border-bottom:1px solid #e9e5dc;padding-bottom:17px}
+.checkout-head small{font-size:8px;letter-spacing:2px;font-weight:700;color:#8a938a}
+.checkout-head h2{font:700 27px 'Playfair Display',serif;color:#203c30;margin:7px 0 4px}
+.checkout-head p{font:400 11px 'DM Sans',sans-serif;color:#7d887f;margin:0}
+.checkout-head>button{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:#f0eee7;color:#244b3f;font-size:24px;cursor:pointer}
+.checkout-summary{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #e9e5dc;font:500 11px 'DM Sans';color:#778178}
+.checkout-summary strong{font-size:18px;color:#244b3f}
+.checkout-form{display:grid;gap:13px;padding-top:16px}
+.checkout-form label{display:grid;gap:6px;font:600 10px 'DM Sans',sans-serif;color:#31483c}
+.checkout-form input,.checkout-form textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #dedfd6;border-radius:5px;background:#fff;padding:12px 13px;font:400 12px 'DM Sans',sans-serif;color:#253a30;outline:none}
+.checkout-form input:focus,.checkout-form textarea:focus{border-color:#587a67;box-shadow:0 0 0 3px rgba(74,111,88,.10)}
+.checkout-form textarea{resize:vertical;min-height:78px}
+.checkout-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checkout-note{margin:0;font:400 10px/1.5 'DM Sans';color:#849087}
+.checkout-submit{border:0;border-radius:5px;background:#171717;color:white;padding:14px 16px;font:700 12px 'DM Sans';display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.checkout-submit:hover{background:#333}
+.checkout-feedback{margin:0;color:#35664b;font:600 11px/1.5 'DM Sans'}
+@media(max-width:480px){.checkout-overlay{padding:10px;align-items:flex-end}.checkout-panel{max-height:92dvh;border-radius:12px 12px 7px 7px;padding:20px 17px}.checkout-head h2{font-size:24px}.checkout-two{gap:9px}.checkout-form input,.checkout-form textarea{padding:11px}}
+
 </style>
 </head>
 <body>
@@ -536,8 +563,25 @@ header.nav .brand{flex:0 0 auto}
   <div class="catalog-empty" id="catalogEmpty" hidden>No products found. Try another search.</div>
  </div>
 </section>
-<div class="cart-overlay" id="cartOverlay"></div><aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true"><div class="cart-head"><div><small>YOUR SHOPPING BAG</small><h3>My Cart <span id="drawerCount">(0)</span></h3></div><button id="closeCart" aria-label="Close cart">×</button></div><div class="cart-items" id="cartItems"><div class="cart-empty">Your cart is waiting for something lovely.</div></div><div class="cart-bottom"><div class="cart-total"><span>Subtotal</span><strong id="cartTotal">₹0</strong></div><p>Final availability and price will be confirmed by the store.</p><button id="clearCart" class="clear-cart">Clear cart</button></div></aside>
+<div class="cart-overlay" id="cartOverlay"></div><aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true"><div class="cart-head"><div><small>YOUR SHOPPING BAG</small><h3>My Cart <span id="drawerCount">(0)</span></h3></div><button id="closeCart" aria-label="Close cart">×</button></div><div class="cart-items" id="cartItems"><div class="cart-empty">Your cart is waiting for something lovely.</div></div><div class="cart-bottom"><div class="cart-total"><span>Subtotal</span><strong id="cartTotal">₹0</strong></div><p>Final availability and price will be confirmed by the store.</p><button id="clearCart" class="clear-cart">Clear cart</button><button id="proceedCheckout" class="proceed-checkout">Proceed to Checkout <span>→</span></button></div></aside>
 
+
+
+<div class="checkout-overlay" id="checkoutOverlay">
+ <section class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+  <div class="checkout-head"><div><small>SECURE CHECKOUT DETAILS</small><h2 id="checkoutTitle">Delivery information</h2><p>Where should we deliver your order?</p></div><button type="button" id="closeCheckout" aria-label="Close checkout">×</button></div>
+  <div class="checkout-summary"><span id="checkoutItemsCount">0 items</span><strong id="checkoutTotal">₹0</strong></div>
+  <form id="checkoutForm" class="checkout-form">
+   <label>Full Name<input name="customerName" type="text" autocomplete="name" placeholder="Enter your full name" required maxlength="80"></label>
+   <label>Mobile Number<input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" required maxlength="10"></label>
+   <div class="checkout-two"><label>State<input name="state" type="text" autocomplete="address-level1" placeholder="State" required maxlength="60"></label><label>District<input name="district" type="text" autocomplete="address-level2" placeholder="District" required maxlength="60"></label></div>
+   <label>Full Address<textarea name="address" autocomplete="street-address" placeholder="House / street / area, landmark, PIN code" rows="3" required maxlength="350"></textarea></label>
+   <p class="checkout-note">Please check your details before continuing. Your cart will remain saved.</p>
+   <button class="checkout-submit" type="submit">Continue <span>→</span></button>
+   <p class="checkout-feedback" id="checkoutFeedback" role="status" aria-live="polite"></p>
+  </form>
+ </section>
+</div>
 
 <div class="cart-overlay" id="wishlistOverlay"></div>
 <aside class="wishlist-drawer" id="wishlistDrawer" aria-label="Wishlist" aria-hidden="true">
@@ -616,7 +660,33 @@ topSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){search.value=topSea
 search.addEventListener('input',()=>{topSearch.value=search.value;renderProducts()});
 document.getElementById('headerCart').addEventListener('click',openCart);document.getElementById('openCart').addEventListener('click',openCart);document.getElementById('closeCart').addEventListener('click',closeCart);document.getElementById('cartOverlay').addEventListener('click',closeCart);
 document.getElementById('clearCart').addEventListener('click',()=>{cart={};saveCart()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWishlist()}});
+
+function openCheckout(){
+ const entries=Object.entries(cart).filter(([id,q])=>q>0);
+ if(!entries.length){return}
+ const count=entries.reduce((sum,[id,q])=>sum+q,0);
+ const total=entries.reduce((sum,[id,q])=>sum+products[Number(id)].price*q,0);
+ document.getElementById('checkoutItemsCount').textContent=count+' item'+(count===1?'':'s');
+ document.getElementById('checkoutTotal').textContent=rupee(total);
+ document.getElementById('checkoutFeedback').textContent='';
+ document.getElementById('checkoutOverlay').classList.add('open');
+ document.body.style.overflow='hidden';
+}
+function closeCheckout(){
+ document.getElementById('checkoutOverlay').classList.remove('open');
+ document.body.style.overflow=document.getElementById('cartDrawer').classList.contains('open')||document.getElementById('wishlistDrawer').classList.contains('open')?'hidden':'';
+}
+document.getElementById('proceedCheckout').addEventListener('click',openCheckout);
+document.getElementById('closeCheckout').addEventListener('click',closeCheckout);
+document.getElementById('checkoutOverlay').addEventListener('click',e=>{if(e.target.id==='checkoutOverlay')closeCheckout()});
+document.getElementById('checkoutForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const form=e.currentTarget;
+ if(!form.reportValidity())return;
+ document.getElementById('checkoutFeedback').textContent='Details checked. Order placement will be connected in the next step; your cart is still saved.';
+});
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWishlist();closeCheckout()}});
 renderProducts();renderCart();renderWishlist();
 </script>
 </body></html>
