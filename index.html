@@ -146,26 +146,44 @@
 @media(max-width:600px){.menu-style-row{gap:7px;padding:10px 8px;min-height:50px}.menu-style-number{flex-basis:24px;font-size:8px}.menu-style-name{font-size:11px}.menu-style-action{gap:7px}.menu-style-price{font-size:12px}.menu-style-add{padding:7px 9px;font-size:9px}}
 
 
-/* Keep the sticky header fully inside the page on every screen */
-.nav.wrap{
+/* Full-width sticky header: keep the brand and shopping-bag control inside the viewport */
+header.nav.wrap{
+  position:sticky;
+  top:0;
+  left:0;
+  right:0;
+  z-index:100;
   box-sizing:border-box;
-  width:min(1160px,calc(100% - 30px));
-  max-width:1160px;
-  margin-left:auto;
-  margin-right:auto;
-  padding-left:clamp(10px,2vw,24px);
-  padding-right:clamp(10px,2vw,24px);
-  gap:12px;
+  display:flex;
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding-left:clamp(12px,calc((100vw - 1160px)/2),40px);
+  padding-right:clamp(12px,calc((100vw - 1160px)/2),40px);
+  gap:clamp(10px,2vw,24px);
+  min-width:0;
 }
-.nav .brand{min-width:0;flex-shrink:1}
-.nav .header-cart{flex-shrink:0}
+header.nav .brand{flex:0 1 auto;min-width:0;white-space:nowrap}
+header.nav nav{flex:0 1 auto;min-width:0;gap:clamp(10px,2vw,26px);white-space:nowrap}
+header.nav .header-cart{flex:0 0 auto;white-space:nowrap;margin-left:auto}
+@media(max-width:900px){
+  header.nav nav{display:none}
+}
 @media(max-width:600px){
-  .nav.wrap{width:calc(100% - 20px);padding-left:10px;padding-right:10px;gap:8px}
-  .nav .brand{gap:7px}
-  .nav .brandmark{flex:0 0 34px;width:34px;height:34px}
-  .nav .brand b{font-size:11px;letter-spacing:1.2px}
-  .nav .brand small{font-size:7px;letter-spacing:1px}
-  .nav .header-cart{padding:0 9px}
+  header.nav.wrap{width:100%;padding-left:12px;padding-right:12px;gap:8px}
+  header.nav .brand{gap:7px;flex:0 1 auto}
+  header.nav .brandmark{flex:0 0 34px;width:34px;height:34px}
+  header.nav .brand b{font-size:11px;letter-spacing:1.2px}
+  header.nav .brand small{font-size:7px;letter-spacing:1px}
+  header.nav .header-cart{height:38px;padding:0 10px;font-size:10px;gap:6px}
+  header.nav .header-cart span{display:inline}
+}
+@media(max-width:360px){
+  header.nav.wrap{padding-left:8px;padding-right:8px;gap:6px}
+  header.nav .brandmark{width:30px;height:30px;flex-basis:30px}
+  header.nav .brand b{font-size:10px;letter-spacing:.8px}
+  header.nav .brand small{font-size:6px;letter-spacing:.7px}
+  header.nav .header-cart{padding:0 7px;font-size:9px}
 }
 </style>
 </head>
