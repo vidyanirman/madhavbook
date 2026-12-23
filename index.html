@@ -98,6 +98,20 @@
 .header-cart b{min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#f4ead7;color:var(--green);display:grid;place-items:center;font-size:10px}
 @media(max-width:600px){.nav{padding-left:15px;padding-right:15px}.header-cart{height:38px;padding:0 10px;font-size:10px}.header-cart span{display:none}}
 
+
+/* Clean, text-first collection portals with a soft interactive glow */
+.portal{min-height:170px;padding:24px 20px;background:linear-gradient(145deg,#fffef9,#f8f7ef);border:1px solid #dfe5d9;border-radius:10px;box-shadow:0 5px 18px rgba(36,75,63,.06);display:flex;flex-direction:column;justify-content:space-between;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease,background .25s ease}
+.portal:after{border:1px solid rgba(255,255,255,.8)}
+.portal:hover{transform:translateY(-5px);border-color:#8eae99;box-shadow:0 0 0 1px rgba(70,119,91,.12),0 12px 30px rgba(36,75,63,.16),0 0 24px rgba(91,151,112,.14);background:linear-gradient(145deg,#fffefb,#f1f6ed)}
+.portal:active,.portal:focus-visible{outline:none;border-color:#5e9271;box-shadow:0 0 0 3px rgba(75,132,93,.2),0 0 28px rgba(74,139,95,.38),0 12px 32px rgba(36,75,63,.15);background:#f1f7ed}
+.portal-num{font-size:9px;letter-spacing:2px;color:#779080}
+.portal-foot{padding:18px 2px 2px;align-items:center}
+.portal-foot h3{font-size:25px;margin-bottom:8px}
+.portal-foot p{font-size:10px;line-height:1.6;max-width:220px}
+.round-arrow{width:38px;height:38px;border-color:#cbd8cc;background:#f4f7ef;color:#315c47;flex:0 0 38px}
+.portal:hover .round-arrow,.portal:active .round-arrow,.portal:focus-visible .round-arrow{background:#315c47;color:white;border-color:#315c47;box-shadow:0 0 16px rgba(70,132,91,.4)}
+@media(max-width:600px){.portal{min-height:155px;padding:17px 13px}.portal-foot{padding-top:20px}.portal-foot h3{font-size:20px}.portal-foot p{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -130,10 +144,10 @@
 <section class="quote-band"><p>“The more that you read, the more things you will know.<br>The more that you learn, the more places you’ll go.”</p><small>— DR. SEUSS</small></section>
 <section class="collections wrap" id="collections"><div class="section-head"><div><div class="eyebrow"><i></i> FIND YOUR FAVOURITES</div><h2>Explore our <em>collections.</em></h2></div><p>Everything you need for the classroom, the study table and the playground.</p></div>
 <div class="portal-grid">
-<a class="portal portal-books" href="books.html"><span class="portal-num">01 / COLLECTION</span><div class="portal-visual books-visual"><div class="book b1"></div><div class="book b2"></div><div class="book b3"></div><span>READ<br>MORE.</span></div><div class="portal-foot"><div><h3>Books</h3><p>School books, guides & learning resources</p></div><span class="round-arrow">↗</span></div></a>
-<a class="portal portal-notebooks" href="notebook.html"><span class="portal-num">02 / COLLECTION</span><div class="portal-visual notebook-visual"><div class="notebook"><i></i><i></i><i></i><i></i><i></i><i></i><b>IDEAS<br>LIVE HERE.</b></div><span class="spark">✳</span></div><div class="portal-foot"><div><h3>Notebook</h3><p>Notebooks, registers & paper essentials</p></div><span class="round-arrow">↗</span></div></a>
-<a class="portal portal-pens" href="pens.html"><span class="portal-num">03 / COLLECTION</span><div class="portal-visual pens-visual"><div class="pen pen-a"></div><div class="pen pen-b"></div><div class="pen pen-c"></div><span>WRITE<br>YOUR WAY.</span></div><div class="portal-foot"><div><h3>Pens</h3><p>Pens, pencils & everyday stationery</p></div><span class="round-arrow">↗</span></div></a>
-<a class="portal portal-play" href="playing-items.html"><span class="portal-num">04 / COLLECTION</span><div class="portal-visual play-visual"><div class="ball"></div><div class="kite">✦</div><div class="toy-star">✳</div><span>TIME TO<br>PLAY!</span></div><div class="portal-foot"><div><h3>Playing Items</h3><p>Fun picks, games & playtime essentials</p></div><span class="round-arrow">↗</span></div></a>
+<a class="portal portal-books" href="books.html"><span class="portal-num">01 / COLLECTION</span><div class="portal-foot"><div><h3>Books</h3><p>School books, guides & learning resources</p></div><span class="round-arrow">↗</span></div></a>
+<a class="portal portal-notebooks" href="notebook.html"><span class="portal-num">02 / COLLECTION</span><div class="portal-foot"><div><h3>Notebook</h3><p>Notebooks, registers & paper essentials</p></div><span class="round-arrow">↗</span></div></a>
+<a class="portal portal-pens" href="pens.html"><span class="portal-num">03 / COLLECTION</span><div class="portal-foot"><div><h3>Pens</h3><p>Pens, pencils & everyday stationery</p></div><span class="round-arrow">↗</span></div></a>
+<a class="portal portal-play" href="playing-items.html"><span class="portal-num">04 / COLLECTION</span><div class="portal-foot"><div><h3>Playing Items</h3><p>Fun picks, games & playtime essentials</p></div><span class="round-arrow">↗</span></div></a>
 </div></section>
 
 <section class="catalog-section" id="productCatalog">
