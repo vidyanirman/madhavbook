@@ -331,6 +331,68 @@ header.nav .brand{flex:0 0 auto}
 }
 @media(max-width:360px){header.nav .brand b{font-size:12px}.header-cart{padding:0 8px!important;font-size:9px!important}.market-category-inner{gap:19px}}
 
+
+/* Restore the original horizontal catalogue rows for text-only products */
+.menu-style-row{
+ grid-column:1 / -1;
+ min-height:66px;
+ padding:12px 17px;
+ display:flex;
+ flex-direction:row;
+ align-items:center;
+ justify-content:space-between;
+ gap:16px;
+}
+.menu-style-row:before{display:none}
+.menu-style-number{
+ position:static;
+ flex:0 0 38px;
+ font-size:9px;
+ letter-spacing:1.2px;
+ color:#879187;
+}
+.menu-style-name{
+ flex:1 1 auto;
+ min-width:0;
+ min-height:0;
+ font:600 13px/1.4 'DM Sans';
+ color:#233d31;
+}
+.menu-style-action{
+ flex:0 0 auto;
+ display:flex;
+ flex-direction:row;
+ align-items:center;
+ justify-content:flex-end;
+ gap:16px;
+ border-top:0;
+ padding-top:0;
+ margin-top:0;
+}
+.menu-style-price{font-size:16px}
+.menu-style-add{padding:9px 13px;font-size:10px}
+@media(max-width:650px){
+ .menu-style-row{
+  grid-column:1 / -1;
+  min-height:62px;
+  padding:10px 12px;
+  gap:9px;
+ }
+ .menu-style-number{flex-basis:27px;font-size:8px}
+ .menu-style-name{font-size:11px}
+ .menu-style-action{gap:9px}
+ .menu-style-price{font-size:14px}
+ .menu-style-add{padding:8px 9px;font-size:9px}
+}
+@media(max-width:360px){
+ .menu-style-row{padding:9px;gap:7px}
+ .menu-style-number{flex-basis:23px}
+ .menu-style-name{font-size:10px}
+ .menu-style-action{gap:6px}
+ .menu-style-price{font-size:13px}
+ .menu-style-add{padding:7px;font-size:8px}
+}
+
 </style>
 </head>
 <body>
