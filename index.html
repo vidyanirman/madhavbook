@@ -462,6 +462,25 @@ header.nav .brand{flex:0 0 auto}
  header.nav .market-search button{padding:0 10px}
 }
 
+
+/* Premium stationery image showcase inspired by the reference storefront */
+.stationery-showcase{position:relative;isolation:isolate;overflow:hidden;margin:0 auto 34px;border-radius:14px;min-height:250px;background:#e9e5d9;box-shadow:0 18px 42px rgba(28,48,37,.10)}
+.stationery-showcase img{display:block;width:100%;height:clamp(230px,34vw,410px);object-fit:cover;object-position:center 54%}
+.stationery-showcase:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(19,43,33,.72),rgba(19,43,33,.25) 48%,transparent 78%);pointer-events:none}
+.stationery-showcase-copy{position:absolute;z-index:1;left:clamp(20px,5vw,58px);top:50%;transform:translateY(-50%);max-width:390px;color:#fff}
+.stationery-showcase-copy small{display:inline-block;font-size:9px;font-weight:800;letter-spacing:2px;color:#f2d8a0;margin-bottom:12px}
+.stationery-showcase-copy h2{font:700 clamp(25px,4vw,43px)/1.08 'Playfair Display',serif;margin:0 0 10px}
+.stationery-showcase-copy p{font:400 12px/1.6 'DM Sans',sans-serif;margin:0;color:#f3f1e9;max-width:300px}
+@media(max-width:600px){
+ .stationery-showcase{width:calc(100% - 24px);margin:0 auto 24px;min-height:0;border-radius:10px}
+ .stationery-showcase img{height:250px;object-position:57% center}
+ .stationery-showcase:after{background:linear-gradient(90deg,rgba(19,43,33,.78),rgba(19,43,33,.28) 68%,rgba(19,43,33,.05))}
+ .stationery-showcase-copy{left:17px;right:14px;max-width:245px}
+ .stationery-showcase-copy small{font-size:8px;letter-spacing:1.5px;margin-bottom:8px}
+ .stationery-showcase-copy h2{font-size:27px}
+ .stationery-showcase-copy p{font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -493,6 +512,12 @@ header.nav .brand{flex:0 0 auto}
 <div class="hero-art"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="paper paper-back"></div><div class="paper paper-main"><div class="paper-label">THE<br>IDEA<br>BOOK<span>✳</span></div><div class="paper-lines"></div></div><div class="pencil pencil-one"></div><div class="pencil pencil-two"></div><div class="art-sticker">MAKE<br>IT<br>HAPPEN.</div><div class="art-caption">A LITTLE SPACE<br>FOR BIG IDEAS</div></div>
 <div class="hero-bottom"><span>01 / 04</span><span>STOCK UP ON INSPIRATION</span><span>SCROLL TO EXPLORE ↓</span></div>
 </section>
+
+<section class="stationery-showcase wrap" aria-label="Madhav Book Depo stationery collection">
+ <img src="https://images.unsplash.com/photo-1635442962667-205f90074201?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=80&w=1800" alt="Notebook, pen, ruler and pencil arranged on a desk" loading="lazy">
+ <div class="stationery-showcase-copy"><small>MADE FOR EVERYDAY IDEAS</small><h2>Everything for your next big idea.</h2><p>Books, notebooks and stationery essentials — all in one place.</p></div>
+</section>
+
 <section class="quote-band"><p>“The more that you read, the more things you will know.<br>The more that you learn, the more places you’ll go.”</p><small>— DR. SEUSS</small></section>
 <section class="collections wrap" id="collections"><div class="section-head"><div><div class="eyebrow"><i></i> FIND YOUR FAVOURITES</div><h2>Explore our <em>collections.</em></h2></div><p>Everything you need for the classroom, the study table and the playground.</p></div>
 <div class="portal-grid">
