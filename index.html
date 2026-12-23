@@ -508,6 +508,47 @@ header.nav .brand{flex:0 0 auto}
 .checkout-feedback{margin:0;color:#35664b;font:600 11px/1.5 'DM Sans'}
 @media(max-width:480px){.checkout-overlay{padding:10px;align-items:flex-end}.checkout-panel{max-height:92dvh;border-radius:12px 12px 7px 7px;padding:20px 17px}.checkout-head h2{font-size:24px}.checkout-two{gap:9px}.checkout-form input,.checkout-form textarea{padding:11px}}
 
+
+/* Full-screen delivery and payment steps */
+.checkout-overlay,.payment-overlay{padding:0;align-items:stretch;justify-content:stretch;background:#f5f2e9}
+.checkout-panel,.payment-panel{width:100%;height:100%;max-height:100dvh;min-height:100dvh;box-sizing:border-box;overflow:auto;border-radius:0;padding:clamp(22px,5vw,56px) clamp(20px,7vw,90px);box-shadow:none;transform:none;display:flex;flex-direction:column}
+.checkout-overlay.open .checkout-panel,.payment-overlay.open .payment-panel{transform:none}
+.checkout-head,.payment-head{width:100%;max-width:720px;margin:0 auto;padding-top:max(8px,env(safe-area-inset-top))}
+.checkout-summary{width:100%;max-width:720px;margin:0 auto}
+.checkout-form{width:100%;max-width:720px;margin:0 auto;gap:17px}
+.checkout-form label{font-size:12px;gap:8px}
+.checkout-form input,.checkout-form textarea{padding:15px 16px;font-size:14px;border-radius:7px}
+.checkout-form textarea{min-height:105px}
+.checkout-two{gap:15px}
+.checkout-note,.checkout-feedback{font-size:11px}
+.checkout-submit{padding:17px 19px;font-size:13px;border-radius:7px}
+.payment-overlay{position:fixed;inset:0;z-index:1250;display:flex;opacity:0;visibility:hidden;transition:.22s}
+.payment-overlay.open{opacity:1;visibility:visible}
+.payment-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;border-bottom:1px solid #e9e5dc;padding-bottom:18px}
+.payment-head small{font-size:9px;letter-spacing:2px;color:#879087;font-weight:700}
+.payment-head h2{font:700 clamp(27px,4vw,38px) 'Playfair Display',serif;color:#203c30;margin:8px 0}
+.payment-head p{font:12px 'DM Sans';color:#7d887f;margin:0}
+.payment-head>button{width:40px;height:40px;border:0;border-radius:50%;background:#eae8df;font-size:25px;color:#244b3f}
+.payment-total{width:100%;max-width:560px;margin:20px auto 14px;display:flex;justify-content:space-between;align-items:center;color:#748076;font:12px 'DM Sans'}
+.payment-total strong{font-size:24px;color:#244b3f}
+.payment-qr-wrap{width:min(290px,80vw);margin:8px auto 16px;padding:15px;background:white;border:1px solid #e7e5dd;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:10px;box-sizing:border-box}
+.payment-qr-wrap img{width:min(230px,65vw);height:auto;aspect-ratio:1;object-fit:contain}
+.payment-qr-wrap small{font:11px 'DM Sans';color:#6d796f}
+.upi-launch{display:flex;align-items:center;justify-content:space-between;width:min(560px,100%);box-sizing:border-box;margin:0 auto;background:#171717;color:#fff;text-decoration:none;padding:16px 18px;border-radius:7px;font:700 13px 'DM Sans'}
+.payment-help,.payment-disclaimer{width:min(560px,100%);margin:12px auto;color:#7d887f;font:11px/1.6 'DM Sans'}
+.utr-form{width:min(560px,100%);margin:12px auto 0;display:grid;gap:12px}
+.utr-form label{display:grid;gap:8px;font:600 12px 'DM Sans';color:#31483c}
+.utr-form input{box-sizing:border-box;width:100%;padding:15px;border:1px solid #dedfd6;border-radius:7px;background:#fff;font:13px 'DM Sans'}
+.back-details{width:min(560px,100%);margin:12px auto 0;border:0;background:transparent;color:#365744;text-align:left;padding:12px 0;font:600 12px 'DM Sans';cursor:pointer}
+@media(max-width:600px){
+ .checkout-panel,.payment-panel{padding:22px 18px max(24px,env(safe-area-inset-bottom))}
+ .checkout-head h2,.payment-head h2{font-size:26px}
+ .checkout-two{grid-template-columns:1fr 1fr}
+ .checkout-form{gap:14px}
+ .payment-total{margin-top:14px}
+ .payment-qr-wrap{margin-top:4px}
+}
+
 </style>
 </head>
 <body>
@@ -575,11 +616,30 @@ header.nav .brand{flex:0 0 auto}
    <label>Full Name<input name="customerName" type="text" autocomplete="name" placeholder="Enter your full name" required maxlength="80"></label>
    <label>Mobile Number<input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" required maxlength="10"></label>
    <div class="checkout-two"><label>State<input name="state" type="text" autocomplete="address-level1" placeholder="State" required maxlength="60"></label><label>District<input name="district" type="text" autocomplete="address-level2" placeholder="District" required maxlength="60"></label></div>
+   <label>Village<input name="village" type="text" autocomplete="address-level3" placeholder="Village / locality" required maxlength="80"></label>
    <label>Full Address<textarea name="address" autocomplete="street-address" placeholder="House / street / area, landmark, PIN code" rows="3" required maxlength="350"></textarea></label>
    <p class="checkout-note">Please check your details before continuing. Your cart will remain saved.</p>
    <button class="checkout-submit" type="submit">Continue <span>→</span></button>
    <p class="checkout-feedback" id="checkoutFeedback" role="status" aria-live="polite"></p>
   </form>
+ </section>
+</div>
+
+
+<div class="payment-overlay" id="paymentOverlay">
+ <section class="payment-panel" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+  <div class="payment-head"><div><small>PAYMENT · UPI</small><h2 id="paymentTitle">Complete your payment</h2><p>Scan the QR code using any UPI app.</p></div><button type="button" id="closePayment" aria-label="Close payment">×</button></div>
+  <div class="payment-total"><span>Order amount</span><strong id="paymentTotal">₹0</strong></div>
+  <div class="payment-qr-wrap"><img id="paymentQr" alt="UPI payment QR code" width="230" height="230"><small>UPI ID: <strong>mspa7080@ybl</strong></small></div>
+  <a class="upi-launch" id="upiLaunch" href="#" rel="nofollow">Open UPI App <span>↗</span></a>
+  <p class="payment-help">Tap Open UPI App to let your phone show compatible payment apps. You can also scan the QR code from another device.</p>
+  <form id="utrForm" class="utr-form">
+   <label>Transaction / UTR ID<input name="utr" type="text" placeholder="Enter UTR / transaction reference" minlength="8" maxlength="22" pattern="[A-Za-z0-9]{8,22}" required></label>
+   <button type="submit" class="checkout-submit">Submit UTR <span>→</span></button>
+   <p id="paymentFeedback" class="checkout-feedback" role="status" aria-live="polite"></p>
+  </form>
+  <p class="payment-disclaimer">Enter the UTR only after completing the payment. UTR submission here does not automatically verify payment or confirm an order.</p>
+  <button type="button" id="backToDetails" class="back-details">← Back to delivery details</button>
  </section>
 </div>
 
@@ -679,12 +739,33 @@ function closeCheckout(){
 document.getElementById('proceedCheckout').addEventListener('click',openCheckout);
 document.getElementById('closeCheckout').addEventListener('click',closeCheckout);
 document.getElementById('checkoutOverlay').addEventListener('click',e=>{if(e.target.id==='checkoutOverlay')closeCheckout()});
-document.getElementById('checkoutForm').addEventListener('submit',e=>{
- e.preventDefault();
- const form=e.currentTarget;
+
+let currentCheckoutTotal=0;
+function openPaymentStep(){
+ const form=document.getElementById('checkoutForm');
  if(!form.reportValidity())return;
- document.getElementById('checkoutFeedback').textContent='Details checked. Order placement will be connected in the next step; your cart is still saved.';
+ const count=Object.entries(cart).reduce((sum,[id,q])=>sum+q,0);
+ const total=Object.entries(cart).reduce((sum,[id,q])=>sum+products[Number(id)].price*q,0);
+ if(!count)return;
+ currentCheckoutTotal=total;
+ const amount=total.toFixed(2);
+ const upiUri='upi://pay?pa=mspa7080%40ybl&pn=Madhav%20Book%20Depo&am='+amount+'&cu=INR&tn=Madhav%20Book%20Depo%20order';
+ document.getElementById('paymentTotal').textContent=rupee(total);
+ document.getElementById('paymentQr').src='https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&data='+encodeURIComponent(upiUri);
+ document.getElementById('upiLaunch').href=upiUri;
+ document.getElementById('paymentFeedback').textContent='';
+ document.getElementById('checkoutOverlay').classList.remove('open');
+ document.getElementById('paymentOverlay').classList.add('open');
+}
+document.getElementById('checkoutForm').addEventListener('submit',e=>{e.preventDefault();openPaymentStep()});
+document.getElementById('closePayment').addEventListener('click',()=>{document.getElementById('paymentOverlay').classList.remove('open');document.body.style.overflow=''});
+document.getElementById('backToDetails').addEventListener('click',()=>{document.getElementById('paymentOverlay').classList.remove('open');document.getElementById('checkoutOverlay').classList.add('open')});
+document.getElementById('utrForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!e.currentTarget.reportValidity())return;
+ document.getElementById('paymentFeedback').textContent='UTR entered. Payment is not verified yet; please wait for store confirmation.';
 });
+
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWishlist();closeCheckout()}});
 renderProducts();renderCart();renderWishlist();
