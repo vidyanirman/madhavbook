@@ -131,6 +131,20 @@
 .cart-text-icon{width:58px;height:58px;border-radius:5px;background:#edf2e9;color:#456453;display:grid;place-items:center;font-size:10px;font-weight:700;letter-spacing:1px}
 @media(max-width:600px){.product-card.text-only{min-height:170px}.product-card.text-only .product-info{padding:10px}.product-card.text-only .product-info h3{font-size:11px}.product-card.text-only .product-buy{align-items:center}.product-card.text-only .add-cart{padding:8px 6px}}
 
+
+/* Text-only products styled as clean single-line menu rows */
+.menu-style-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;background:#fffdf7;border:1px solid #e9e5dc;border-bottom:0;min-height:54px;transition:background .18s,border-color .18s}
+.menu-style-row:first-child{border-radius:7px 7px 0 0}
+.menu-style-row:last-child{border-bottom:1px solid #e9e5dc;border-radius:0 0 7px 7px}
+.menu-style-row:hover{background:#f2f5ed;border-color:#d6dfd2}
+.menu-style-number{flex:0 0 30px;color:#89958a;font-size:9px;letter-spacing:.7px;font-weight:700}
+.menu-style-name{flex:1;min-width:0;color:#213a30;font-size:13px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.menu-style-action{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.menu-style-price{white-space:nowrap;color:#a43b2d;font-size:14px;font-weight:800}
+.menu-style-add{border:0;border-radius:18px;background:var(--green);color:#fff;padding:8px 12px;font:800 10px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;transition:background .2s,transform .2s}
+.menu-style-add:hover{background:#d77c4d;transform:translateY(-1px)}
+@media(max-width:600px){.menu-style-row{gap:7px;padding:10px 8px;min-height:50px}.menu-style-number{flex-basis:24px;font-size:8px}.menu-style-name{font-size:11px}.menu-style-action{gap:7px}.menu-style-price{font-size:12px}.menu-style-add{padding:7px 9px;font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -201,7 +215,7 @@ const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
 function renderProducts(){
  const q=search.value.trim().toLowerCase();
  const list=products.map((p,i)=>({...p,id:i,number:i+1})).filter(p=>(activeFilter==='All'||p.cat===activeFilter)&&(!q||(p.name+' '+p.cat).toLowerCase().includes(q)));
- grid.innerHTML=list.map(p=>'<article class="product-card '+(p.image?'with-image':'text-only')+'"><div class="product-info"><div class="product-topline"><span class="product-number">'+String(p.number).padStart(3,'0')+'</span><span class="product-category">'+p.cat+'</span></div><h3>'+p.name+'</h3><div class="product-sub">'+(p.cat==='Pens'||p.cat==='Pencils'?'Pack of 12':(p.image?'Everyday stationery essential':'Available at Madhav Book Depo'))+'</div><div class="product-buy"><strong class="product-price">'+rupee(p.price)+'</strong><button class="add-cart" data-add="'+p.id+'"><span>🛒</span> Add to cart</button></div></div>'+(p.image?'<div class="product-image"><img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"></div>':'')+'</article>').join('');
+ grid.innerHTML=list.map(p=>p.image?'<article class="product-card with-image"><div class="product-info"><div class="product-topline"><span class="product-number">'+String(p.number).padStart(3,'0')+'</span><span class="product-category">'+p.cat+'</span></div><h3>'+p.name+'</h3><div class="product-sub">'+(p.cat==='Pens'||p.cat==='Pencils'?'Pack of 12':'Everyday stationery essential')+'</div><div class="product-buy"><strong class="product-price">'+rupee(p.price)+'</strong><button class="add-cart" data-add="'+p.id+'"><span>🛒</span> Add to cart</button></div></div><div class="product-image"><img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"></div></article>':'<article class="menu-style-row"><span class="menu-style-number">'+String(p.number).padStart(3,'0')+'</span><span class="menu-style-name">'+p.name+'</span><div class="menu-style-action"><strong class="menu-style-price">'+rupee(p.price)+'</strong><button class="menu-style-add" data-add="'+p.id+'">Add to cart</button></div></article>').join('');
  document.getElementById('resultCount').textContent='Showing '+list.length+' of 200 products';
  document.getElementById('catalogEmpty').hidden=list.length!==0;
 }
