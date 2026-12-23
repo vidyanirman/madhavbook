@@ -415,6 +415,53 @@ header.nav .brand{flex:0 0 auto}
  .menu-style-action .wish-toggle{width:27px;height:27px}
 }
 
+
+/* Mobile viewport fit: prevent the storefront search/header from extending past the screen */
+@media(max-width:650px){
+ html,body{width:100%;max-width:100%;overflow-x:clip}
+ header.nav.wrap{
+  width:100%;
+  max-width:100%;
+  margin:0;
+  padding-left:12px;
+  padding-right:12px;
+  box-sizing:border-box;
+  flex-wrap:wrap;
+  column-gap:8px;
+  row-gap:9px;
+  justify-content:space-between;
+ }
+ header.nav .brand{min-width:0;max-width:calc(100% - 105px);flex:0 1 auto}
+ header.nav .brand>span:last-child{min-width:0}
+ header.nav .brand b{overflow:hidden;text-overflow:ellipsis}
+ header.nav .header-cart{flex:0 0 auto;margin-left:auto}
+ header.nav .market-search{
+  order:3;
+  display:flex;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  flex:0 0 100%;
+  height:44px;
+  margin:0;
+  box-sizing:border-box;
+ }
+ header.nav .market-search input{flex:1 1 0;width:0;min-width:0}
+ header.nav .market-search button{flex:0 0 auto}
+ .market-categorybar{width:100%;max-width:100%;overflow:hidden}
+ .market-category-inner{width:100%;max-width:100%;padding:0 12px;box-sizing:border-box;justify-content:flex-start;min-width:0}
+ .catalog-wrap{width:calc(100% - 24px);max-width:100%;min-width:0}
+ .catalog-toolbar,.catalog-search{min-width:0;max-width:100%}
+ .product-grid{min-width:0}
+}
+@media(max-width:380px){
+ header.nav .brand{max-width:calc(100% - 92px)}
+ header.nav .brand b{font-size:11px;letter-spacing:0}
+ header.nav .header-cart{padding:0 7px!important}
+ header.nav .market-search{padding-left:10px}
+ header.nav .market-search button{padding:0 10px}
+}
+
 </style>
 </head>
 <body>
