@@ -635,10 +635,10 @@ header.nav .brand{flex:0 0 auto}
   <p class="payment-help">Tap Open UPI App to let your phone show compatible payment apps. You can also scan the QR code from another device.</p>
   <form id="utrForm" class="utr-form">
    <label>Transaction / UTR ID<input name="utr" type="text" placeholder="Enter UTR / transaction reference" minlength="8" maxlength="22" pattern="[A-Za-z0-9]{8,22}" required></label>
-   <button type="submit" class="checkout-submit">Submit UTR <span>→</span></button>
+   <button type="submit" class="checkout-submit">Send Order on WhatsApp <span>→</span></button>
    <p id="paymentFeedback" class="checkout-feedback" role="status" aria-live="polite"></p>
   </form>
-  <p class="payment-disclaimer">Enter the UTR only after completing the payment. UTR submission here does not automatically verify payment or confirm an order.</p>
+  <p class="payment-disclaimer">Enter the UTR only after completing the payment. After entering your UTR, your order details will be sent to the store on WhatsApp for payment verification. The store must verify the payment before accepting the order.</p>
   <button type="button" id="backToDetails" class="back-details">← Back to delivery details</button>
  </section>
 </div>
@@ -762,8 +762,39 @@ document.getElementById('closePayment').addEventListener('click',()=>{document.g
 document.getElementById('backToDetails').addEventListener('click',()=>{document.getElementById('paymentOverlay').classList.remove('open');document.getElementById('checkoutOverlay').classList.add('open')});
 document.getElementById('utrForm').addEventListener('submit',e=>{
  e.preventDefault();
- if(!e.currentTarget.reportValidity())return;
- document.getElementById('paymentFeedback').textContent='UTR entered. Payment is not verified yet; please wait for store confirmation.';
+ const form=e.currentTarget;
+ if(!form.reportValidity())return;
+ const utr=form.elements.utr.value.trim();
+ const delivery=new FormData(document.getElementById('checkoutForm'));
+ const lines=Object.entries(cart).filter(([id,q])=>q>0).map(([id,q])=>{
+  const p=products[Number(id)];
+  return p.name+' x '+q+' = '+rupee(p.price*q);
+ });
+ const count=Object.entries(cart).reduce((sum,[id,q])=>sum+q,0);
+ const total=Object.entries(cart).reduce((sum,[id,q])=>sum+products[Number(id)].price*q,0);
+ if(!count){document.getElementById('paymentFeedback').textContent='Your cart is empty. Please add products first.';return}
+ const message=[
+  'MADHAV BOOK DEPO - ORDER REQUEST',
+  '',
+  'Customer: '+delivery.get('customerName'),
+  'Mobile: '+delivery.get('mobile'),
+  'State: '+delivery.get('state'),
+  'District: '+delivery.get('district'),
+  'Village: '+delivery.get('village'),
+  'Address: '+delivery.get('address'),
+  '',
+  'ORDER ITEMS:',
+  ...lines,
+  '',
+  'Total: '+rupee(total),
+  'UPI ID: mspa7080@ybl',
+  'Customer-submitted UTR: '+utr,
+  '',
+  'Please verify the payment in the merchant bank/UPI account before accepting or dispatching this order. This WhatsApp message and UTR entry are not proof of payment.'
+ ].join('\n');
+ const url='https://wa.me/917080114548?text='+encodeURIComponent(message);
+ document.getElementById('paymentFeedback').textContent='Opening WhatsApp to send your order request and UTR for payment verification. The store must verify the payment before accepting the order.';
+ window.location.href=url;
 });
 
 
