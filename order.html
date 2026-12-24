@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142b26"><title>Checkout | Madhav Book Depo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#172b26;--green:#244b3f;--cream:#f5f2e9;--paper:#fffdf7;--muted:#78817a;--line:#e6e5dc}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--cream)}
+body{height:100dvh;overflow:hidden;overscroll-behavior:none}.page{height:100dvh;min-height:0;display:flex;flex-direction:column;background:var(--paper);overflow:hidden}
+.top{height:52px;flex:0 0 52px;padding:0 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);background:#fffdf7}
+.back{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:#f2f1e9;color:var(--green);font-size:20px;cursor:pointer}
+.brand{font-weight:700;font-size:12px;letter-spacing:1.5px}.brand small{display:block;font-size:8px;letter-spacing:1.8px;color:var(--muted);margin-top:2px}
+main{width:min(680px,100%);margin:auto;flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(10px,2.2vh,22px) clamp(14px,4vw,32px) max(8px,env(safe-area-inset-bottom));overflow:hidden}
+.step{display:none;min-height:0;flex:1;flex-direction:column}.step.active{display:flex}
+.kicker{font-size:8px;letter-spacing:2px;color:#879087;font-weight:700}
+h1{font:700 clamp(21px,3.5vh,29px)/1.1 'Playfair Display',serif;margin:5px 0 3px;color:#203c30}
+.sub{font-size:10px;color:var(--muted);margin:0 0 10px}
+.summary{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:#f2f3ec;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;font-size:10px;color:#657268}
+.summary strong{font-size:17px;color:var(--green)}
+.items{display:flex;gap:6px;flex-wrap:wrap;max-height:58px;overflow:auto;margin:-3px 0 8px}
+.item{font-size:9px;background:#f8f7f1;border:1px solid var(--line);border-radius:5px;padding:5px 7px;color:#526257}
+form{display:flex;flex-direction:column;gap:8px;min-height:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:flex;flex-direction:column;gap:4px;font-size:9px;font-weight:700;color:#405448;min-width:0}
+input,textarea{width:100%;min-width:0;border:1px solid #dfe1d8;border-radius:6px;background:#fff;padding:9px 10px;font:500 11px 'DM Sans',sans-serif;color:#243a30;outline:none}
+input{height:36px}textarea{height:47px;min-height:47px;resize:none}
+input:focus,textarea:focus{border-color:#6b8a75;box-shadow:0 0 0 2px #6b8a751c}
+.full{grid-column:1/-1}.hint{font-size:8px;line-height:1.35;color:#889188;margin:0}
+.primary{height:42px;flex:0 0 42px;border:0;border-radius:7px;background:#172b26;color:#fff;font:700 11px 'DM Sans',sans-serif;padding:0 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.feedback{font-size:9px;color:#9b4a35;margin:0;min-height:12px}
+.pay-top{display:flex;align-items:center;gap:10px}.pay-top .back{flex:0 0 34px}
+.pay-amount{display:flex;justify-content:space-between;align-items:center;padding:8px 11px;background:#f2f3ec;border-radius:8px;font-size:10px;color:#657268;margin:8px 0}
+.pay-amount strong{font-size:20px;color:var(--green)}
+.pay-body{display:grid;grid-template-columns:minmax(130px,180px) 1fr;align-items:center;gap:12px;min-height:0}
+.qr-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.qr-card img{width:min(100%,156px);aspect-ratio:1;object-fit:contain}
+.qr-card small{font-size:8px;color:#69766d;text-align:center}
+.pay-info{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pay-info p{font-size:9px;line-height:1.4;color:#748076;margin:0}
+.upi{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#edf1e9;border:1px solid #dce4d8;border-radius:7px;color:var(--green);font-size:10px;font-weight:700;padding:10px}
+.utr-label{margin-top:8px}
+.disclaimer{font-size:8px;line-height:1.4;color:#8a9289;margin:7px 0 0}
+@media(max-width:390px){
+ .top{height:46px;flex-basis:46px}.brand{font-size:11px}
+ main{padding:8px 12px max(6px,env(safe-area-inset-bottom))}
+ .sub{margin-bottom:7px}.summary{margin-bottom:7px;padding:7px 9px}
+ .fields{gap:6px}form{gap:6px}input{height:33px;padding:7px 8px}textarea{height:42px;min-height:42px}
+ .pay-body{grid-template-columns:126px 1fr;gap:8px}.qr-card{padding:6px}.qr-card img{width:112px}
+ .pay-info{gap:6px}.pay-amount{margin:6px 0;padding:7px 9px}
+}
+@media(max-height:700px){
+ main{padding-top:7px}.sub{margin-bottom:6px}h1{font-size:21px}.summary{padding:6px 9px;margin-bottom:6px}
+ form{gap:5px}.fields{gap:5px}input{height:31px;padding:6px 8px}textarea{height:38px;min-height:38px}
+ .pay-body{grid-template-columns:120px 1fr}.qr-card img{width:108px}
+ .pay-amount{margin:5px 0;padding:6px 9px}.disclaimer{margin-top:4px}
+}
+@media(min-width:700px){.page{max-width:900px;margin:0 auto;height:100dvh;box-shadow:0 0 50px #203c3012}.top{height:60px;flex-basis:60px}}
+</style></head>
+<body>
+<div class="page">
+<header class="top"><button class="back" id="topBack" aria-label="Go back">←</button><div class="brand">MADHAV BOOK DEPO<small>HALDI, BALLIA</small></div></header>
+<main>
+<section class="step active" id="deliveryStep">
+ <div class="kicker">SECURE CHECKOUT · DELIVERY</div><h1>Delivery information</h1><p class="sub">Enter the details where your order should be delivered.</p>
+ <div class="summary"><span id="itemCount">0 items</span><strong id="grandTotal">₹0</strong></div>
+ <div class="items" id="orderItems"></div>
+ <form id="deliveryForm">
+  <div class="fields">
+   <label>Full name<input name="customerName" autocomplete="name" placeholder="Your full name" maxlength="80" required></label>
+   <label>Mobile number<input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit number" pattern="[6-9][0-9]{9}" maxlength="10" required></label>
+   <label>State<input name="state" autocomplete="address-level1" placeholder="State" value="Uttar Pradesh" maxlength="60" required></label>
+   <label>District<input name="district" autocomplete="address-level2" placeholder="District" value="Ballia" maxlength="60" required></label>
+   <label class="full">Village / locality<input name="village" autocomplete="address-level3" placeholder="Village or locality" maxlength="80" required></label>
+   <label class="full">Full delivery address<textarea name="address" autocomplete="street-address" placeholder="House, street, landmark and PIN code" maxlength="350" required></textarea></label>
+  </div>
+  <p class="hint">Please verify your contact and delivery details before continuing.</p>
+  <button class="primary" type="submit">Continue to payment <span>→</span></button><p class="feedback" id="deliveryFeedback" aria-live="polite"></p>
+ </form>
+</section>
+<section class="step" id="paymentStep">
+ <div class="pay-top"><button class="back" id="paymentBack" aria-label="Back to delivery details">←</button><div><div class="kicker">PAYMENT · UPI</div><h1>Complete your payment</h1><p class="sub">Scan the QR code using any UPI app.</p></div></div>
+ <div class="pay-amount"><span>Order amount</span><strong id="paymentTotal">₹0</strong></div>
+ <div class="pay-body">
+  <div class="qr-card"><img id="paymentQr" alt="UPI payment QR code"><small>UPI ID: <b>mspa7080@ybl</b></small></div>
+  <div class="pay-info"><p>Pay the exact amount shown. After payment, enter the transaction reference below.</p><a class="upi" id="upiLaunch" href="#">Open UPI App ↗</a><p>UPI payment is checked by the store before the order is accepted.</p></div>
+ </div>
+ <form id="utrForm">
+  <label class="utr-label">Transaction / UTR ID<input name="utr" type="text" placeholder="Enter UTR after payment" minlength="8" maxlength="22" pattern="[A-Za-z0-9]{8,22}" required></label>
+  <button class="primary" type="submit">Send order on WhatsApp <span>→</span></button><p class="feedback" id="paymentFeedback" aria-live="polite"></p>
+ </form>
+ <p class="disclaimer">Submitting an UTR does not itself confirm payment. The store must verify the transaction in its UPI/bank account before accepting or dispatching the order.</p>
+</section>
+</main></div>
+<script>
+const draftKey='madhavBookOrderDraft';
+let draft=null,total=0,count=0;
+try{draft=JSON.parse(localStorage.getItem(draftKey)||'null')}catch(e){}
+const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+const deliveryStep=document.getElementById('deliveryStep'),paymentStep=document.getElementById('paymentStep');
+if(!draft||!Array.isArray(draft.items)||!draft.items.length){
+ document.querySelector('main').innerHTML='<section class="step active" style="justify-content:center;text-align:center"><h1>No items in this order</h1><p class="sub">Please return to the store and add products to your cart.</p><a class="upi" href="index.html">Back to store</a></section>';
+}else{
+ draft.items=draft.items.filter(x=>x&&x.name&&Number(x.quantity)>0&&Number(x.price)>=0);
+ total=draft.items.reduce((s,x)=>s+Number(x.price)*Number(x.quantity),0);
+ count=draft.items.reduce((s,x)=>s+Number(x.quantity),0);
+ document.getElementById('itemCount').textContent=count+' item'+(count===1?'':'s');
+ document.getElementById('grandTotal').textContent=money(total);
+ document.getElementById('paymentTotal').textContent=money(total);
+ document.getElementById('orderItems').innerHTML=draft.items.map(x=>'<span class="item">'+escapeHtml(x.name)+' × '+x.quantity+' · '+money(x.price*x.quantity)+'</span>').join('');
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPayment(){
+ if(!document.getElementById('deliveryForm').reportValidity())return;
+ const form=new FormData(document.getElementById('deliveryForm'));
+ try{localStorage.setItem('madhavBookDelivery',JSON.stringify(Object.fromEntries(form.entries())))}catch(e){}
+ const uri='upi://pay?pa=mspa7080%40ybl&pn=Madhav%20Book%20Depo&am='+total.toFixed(2)+'&cu=INR&tn=Madhav%20Book%20Depo%20order';
+ document.getElementById('paymentQr').src='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data='+encodeURIComponent(uri);
+ document.getElementById('upiLaunch').href=uri;
+ deliveryStep.classList.remove('active');paymentStep.classList.add('active');
+ history.pushState({orderStep:'payment'},'','#payment');
+}
+function backToDelivery(){paymentStep.classList.remove('active');deliveryStep.classList.add('active')}
+document.getElementById('deliveryForm').addEventListener('submit',e=>{e.preventDefault();showPayment()});
+document.getElementById('paymentBack').addEventListener('click',backToDelivery);
+document.getElementById('topBack').addEventListener('click',()=>{if(paymentStep.classList.contains('active'))backToDelivery();else location.href='index.html'});
+window.addEventListener('popstate',()=>{if(paymentStep.classList.contains('active'))backToDelivery()});
+try{const saved=JSON.parse(localStorage.getItem('madhavBookDelivery')||'null');if(saved)Object.entries(saved).forEach(([k,v])=>{const el=document.querySelector('[name="'+k+'"]');if(el)el.value=v})}catch(e){}
+document.getElementById('utrForm').addEventListener('submit',e=>{
+ e.preventDefault();if(!e.currentTarget.reportValidity())return;
+ const delivery=Object.fromEntries(new FormData(document.getElementById('deliveryForm')).entries());
+ const utr=e.currentTarget.elements.utr.value.trim();
+ const lines=draft.items.map(x=>x.name+' x '+x.quantity+' = '+money(x.price*x.quantity));
+ const message=['MADHAV BOOK DEPO - ORDER REQUEST','','Customer: '+delivery.customerName,'Mobile: '+delivery.mobile,'State: '+delivery.state,'District: '+delivery.district,'Village: '+delivery.village,'Address: '+delivery.address,'','ORDER ITEMS:',...lines,'','Total: '+money(total),'UPI ID: mspa7080@ybl','Customer-submitted UTR: '+utr,'','Please verify payment in the merchant bank/UPI account before accepting or dispatching this order. UTR entry is not proof of payment.'].join('\n');
+ document.getElementById('paymentFeedback').textContent='Opening WhatsApp to send your order for payment verification.';
+ location.href='https://wa.me/917080114548?text='+encodeURIComponent(message);
+});
+</script></body></html>
