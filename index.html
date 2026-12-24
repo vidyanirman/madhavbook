@@ -556,6 +556,14 @@ body.checkout-active .mobile-bottom-nav{display:none!important;visibility:hidden
 
 
 
+/* Full-screen delivery and payment steps — isolated scroll layers */
+html.order-modal-open,body.order-modal-open{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
+body.order-modal-open{width:100%;touch-action:pan-y}
+.product-detail-overlay.open,.checkout-overlay.open,.payment-overlay.open{position:fixed!important;inset:0!important;overflow:hidden!important;overscroll-behavior:contain}
+.product-detail-panel,.checkout-panel,.payment-panel{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.checkout-overlay.open,.payment-overlay.open{touch-action:pan-y}
+.payment-back-top{flex:0 0 42px;width:42px;height:42px;border:1px solid #dfe4da;border-radius:50%;background:#f0f2eb;color:#244b3f;font-size:22px;display:grid;place-items:center;cursor:pointer}
+.payment-head>button{display:none!important}
 /* Full-screen delivery and payment steps */
  .checkout-overlay,.payment-overlay{position:fixed;inset:0;z-index:99990;padding:0;align-items:stretch;justify-content:stretch;background:#fffdf7;isolation:isolate}
 .checkout-panel,.payment-panel{width:100%;height:100%;max-height:100dvh;min-height:100dvh;box-sizing:border-box;overflow:auto;border-radius:0;padding:clamp(22px,5vw,56px) clamp(20px,7vw,90px);box-shadow:none;transform:none;display:flex;flex-direction:column}
@@ -688,7 +696,7 @@ body.checkout-active .mobile-bottom-nav{display:none!important;visibility:hidden
 
 <div class="payment-overlay" id="paymentOverlay">
  <section class="payment-panel" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
-  <div class="payment-head"><div><small>PAYMENT · UPI</small><h2 id="paymentTitle">Complete your payment</h2><p>Scan the QR code using any UPI app.</p></div><button type="button" id="closePayment" aria-label="Close payment">×</button></div>
+  <div class="payment-head"><button type="button" id="backToDetailsTop" class="payment-back-top" aria-label="Back to delivery details">←</button><div><small>PAYMENT · UPI</small><h2 id="paymentTitle">Complete your payment</h2><p>Scan the QR code using any UPI app.</p></div></div>
   <div class="payment-total"><span>Order amount</span><strong id="paymentTotal">₹0</strong></div>
   <div class="payment-qr-wrap"><img id="paymentQr" alt="UPI payment QR code" width="230" height="230"><small>UPI ID: <strong>mspa7080@ybl</strong></small></div>
   <a class="upi-launch" id="upiLaunch" href="#" rel="nofollow">Open UPI App <span>↗</span></a>
@@ -699,7 +707,6 @@ body.checkout-active .mobile-bottom-nav{display:none!important;visibility:hidden
    <p id="paymentFeedback" class="checkout-feedback" role="status" aria-live="polite"></p>
   </form>
   <p class="payment-disclaimer">Enter the UTR only after completing the payment. After entering your UTR, your order details will be sent to the store on WhatsApp for payment verification. The store must verify the payment before accepting the order.</p>
-  <button type="button" id="backToDetails" class="back-details">← Back to delivery details</button>
  </section>
 </div>
 
@@ -738,7 +745,8 @@ try{
 cart=Object.fromEntries(Object.entries(cart).filter(([id,q])=>Number(id)>=0&&Number(id)<110&&q>0));
 const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
 
-let selectedProductId=null,checkoutItems=null,detailHistoryOpen=false,checkoutHistoryOpen=false;
+let selectedProductId=null,checkoutItems=null,detailHistoryOpen=false,checkoutHistoryOpen=false,paymentHistoryOpen=false;
+function syncOrderModalLock(){const active=['productDetailOverlay','checkoutOverlay','paymentOverlay'].some(id=>document.getElementById(id)?.classList.contains('open'));document.documentElement.classList.toggle('order-modal-open',active);document.body.classList.toggle('order-modal-open',active);}
 const detailOverlay=document.getElementById('productDetailOverlay');
 const checkoutOverlay=document.getElementById('checkoutOverlay');
 function openProductDetail(id){
@@ -748,11 +756,11 @@ function openProductDetail(id){
  document.getElementById('detailProductPack').textContent=p.pack||'Everyday '+p.cat.toLowerCase()+' essential';
  document.getElementById('detailProductPrice').textContent=rupee(p.price);
  document.getElementById('detailProductImage').innerHTML=p.image?'<img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'">':'<span class="product-detail-placeholder">M</span>';
- detailOverlay.classList.add('open');detailOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ detailOverlay.classList.add('open');detailOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';syncOrderModalLock();
  if(!detailHistoryOpen){history.pushState({madhavView:'detail'},'','#product-detail');detailHistoryOpen=true;}
 }
 function hideProductDetail(){
- detailOverlay.classList.remove('open');detailOverlay.setAttribute('aria-hidden','true');
+ detailOverlay.classList.remove('open');detailOverlay.setAttribute('aria-hidden','true');syncOrderModalLock();
 }
 function closeProductDetail(){
  if(!detailOverlay.classList.contains('open'))return;
@@ -763,23 +771,25 @@ function openBuyNowCheckout(){
  checkoutItems={[String(selectedProductId)]:1};
  hideProductDetail();
  showCheckout();
- document.body.style.overflow='hidden';
+ document.body.style.overflow='hidden';syncOrderModalLock();
  history.pushState({madhavView:'checkout'},'','#checkout');
  checkoutHistoryOpen=true;
 }
 window.addEventListener('popstate',()=>{
+ if(paymentHistoryOpen){paymentHistoryOpen=false;document.getElementById('paymentOverlay').classList.remove('open');checkoutOverlay.classList.add('open');document.body.style.overflow='hidden';syncOrderModalLock();return;}
  if(checkoutHistoryOpen){
   checkoutHistoryOpen=false;
   checkoutOverlay.classList.remove('open');
   document.body.style.overflow='hidden';
   detailOverlay.classList.add('open');
   detailOverlay.setAttribute('aria-hidden','false');
+  syncOrderModalLock();
   return;
  }
  if(detailHistoryOpen){
   detailHistoryOpen=false;
   hideProductDetail();
-  document.body.style.overflow='';
+  document.body.style.overflow='';syncOrderModalLock();
  }
 });
 document.getElementById('closeProductDetail').addEventListener('click',closeProductDetail);
@@ -841,12 +851,12 @@ function showCheckout(){
  document.getElementById('checkoutTotal').textContent=rupee(total);
  document.getElementById('checkoutFeedback').textContent='';
  document.getElementById('checkoutOverlay').classList.add('open');
- document.body.style.overflow='hidden';
+ document.body.style.overflow='hidden';syncOrderModalLock();
 }
 function openCheckout(){checkoutItems=JSON.parse(JSON.stringify(cart));showCheckout()}
 function closeCheckout(){
  if(checkoutHistoryOpen){history.back();return;}
- checkoutOverlay.classList.remove('open');document.body.classList.remove('checkout-active');document.body.style.overflow='';
+ checkoutOverlay.classList.remove('open');document.body.classList.remove('checkout-active');document.body.style.overflow='';syncOrderModalLock();
 }
 document.getElementById('proceedCheckout').addEventListener('click',openCheckout);
 /* Checkout is dismissed with the device/browser Back action. */
@@ -868,10 +878,11 @@ function openPaymentStep(){
  document.getElementById('paymentFeedback').textContent='';
  document.getElementById('checkoutOverlay').classList.remove('open');
  document.getElementById('paymentOverlay').classList.add('open');
+ history.pushState({madhavView:'payment'},'','#payment');paymentHistoryOpen=true;syncOrderModalLock();
 }
 document.getElementById('checkoutForm').addEventListener('submit',e=>{e.preventDefault();openPaymentStep()});
-document.getElementById('closePayment').addEventListener('click',()=>{document.getElementById('paymentOverlay').classList.remove('open');document.body.classList.remove('checkout-active');document.body.style.overflow=''});
-document.getElementById('backToDetails').addEventListener('click',()=>{document.getElementById('paymentOverlay').classList.remove('open');document.getElementById('checkoutOverlay').classList.add('open')});
+function backToDeliveryDetails(){if(paymentHistoryOpen){history.back();return;}document.getElementById('paymentOverlay').classList.remove('open');document.getElementById('checkoutOverlay').classList.add('open');syncOrderModalLock();}
+document.getElementById('backToDetailsTop').addEventListener('click',backToDeliveryDetails);
 document.getElementById('utrForm').addEventListener('submit',e=>{
  e.preventDefault();
  const form=e.currentTarget;
