@@ -773,6 +773,12 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 }
 @media(prefers-reduced-motion:reduce){.portal,.round-arrow{transition:none}}
 
+
+/* Keep collection tiles free of the browser's blue tap/focus flash. */
+.portal,.portal *{-webkit-tap-highlight-color:transparent}
+.portal:active,.portal:focus,.portal:focus-visible{outline:none!important;box-shadow:0 5px 16px rgba(9,22,17,.12)!important;border-color:#30483e!important;background:#172b26!important}
+.portal:focus-visible{box-shadow:0 0 0 1px #789384,0 5px 16px rgba(9,22,17,.12)!important}
+.portal:active .round-arrow,.portal:focus .round-arrow,.portal:focus-visible .round-arrow{background:#203a30!important;color:#e5eadd!important;border-color:#456052!important;box-shadow:none!important}
 </style>
 </head>
 <body>
