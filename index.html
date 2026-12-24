@@ -779,6 +779,29 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 .portal:active,.portal:focus,.portal:focus-visible{outline:none!important;box-shadow:0 5px 16px rgba(9,22,17,.12)!important;border-color:#30483e!important;background:#172b26!important}
 .portal:focus-visible{box-shadow:0 0 0 1px #789384,0 5px 16px rgba(9,22,17,.12)!important}
 .portal:active .round-arrow,.portal:focus .round-arrow,.portal:focus-visible .round-arrow{background:#203a30!important;color:#e5eadd!important;border-color:#456052!important;box-shadow:none!important}
+
+/* Automatic featured books and stationery slider */
+.featured-slider{padding:66px max(20px,calc((100% - 1220px)/2));background:#f4f0e6;overflow:hidden}
+.featured-slider-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:0 auto 24px;max-width:1220px}
+.featured-slider-head h2{font:700 clamp(30px,4vw,43px)/1.12 'DM Serif Display','Playfair Display',serif;color:#1c332d;margin:9px 0}
+.featured-slider-head h2 em{color:#a7794e;font-weight:600}
+.featured-slider-head p{margin:0;color:#778178;font-size:12px;line-height:1.7}
+.featured-slider-head>a{flex:0 0 auto;color:#244b3f;font-size:11px;font-weight:800;border-bottom:1px solid #9aab9c;padding-bottom:5px}
+.featured-slider-window{overflow:hidden;width:100%;padding:5px 0 18px}
+.featured-slider-track{display:flex;gap:15px;width:max-content;animation:featuredSlideRight 42s linear infinite}
+.featured-slider-window:hover .featured-slider-track{animation-play-state:paused}
+.featured-item{width:190px;flex:0 0 190px;background:#fff;border:1px solid #e8e2d6;border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:0 5px 17px rgba(32,49,39,.06);transition:transform .2s,box-shadow .2s}
+.featured-item:hover{transform:translateY(-5px);box-shadow:0 12px 25px rgba(32,49,39,.12)}
+.featured-item-image{height:150px;background:#eeeee7;display:grid;place-items:center;padding:12px}
+.featured-item-image img{width:100%;height:100%;object-fit:contain}
+.featured-item-copy{padding:12px 13px 14px}
+.featured-item-copy small{font-size:8px;font-weight:800;letter-spacing:1.2px;color:#9a7958;text-transform:uppercase}
+.featured-item-copy h3{font:700 13px/1.4 'Manrope',sans-serif;color:#243a30;margin:7px 0 9px;min-height:36px}
+.featured-item-copy strong{font-size:14px;color:#24513e}
+.featured-slider-foot{max-width:1220px;margin:4px auto 0;display:flex;justify-content:space-between;gap:12px;color:#8a9287;font-size:8px;letter-spacing:1.2px}
+@keyframes featuredSlideRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(max-width:600px){.featured-slider{padding:48px 15px}.featured-slider-head{align-items:start;flex-direction:column;margin-bottom:18px}.featured-slider-head h2{font-size:31px}.featured-item{width:155px;flex-basis:155px}.featured-item-image{height:125px}.featured-slider-track{gap:10px;animation-duration:34s}.featured-slider-foot{font-size:7px;letter-spacing:.7px}}
+@media(prefers-reduced-motion:reduce){.featured-slider-track{animation:none}}
 </style>
 </head>
 <body>
@@ -816,7 +839,11 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
  <div class="stationery-showcase-copy"><small>MADE FOR EVERYDAY IDEAS</small><h2>Everything for your next big idea.</h2><p>Books, notebooks and stationery essentials — all in one place.</p></div>
 </section>
 
-<section class="quote-band"><p>“The more that you read, the more things you will know.<br>The more that you learn, the more places you’ll go.”</p><small>— DR. SEUSS</small></section>
+<section class="featured-slider" aria-label="Featured books and stationery">
+ <div class="featured-slider-head"><div><div class="eyebrow"><i></i> DISCOVER THE COLLECTION</div><h2>Books & <em>everyday essentials.</em></h2><p>Explore popular picks from our book and stationery collection.</p></div><a href="#productCatalog">Shop all items ↗</a></div>
+ <div class="featured-slider-window"><div class="featured-slider-track" id="featuredSliderTrack"></div></div>
+ <div class="featured-slider-foot"><span>MADE FOR LEARNING · CREATIVITY · EVERYDAY USE</span><span>Auto-sliding collection</span></div>
+</section>
 <section class="collections wrap" id="collections"><div class="section-head"><div><div class="eyebrow"><i></i> FIND YOUR FAVOURITES</div><h2>Explore our <em>collections.</em></h2></div><p>Everything you need for the classroom, the study table and the playground.</p></div>
 <div class="portal-grid">
 <a class="portal portal-books" href="books.html"><span class="portal-num">01 / COLLECTION</span><div class="portal-foot"><div><h3>Books</h3><p>School books, guides & learning resources</p></div><span class="round-arrow">↗</span></div></a>
@@ -974,6 +1001,16 @@ document.getElementById('closeProductDetail').addEventListener('click',closeProd
 document.getElementById('productDetailOverlay').addEventListener('click',e=>{if(e.target.id==='productDetailOverlay')closeProductDetail()});
 document.getElementById('detailAddCart').addEventListener('click',()=>{if(selectedProductId===null)return;cart[selectedProductId]=(cart[selectedProductId]||0)+1;saveCart();closeProductDetail();openCart()});
 document.getElementById('detailBuyNow').addEventListener('click',openBuyNowCheckout);
+
+
+function renderFeaturedSlider(){
+ const track=document.getElementById('featuredSliderTrack');if(!track)return;
+ const cards=products.map((p,i)=>'<article class="featured-item" data-featured-product="'+i+'" tabindex="0" role="button" aria-label="View '+p.name.replace(/"/g,'&quot;')+'"><div class="featured-item-image"><img src="'+(p.image||'')+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"></div><div class="featured-item-copy"><small>'+p.cat+'</small><h3>'+p.name+'</h3><strong>'+rupee(p.price)+'</strong></div></article>').join('');
+ track.innerHTML=cards+cards;
+ track.addEventListener('click',e=>{const card=e.target.closest('[data-featured-product]');if(card)openProductDetail(Number(card.dataset.featuredProduct))});
+ track.addEventListener('keydown',e=>{const card=e.target.closest('[data-featured-product]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openProductDetail(Number(card.dataset.featuredProduct))}});
+}
+renderFeaturedSlider();
 
 function renderProducts(){
  const q=search.value.trim().toLowerCase();
