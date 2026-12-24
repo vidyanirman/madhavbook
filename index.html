@@ -1008,12 +1008,13 @@ try{
 cart=Object.fromEntries(Object.entries(cart).filter(([id,q])=>Number(id)>=0&&Number(id)<10&&q>0));
 const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
 
-let selectedProductId=null,checkoutItems=null,detailHistoryOpen=false,checkoutHistoryOpen=false,paymentHistoryOpen=false;
+let selectedProductId=null,checkoutItems=null,detailHistoryOpen=false,checkoutHistoryOpen=false,paymentHistoryOpen=false,detailReturnScrollY=0;
 function syncOrderModalLock(){const active=['productDetailOverlay','checkoutOverlay','paymentOverlay'].some(id=>document.getElementById(id)?.classList.contains('open'));document.documentElement.classList.toggle('order-modal-open',active);document.body.classList.toggle('order-modal-open',active);}
 const detailOverlay=document.getElementById('productDetailOverlay');
 const checkoutOverlay=document.getElementById('checkoutOverlay');
 function openProductDetail(id){
  const p=products[id];if(!p)return;selectedProductId=id;
+ if(!detailHistoryOpen)detailReturnScrollY=window.scrollY||window.pageYOffset||0;
  document.getElementById('detailProductCategory').textContent=p.cat.toUpperCase();
  document.getElementById('detailProductName').textContent=p.name;
  document.getElementById('detailProductPack').textContent=p.pack||'Everyday '+p.cat.toLowerCase()+' essential';
@@ -1024,6 +1025,9 @@ function openProductDetail(id){
 }
 function hideProductDetail(){
  detailOverlay.classList.remove('open');detailOverlay.setAttribute('aria-hidden','true');syncOrderModalLock();
+ document.body.style.overflow='';
+ const restoreY=detailReturnScrollY;
+ requestAnimationFrame(()=>{window.scrollTo(0,restoreY);requestAnimationFrame(()=>window.scrollTo(0,restoreY));});
 }
 function closeProductDetail(){
  if(!detailOverlay.classList.contains('open'))return;
@@ -1054,7 +1058,7 @@ window.addEventListener('popstate',()=>{
  if(detailHistoryOpen){
   detailHistoryOpen=false;
   hideProductDetail();
-  document.body.style.overflow='';syncOrderModalLock();
+  syncOrderModalLock();
  }
 });
 document.getElementById('closeProductDetail').addEventListener('click',closeProductDetail);
