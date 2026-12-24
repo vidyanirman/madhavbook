@@ -1008,26 +1008,34 @@ try{
 cart=Object.fromEntries(Object.entries(cart).filter(([id,q])=>Number(id)>=0&&Number(id)<10&&q>0));
 const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
 
-let selectedProductId=null,checkoutItems=null,detailHistoryOpen=false,checkoutHistoryOpen=false,paymentHistoryOpen=false,detailReturnScrollY=0;
+let selectedProductId=null,checkoutItems=null,detailHistoryOpen=false,checkoutHistoryOpen=false,paymentHistoryOpen=false,detailReturnScrollY=0,detailBodyStyles=null,detailPreviousScrollRestoration='auto';
 function syncOrderModalLock(){const active=['productDetailOverlay','checkoutOverlay','paymentOverlay'].some(id=>document.getElementById(id)?.classList.contains('open'));document.documentElement.classList.toggle('order-modal-open',active);document.body.classList.toggle('order-modal-open',active);}
 const detailOverlay=document.getElementById('productDetailOverlay');
 const checkoutOverlay=document.getElementById('checkoutOverlay');
 function openProductDetail(id){
  const p=products[id];if(!p)return;selectedProductId=id;
- if(!detailHistoryOpen)detailReturnScrollY=window.scrollY||window.pageYOffset||0;
+ if(!detailHistoryOpen){
+  detailReturnScrollY=window.scrollY||window.pageYOffset||document.documentElement.scrollTop||0;
+  detailPreviousScrollRestoration=history.scrollRestoration||'auto';history.scrollRestoration='manual';
+  detailBodyStyles={position:document.body.style.position,top:document.body.style.top,left:document.body.style.left,right:document.body.style.right,width:document.body.style.width,overflow:document.body.style.overflow};
+  document.body.style.position='fixed';document.body.style.top=(-detailReturnScrollY)+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';document.body.style.overflow='hidden';
+ }
  document.getElementById('detailProductCategory').textContent=p.cat.toUpperCase();
  document.getElementById('detailProductName').textContent=p.name;
  document.getElementById('detailProductPack').textContent=p.pack||'Everyday '+p.cat.toLowerCase()+' essential';
  document.getElementById('detailProductPrice').textContent=rupee(p.price);
  document.getElementById('detailProductImage').innerHTML=p.image?'<img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'">':'<span class="product-detail-placeholder">M</span>';
- detailOverlay.classList.add('open');detailOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';syncOrderModalLock();
+ detailOverlay.classList.add('open');detailOverlay.setAttribute('aria-hidden','false');syncOrderModalLock();
  if(!detailHistoryOpen){history.pushState({madhavView:'detail'},'','#product-detail');detailHistoryOpen=true;}
 }
 function hideProductDetail(){
  detailOverlay.classList.remove('open');detailOverlay.setAttribute('aria-hidden','true');syncOrderModalLock();
- document.body.style.overflow='';
- const restoreY=detailReturnScrollY;
- requestAnimationFrame(()=>{window.scrollTo(0,restoreY);requestAnimationFrame(()=>window.scrollTo(0,restoreY));});
+ const restoreY=detailReturnScrollY,styles=detailBodyStyles;
+ if(styles){document.body.style.position=styles.position;document.body.style.top=styles.top;document.body.style.left=styles.left;document.body.style.right=styles.right;document.body.style.width=styles.width;document.body.style.overflow=styles.overflow;}
+ document.documentElement.style.scrollBehavior='auto';
+ window.scrollTo(0,restoreY);document.documentElement.scrollTop=restoreY;document.body.scrollTop=restoreY;
+ requestAnimationFrame(()=>{window.scrollTo(0,restoreY);document.documentElement.scrollTop=restoreY;});
+ setTimeout(()=>{window.scrollTo(0,restoreY);document.documentElement.scrollTop=restoreY;history.scrollRestoration=detailPreviousScrollRestoration;document.documentElement.style.scrollBehavior='';detailBodyStyles=null;},120);
 }
 function closeProductDetail(){
  if(!detailOverlay.classList.contains('open'))return;
