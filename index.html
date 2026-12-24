@@ -802,6 +802,15 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 @keyframes featuredSlideRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media(max-width:600px){.featured-slider{padding:48px 15px}.featured-slider-head{align-items:start;flex-direction:column;margin-bottom:18px}.featured-slider-head h2{font-size:31px}.featured-item{width:155px;flex-basis:155px}.featured-item-image{height:125px}.featured-slider-track{gap:10px;animation-duration:34s}.featured-slider-foot{font-size:7px;letter-spacing:.7px}}
 @media(prefers-reduced-motion:reduce){.featured-slider-track{animation:none}}
+
+/* Auto-sliding welcome quotes with a warm golden headline */
+.welcome-glass h2{color:#e8c879;text-shadow:0 2px 18px rgba(0,0,0,.16)}
+.welcome-glass h2 em{color:#fff4d8}
+.welcome-quote{transition:opacity .32s ease,transform .32s ease}
+.welcome-quote.is-changing{opacity:0;transform:translateY(12px)}
+.welcome-glass p{color:#fff8e9}
+@media(prefers-reduced-motion:reduce){.welcome-quote{transition:none}}
+
 </style>
 </head>
 <body>
@@ -817,8 +826,10 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 <section class="welcome-banner wrap" aria-label="Welcome to Madhav Book Depo">
   <div class="welcome-glass">
     <div class="welcome-kicker"><span></span> HALDI, BALLIA · YOUR EVERYDAY LEARNING STORE</div>
-    <h2>Welcome to <em>Madhav Book Depo.</em></h2>
-    <p>Books, stationery and little things that make big ideas happen.</p>
+    <div class="welcome-quote" aria-live="polite">
+      <h2 id="welcomeQuoteTitle">Welcome to <em>Madhav Book Depo.</em></h2>
+      <p id="welcomeQuoteText">Books, stationery and little things that make big ideas happen.</p>
+    </div>
     <a href="#collections" class="welcome-button">Explore the collections <b>↗</b></a>
   </div>
   <div class="welcome-orb orb-a"></div><div class="welcome-orb orb-b"></div>
@@ -1139,4 +1150,34 @@ document.getElementById('utrForm').addEventListener('submit',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWishlist();if(checkoutHistoryOpen||detailHistoryOpen)history.back();else closeCheckout()}});
 renderProducts();renderCart();renderWishlist();
 </script>
+
+<script>
+/* Rotate the welcome headline and matching store messages. */
+(function(){
+  const title=document.getElementById('welcomeQuoteTitle');
+  const copy=document.getElementById('welcomeQuoteText');
+  const panel=document.querySelector('.welcome-quote');
+  if(!title||!copy||!panel)return;
+  const slides=[
+    {title:'Welcome to <em>Madhav Book Depo.</em>',text:'Books, stationery and little things that make big ideas happen.'},
+    {title:'Read More. <em>Dream Bigger.</em>',text:'Find the books and study essentials that keep your curiosity growing.'},
+    {title:'Your Ideas. <em>Your Stationery.</em>',text:'Everything you need to write, learn, plan and create—under one roof.'},
+    {title:'Learn Today. <em>Lead Tomorrow.</em>',text:'A little inspiration and the right supplies can make every day count.'},
+    {title:'Small Things. <em>Big Possibilities.</em>',text:'Discover everyday essentials for school, creativity and beyond.'}
+  ];
+  let index=0;
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced)return;
+  window.setInterval(()=>{
+    index=(index+1)%slides.length;
+    panel.classList.add('is-changing');
+    window.setTimeout(()=>{
+      title.innerHTML=slides[index].title;
+      copy.textContent=slides[index].text;
+      panel.classList.remove('is-changing');
+    },320);
+  },4200);
+})();
+</script>
+
 </body></html>
