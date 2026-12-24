@@ -718,6 +718,61 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
  header.nav .brandmark{width:32px;height:32px;flex-basis:32px}
 }
 
+
+/* Four compact, uniform dark collection tiles */
+.portal-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.portal,
+.portal.portal-books,.portal.portal-notebooks,.portal.portal-pens,.portal.portal-play{
+  min-height:112px;
+  padding:13px 15px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  background:#172b26!important;
+  color:#f5f2e9!important;
+  border:1px solid #30483e;
+  border-radius:13px;
+  box-shadow:0 5px 16px rgba(9,22,17,.12);
+  transform:none;
+  transition:box-shadow .2s ease,border-color .2s ease;
+  text-decoration:none;
+}
+.portal:after{inset:0;border:1px solid rgba(255,255,255,.035);border-radius:13px}
+.portal-num{color:#a8b8ad;font:700 8px 'Manrope',sans-serif;letter-spacing:1.4px}
+.portal-foot{width:100%;padding:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.portal-foot h3{margin:0 0 4px;color:#f5f2e9;font:700 17px 'DM Serif Display',serif}
+.portal-foot p{margin:0;color:#bdc9c0;font:500 9px/1.45 'Manrope',sans-serif}
+.round-arrow{
+  flex:0 0 29px;width:29px;height:29px;
+  display:grid;place-items:center;
+  color:#e5eadd;background:#203a30;border:1px solid #456052;
+  border-radius:9px;font-size:14px;
+  transition:box-shadow .2s ease;
+}
+.portal:hover,.portal:active,.portal:focus,.portal:focus-visible{
+  background:#172b26!important;color:#f5f2e9!important;
+  transform:none!important;
+  border-color:#8da99a;
+  box-shadow:0 0 0 2px rgba(196,220,202,.24),0 0 22px 5px rgba(174,211,188,.28),0 8px 22px rgba(0,0,0,.18);
+  outline:none;
+}
+.portal:hover .round-arrow,.portal:active .round-arrow,.portal:focus .round-arrow{
+  background:#203a30;color:#e5eadd;border-color:#456052;transform:none;
+}
+@media(max-width:850px){.portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .portal-grid{gap:9px}
+ .portal,.portal.portal-books,.portal.portal-notebooks,.portal.portal-pens,.portal.portal-play{
+  min-height:104px;padding:11px 12px;border-radius:12px
+ }
+ .portal:after{border-radius:12px}
+ .portal-foot{padding-top:8px;gap:5px}
+ .portal-foot h3{font-size:16px}
+ .portal-foot p{font-size:8px;line-height:1.4}
+ .round-arrow{width:26px;height:26px;flex-basis:26px;border-radius:8px}
+}
+@media(prefers-reduced-motion:reduce){.portal,.round-arrow{transition:none}}
+
 </style>
 </head>
 <body>
