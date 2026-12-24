@@ -3,5 +3,6 @@
    Example: "Kaveri – English Textbook (Class 9)": "https://.../cover.jpg"
 */
 window.MADHAV_BOOK_COVER_MAP = {
-  // Add book cover URLs here when supplied.
+  "Exploration – Science Textbook (Class 9)": "https://vikasbookdepo.com/cdn/shop/files/iesc1cc.png?v=1777698286&width=1946",
+  "Ganita Manjari – Mathematics Part 1 (Class 9)": "https://vikasbookdepo.com/cdn/shop/files/iemh1cc.png?v=1777702866&width=1946"
 };
