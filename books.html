@@ -65,7 +65,7 @@ body.detail-open{overflow:hidden}
 </section>
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-head"><h2>Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></div><div class="cart-lines" id="cartLines"></div><div class="drawer-foot"><div class="total"><span>Total</span><span id="cartTotal">₹0</span></div><button class="checkout" id="checkout">Continue to checkout →</button></div></aside>
-<script src="books-images.js?v=6"></script>
+<script src="books-images.js?v=8"></script>
 <script>
 const books=[
 {name:"गंगा – Hindi Textbook (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0901",price:115,q:"NCERT Ganga Hindi textbook Grade 9 0901"},
@@ -112,6 +112,8 @@ function renderBooks(){
  const list=books.map((b,id)=>({...b,id})).filter(b=>(cat==='All'||b.cat===cat)&&(!q||(b.name+' '+b.author+' '+b.cat).toLowerCase().includes(q)));
  grid.innerHTML=list.length?list.map(b=>'<article class="book-card" data-detail="'+b.id+'" tabindex="0" role="button" aria-label="View details for '+b.name.replace(/"/g,'&quot;')+'"><div class="cover"><span class="tag">'+b.cat.toUpperCase()+'</span><img id="cover-'+b.id+'" src="'+bookCover(b)+'" alt="'+b.name.replace(/"/g,'&quot;')+' book cover" loading="'+((window.MADHAV_BOOK_COVER_MAP&&window.MADHAV_BOOK_COVER_MAP[b.name])?'eager':'lazy')+'" decoding="async" fetchpriority="'+((window.MADHAV_BOOK_COVER_MAP&&window.MADHAV_BOOK_COVER_MAP[b.name])?'high':'auto')+'" onerror="this.onerror=null;this.src=fallback(books[b.id])"></div><div class="info"><h3>'+b.name+'</h3><div class="author">'+b.author+'</div><div class="buyrow"><strong class="price">'+money(b.price)+'</strong></div><div class="actions"><button class="add" data-add="'+b.id+'">＋ Add to cart</button><button class="buy" data-buy="'+b.id+'">Buy now</button></div></div></article>').join(''):'<div class="empty">No books found. Try another search.</div>';
  document.getElementById('resultCount').textContent='Showing '+list.length+' of '+books.length+' books';
+ // Re-attach cover loading whenever search/category redraws the product cards.
+ list.forEach(b=>loadBookCover(books[b.id],b.id));
 }
 function bookCover(b){
  const mapped=window.MADHAV_BOOK_COVER_MAP&&window.MADHAV_BOOK_COVER_MAP[b.name];
@@ -173,35 +175,71 @@ document.getElementById('openCart').addEventListener('click',openCart);document.
 document.getElementById('checkout').addEventListener('click',()=>makeDraft(cart));
 search.addEventListener('input',renderBooks);category.addEventListener('change',renderBooks);
 renderBooks();renderCart();
-async function loadBookCover(b,id){
- const mapped=window.MADHAV_BOOK_COVER_MAP&&window.MADHAV_BOOK_COVER_MAP[b.name];
- if(mapped){b.coverUrl=mapped;const mappedImg=document.getElementById('cover-'+id);if(mappedImg){mappedImg.onerror=()=>{mappedImg.onerror=null;mappedImg.src=fallback(b)};mappedImg.src=mapped;}return;}
- const queries=[b.q,b.name,b.name.replace(/\\(Class 9\\)/i,'')+' NCERT textbook'];
- for(const query of queries){
-  try{
-   const url='https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent(query)+'&maxResults=10&printType=books&orderBy=relevance';
-   const response=await fetch(url,{mode:'cors'});
-   if(!response.ok)continue;
-   const data=await response.json();
-   const items=data&&Array.isArray(data.items)?data.items:[];
-   const candidates=items.filter(x=>x.volumeInfo&&x.volumeInfo.imageLinks);
-   if(!candidates.length)continue;
-   const best=candidates.find(x=>String(x.volumeInfo.title||'').toLowerCase().includes(String(b.name.split(' – ')[0]).toLowerCase()))||candidates[0];
-   const links=best.volumeInfo.imageLinks;
-   const raw=links.extraLarge||links.large||links.medium||links.thumbnail||links.smallThumbnail;
-   if(!raw)continue;
-   b.coverUrl=raw.replace(/^http:/,'https:').replace('&edge=curl','').replace(/zoom=([1-5])/, 'zoom=2');
-   const img=document.getElementById('cover-'+id);
-   if(img){img.onerror=()=>{img.onerror=null;img.src=fallback(b)};img.src=b.coverUrl}
-   return;
-  }catch(error){/* Keep the locally generated cover as a reliable fallback. */}
- }
-}
-(async()=>{
- for(let i=0;i<books.length;i+=3){
-  await Promise.all(books.slice(i,i+3).map((b,j)=>loadBookCover(b,i+j)));
- }
+const BOOK_COVER_CACHE_KEY='madhavBookCoverCache_v2';
+const bookCoverCache=(()=>{
+ try{return JSON.parse(localStorage.getItem(BOOK_COVER_CACHE_KEY)||'{}')}catch(e){return {}}
 })();
+const bookCoverLoads={};
+function saveBookCoverCache(){
+ try{localStorage.setItem(BOOK_COVER_CACHE_KEY,JSON.stringify(bookCoverCache))}catch(e){}
+}
+async function loadBookCover(b,id){
+ if(!b)return;
+ const mapped=window.MADHAV_BOOK_COVER_MAP&&window.MADHAV_BOOK_COVER_MAP[b.name];
+ const img=document.getElementById('cover-'+id);
+ if(mapped){
+  b.coverUrl=mapped;
+  if(img&&img.src!==mapped){img.onerror=()=>{img.onerror=null;img.src=fallback(b)};img.src=mapped}
+  return;
+ }
+ const cached=bookCoverCache[b.name];
+ if(cached){
+  b.coverUrl=cached;
+  if(img&&img.dataset.coverLoaded!=='yes'){
+   img.onerror=()=>{img.onerror=null;img.src=fallback(b)};
+   img.src=cached;img.dataset.coverLoaded='yes';
+  }
+  return;
+ }
+ if(bookCoverLoads[b.name])return bookCoverLoads[b.name];
+ bookCoverLoads[b.name]=(async()=>{
+  const queries=[b.q,b.name+' NCERT textbook',b.name];
+  for(const query of queries){
+   try{
+    const url='https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent(query)+'&maxResults=20&printType=books&orderBy=relevance';
+    const response=await fetch(url,{mode:'cors',cache:'force-cache'});
+    if(!response.ok)continue;
+    const data=await response.json();
+    const items=Array.isArray(data.items)?data.items:[];
+    const terms=String(b.name).toLowerCase().split(/[–—:()\s]+/).filter(x=>x.length>2&&!['textbook','class','grade','part'].includes(x));
+    const ranked=items.map(item=>{
+     const info=item.volumeInfo||{},title=String(info.title||'').toLowerCase();
+     const score=terms.reduce((n,t)=>n+(title.includes(t)?2:0),0)+(info.imageLinks?1:0);
+     return {info,score};
+    }).filter(x=>x.info.imageLinks).sort((a,b)=>b.score-a.score);
+    const best=ranked[0];
+    if(!best||best.score<2)continue;
+    const links=best.info.imageLinks;
+    const raw=links.extraLarge||links.large||links.medium||links.thumbnail||links.smallThumbnail;
+    if(!raw)continue;
+    const cover=raw.replace(/^http:/,'https:').replace('&edge=curl','').replace(/zoom=([1-5])/,'zoom=2');
+    b.coverUrl=cover;bookCoverCache[b.name]=cover;saveBookCoverCache();
+    const current=document.getElementById('cover-'+id);
+    if(current){
+     current.onerror=()=>{current.onerror=null;current.src=fallback(b)};
+     current.src=cover;current.dataset.coverLoaded='yes';
+    }
+    const detailImage=document.getElementById('detailImage');
+    if(selectedBookId===id&&detail.classList.contains('open')&&detailImage){
+     detailImage.onerror=()=>{detailImage.onerror=null;detailImage.src=fallback(b)};
+     detailImage.src=cover;
+    }
+    return;
+   }catch(error){/* Continue to the next search phrase; fallback remains visible. */}
+  }
+ })().finally(()=>{delete bookCoverLoads[b.name]});
+ return bookCoverLoads[b.name];
+}
 </script>
 </body>
 </html>
