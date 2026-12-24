@@ -18,7 +18,7 @@ button,input{font:inherit}a{color:inherit;text-decoration:none}
 .header-actions{display:flex;gap:10px;align-items:center}.home-link,.cart-button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:11px 15px;font-size:12px;font-weight:700;cursor:pointer}.cart-button{background:#1c3b32;color:#fff;border-color:#1c3b32}.cart-button span{background:#fff;color:#1c3b32;border-radius:20px;padding:2px 7px;margin-left:6px}
 main{width:min(1220px,calc(100% - 40px));margin:34px auto 70px}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#8b755e}.intro h1{font:700 clamp(36px,5vw,54px)/1.08 'Playfair Display',serif;margin:9px 0 8px;color:#1c332d}.intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.count{font-size:11px;color:var(--muted);white-space:nowrap}
 .toolbar{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);padding:12px;border-radius:13px;margin-bottom:22px;box-shadow:0 5px 20px #1a304008}.search{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#f7f9fb;border:1px solid #e8edf2;border-radius:9px;flex:1;min-width:0}.search span{font-size:20px;color:#788797}.search input{border:0;outline:0;background:transparent;width:100%;min-width:0;color:var(--ink);font-size:13px}.filter{height:46px;border:1px solid #e5eaf0;border-radius:9px;padding:0 12px;background:#fff;color:var(--ink);font-size:12px;outline:none}
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:17px}.book-card{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0;transition:transform .2s,box-shadow .2s}.book-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px #1b344014}.cover{height:205px;background:#edf1f4;display:flex;align-items:center;justify-content:center;padding:14px;position:relative;overflow:hidden}.cover img{height:100%;max-width:100%;width:auto;object-fit:contain;object-position:center;display:block;filter:drop-shadow(0 7px 8px #142b2630)}.tag{position:absolute;top:10px;left:10px;background:#fff;color:#53665d;border:1px solid #e8ece8;border-radius:30px;padding:5px 8px;font-size:8px;font-weight:800;letter-spacing:.5px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:17px}.book-card{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0;transition:transform .2s,box-shadow .2s}.book-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px #1b344014}.cover{height:205px;background:#edf1f4;display:flex;align-items:center;justify-content:center;padding:14px;position:relative;overflow:hidden}.cover img{height:100%;max-width:100%;width:auto;object-fit:contain;object-position:center;object-position:center;display:block;filter:drop-shadow(0 7px 8px #142b2630)}.tag{position:absolute;top:10px;left:10px;background:#fff;color:#53665d;border:1px solid #e8ece8;border-radius:30px;padding:5px 8px;font-size:8px;font-weight:800;letter-spacing:.5px}
 .info{padding:13px}.info h3{font-size:13px;line-height:1.4;margin:0 0 5px;min-height:37px;color:#1e342d}.author{font-size:10px;color:var(--muted);min-height:14px;margin-bottom:11px}.buyrow{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid #eef1f3;padding-top:11px}.price{font-size:17px;font-weight:800;color:#1c4b3b;white-space:nowrap}.actions{display:flex;gap:6px;margin-top:10px}.actions button{flex:1;border-radius:7px;padding:9px 5px;font-size:10px;font-weight:800;cursor:pointer}.add{border:1px solid #dce5df;background:#f4f7f4;color:#244b3f}.buy{border:1px solid #1c3b32;background:#1c3b32;color:#fff}.empty{grid-column:1/-1;text-align:center;background:#fff;padding:50px 20px;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
 .overlay{position:fixed;inset:0;background:#101d28a6;z-index:20;opacity:0;visibility:hidden;transition:.2s}.overlay.open{opacity:1;visibility:visible}.drawer{position:fixed;right:0;top:0;height:100dvh;width:min(420px,100%);background:#fff;z-index:21;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;padding:20px}.drawer.open{transform:translateX(0)}.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}.drawer-head h2{font:700 25px 'Playfair Display';margin:0}.close{border:0;background:#f0f3f5;width:35px;height:35px;border-radius:50%;font-size:22px;cursor:pointer;color:var(--ink)}.cart-lines{flex:1;overflow:auto;padding:8px 0}.cart-line{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #edf0f2}.cart-line img{width:52px;height:62px;object-fit:contain;background:#f2f4f6;border-radius:5px}.cart-line b{display:block;font-size:11px;line-height:1.4}.cart-line small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.qty{display:flex;align-items:center;gap:7px;margin-top:7px}.qty button{width:23px;height:23px;border:1px solid var(--line);background:#fff;border-radius:5px;cursor:pointer}.cart-line strong{font-size:11px;white-space:nowrap}.cart-empty{text-align:center;padding:50px 10px;color:var(--muted);font-size:12px}.drawer-foot{border-top:1px solid var(--line);padding-top:16px}.total{display:flex;justify-content:space-between;font-weight:800;margin-bottom:13px}.checkout{width:100%;border:0;border-radius:9px;background:#1c3b32;color:#fff;padding:14px;font-weight:800;cursor:pointer}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -106,11 +106,12 @@ function renderBooks(){
  grid.innerHTML=list.length?list.map(b=>'<article class="book-card" data-detail="'+b.id+'" tabindex="0" role="button" aria-label="View details for '+b.name.replace(/"/g,'&quot;')+'"><div class="cover"><span class="tag">'+b.cat.toUpperCase()+'</span><img id="cover-'+b.id+'" src="'+fallback(b)+'" alt="'+b.name.replace(/"/g,'&quot;')+' book cover" loading="lazy"></div><div class="info"><h3>'+b.name+'</h3><div class="author">'+b.author+'</div><div class="buyrow"><strong class="price">'+money(b.price)+'</strong></div><div class="actions"><button class="add" data-add="'+b.id+'">＋ Add to cart</button><button class="buy" data-buy="'+b.id+'">Buy now</button></div></div></article>').join(''):'<div class="empty">No books found. Try another search.</div>';
  document.getElementById('resultCount').textContent='Showing '+list.length+' of '+books.length+' books';
 }
+function bookCover(b){return b.coverUrl||fallback(b)}
 function renderCart(){
  const entries=Object.entries(cart).filter(([id,qty])=>Number(qty)>0&&books[Number(id)]);
  const count=entries.reduce((n,[id,q])=>n+Number(q),0),total=entries.reduce((n,[id,q])=>n+books[Number(id)].price*Number(q),0);
  document.getElementById('cartCount').textContent=count;document.getElementById('cartTotal').textContent=money(total);
- document.getElementById('cartLines').innerHTML=entries.length?entries.map(([id,q])=>{const b=books[Number(id)];return '<div class="cart-line"><img src="'+fallback(b)+'" alt=""><div><b>'+b.name+'</b><small>'+money(b.price)+' each</small><div class="qty"><button data-step="-1" data-id="'+id+'">−</button><span>'+q+'</span><button data-step="1" data-id="'+id+'">+</button></div></div><strong>'+money(b.price*Number(q))+'</strong></div>'}).join(''):'<div class="cart-empty">Your cart is empty.<br>Add a book to get started.</div>';
+ document.getElementById('cartLines').innerHTML=entries.length?entries.map(([id,q])=>{const b=books[Number(id)];return '<div class="cart-line"><img src="'+bookCover(b)+'" alt="'+b.name+' cover"><div><b>'+b.name+'</b><small>'+money(b.price)+' each</small><div class="qty"><button data-step="-1" data-id="'+id+'">−</button><span>'+q+'</span><button data-step="1" data-id="'+id+'">+</button></div></div><strong>'+money(b.price*Number(q))+'</strong></div>'}).join(''):'<div class="cart-empty">Your cart is empty.<br>Add a book to get started.</div>';
 }
 function openCart(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('open');document.getElementById('drawer').setAttribute('aria-hidden','false')}
 function closeCart(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('open');document.getElementById('drawer').setAttribute('aria-hidden','true')}
@@ -120,7 +121,7 @@ const detail=document.getElementById('bookDetail');
 function openDetail(id){
  const b=books[Number(id)];if(!b)return;selectedBookId=Number(id);
  const source=document.getElementById('cover-'+id);
- document.getElementById('detailImage').src=source?source.src:fallback(b);
+ document.getElementById('detailImage').src=bookCover(b);
  document.getElementById('detailImage').alt=b.name+' book cover';
  document.getElementById('detailCategory').textContent=b.cat.toUpperCase();
  document.getElementById('detailName').textContent=b.name;
@@ -141,7 +142,20 @@ document.getElementById('openCart').addEventListener('click',openCart);document.
 document.getElementById('checkout').addEventListener('click',()=>makeDraft(cart));
 search.addEventListener('input',renderBooks);category.addEventListener('change',renderBooks);
 renderBooks();renderCart();
-books.forEach((b,id)=>{const url='https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent(b.q)+'&maxResults=1&printType=books';fetch(url).then(r=>r.ok?r.json():null).then(data=>{const src=data&&data.items&&data.items[0]&&data.items[0].volumeInfo&&data.items[0].volumeInfo.imageLinks&&data.items[0].volumeInfo.imageLinks.thumbnail;if(src){const img=document.getElementById('cover-'+id);if(img)img.src=src.replace('http://','https://')}}).catch(()=>{})});
+books.forEach((b,id)=>{
+ const url='https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent('intitle:'+b.q)+'&maxResults=5&printType=books';
+ fetch(url).then(r=>r.ok?r.json():null).then(data=>{
+  const items=data&&data.items||[];
+  const best=items.find(x=>x.volumeInfo&&x.volumeInfo.imageLinks);
+  const links=best&&best.volumeInfo.imageLinks;
+  if(!links)return;
+  const raw=links.extraLarge||links.large||links.medium||links.thumbnail||links.smallThumbnail;
+  if(!raw)return;
+  b.coverUrl=raw.replace('http://','https://').replace('&edge=curl','');
+  const img=document.getElementById('cover-'+id);
+  if(img){img.src=b.coverUrl;img.onerror=()=>{img.src=fallback(b)}}
+ }).catch(()=>{});
+});
 </script>
 </body>
 </html>
