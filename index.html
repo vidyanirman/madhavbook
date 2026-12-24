@@ -862,11 +862,6 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
       <h2 id="welcomeQuoteTitle">Welcome to <em>Madhav Book Depo.</em></h2>
       <p id="welcomeQuoteText">Books, stationery and little things that make big ideas happen.</p>
     </div>
-    <div class="welcome-slider-controls" aria-label="Welcome quotes controls">
-      <button type="button" id="welcomePrev" aria-label="Previous quote">‹</button>
-      <button type="button" id="welcomeNext" aria-label="Next quote">›</button>
-      <span class="welcome-slide-count" id="welcomeSlideCount">01 / 05</span>
-    </div>
     <a href="#collections" class="welcome-button">Explore the collections <b>↗</b></a>
   </div>
   <div class="welcome-orb orb-a"></div><div class="welcome-orb orb-b"></div>
@@ -1188,44 +1183,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWi
 renderProducts();renderCart();renderWishlist();
 </script>
 
-<script>
-/* Manually controlled welcome quote slider: arrows, keyboard and touch swipe. */
-(function(){
-  const title=document.getElementById('welcomeQuoteTitle');
-  const copy=document.getElementById('welcomeQuoteText');
-  const panel=document.querySelector('.welcome-quote');
-  const count=document.getElementById('welcomeSlideCount');
-  const prev=document.getElementById('welcomePrev');
-  const next=document.getElementById('welcomeNext');
-  if(!title||!copy||!panel||!count||!prev||!next)return;
-  const slides=[
-    {title:'Welcome to <em>Madhav Book Depo.</em>',text:'Books, stationery and little things that make big ideas happen.'},
-    {title:'Read More. <em>Dream Bigger.</em>',text:'Find the books and study essentials that keep your curiosity growing.'},
-    {title:'Your Ideas. <em>Your Stationery.</em>',text:'Everything you need to write, learn, plan and create—under one roof.'},
-    {title:'Learn Today. <em>Lead Tomorrow.</em>',text:'A little inspiration and the right supplies can make every day count.'},
-    {title:'Small Things. <em>Big Possibilities.</em>',text:'Discover everyday essentials for school, creativity and beyond.'}
-  ];
-  let index=0,busy=false,touchStartX=0;
-  function showSlide(nextIndex){
-    if(busy)return;
-    index=(nextIndex+slides.length)%slides.length;
-    const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(reduced){title.innerHTML=slides[index].title;copy.textContent=slides[index].text;count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');return;}
-    busy=true;panel.classList.add('is-changing');
-    window.setTimeout(()=>{
-      title.innerHTML=slides[index].title;
-      copy.textContent=slides[index].text;
-      count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
-      panel.classList.remove('is-changing');
-      window.setTimeout(()=>{busy=false},230);
-    },220);
-  }
-  prev.addEventListener('click',()=>showSlide(index-1));
-  next.addEventListener('click',()=>showSlide(index+1));
-  panel.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].clientX},{passive:true});
-  panel.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>45)showSlide(index+(delta<0?1:-1))},{passive:true});
-  panel.addEventListener('keydown',e=>{if(e.key==='ArrowRight')showSlide(index+1);if(e.key==='ArrowLeft')showSlide(index-1)});
-})();
-</script>
+
 
 </body></html>
