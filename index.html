@@ -484,31 +484,35 @@ header.nav .brand{flex:0 0 auto}
 
 
 /* Marketplace product detail */
-.product-detail-overlay{position:fixed;inset:0;z-index:1150;background:#0c1c16b8;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:.2s}
-.product-detail-overlay.open{opacity:1;visibility:visible}
-.product-detail-panel{position:relative;width:min(900px,100%);max-height:92dvh;overflow:auto;background:#fffdf7;border-radius:14px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:25px}
-.product-detail-close{position:absolute;right:12px;top:12px;border:0;border-radius:50%;width:36px;height:36px;font-size:23px;background:#eee;color:#244b3f}
-.product-detail-image{min-height:320px;background:#f0eee7;border-radius:9px;display:grid;place-items:center;overflow:hidden}
-.product-detail-image img{width:100%;height:100%;max-height:430px;object-fit:contain}
-.product-detail-placeholder{font:700 60px 'Playfair Display';color:#9aa99b}
-.product-detail-copy{padding:24px 4px 8px;display:flex;flex-direction:column}
-.product-detail-category{font-size:9px;letter-spacing:2px;color:#9a7655;font-weight:800}
-.product-detail-copy h2{font:700 34px/1.15 'Playfair Display';color:#203c30;margin:14px 0 8px}
-.product-detail-pack{font-size:12px;line-height:1.6;color:#7d887f}
-.product-detail-price{font:700 29px 'DM Sans';color:#244b3f;margin:16px 0}
-.product-detail-stock{font-size:10px;color:#477356;border-top:1px solid #e9e5dc;padding:10px 0}
-.product-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:18px}
-.product-detail-actions button{min-height:48px;border-radius:6px;font:700 11px 'DM Sans';cursor:pointer}
+/* Product detail is a true full-screen page layer (desktop + mobile). */
+.product-detail-overlay{position:fixed;inset:0;z-index:1150;background:#fffdf7;display:flex;align-items:stretch;justify-content:stretch;padding:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s}
+.product-detail-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
+.product-detail-panel{position:relative;width:100%;height:100dvh;max-height:100dvh;overflow:auto;background:#fffdf7;border-radius:0;padding:clamp(22px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:clamp(24px,5vw,72px)}
+.product-detail-close{position:fixed;right:clamp(16px,3vw,36px);top:clamp(16px,3vw,30px);z-index:3;border:0;border-radius:50%;width:44px;height:44px;font-size:27px;background:#edf0e9;color:#244b3f;cursor:pointer}
+.product-detail-image{height:min(76dvh,720px);min-height:300px;background:#f3f0e7;border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.product-detail-image img{width:100%;height:100%;object-fit:contain}
+.product-detail-placeholder{font:700 80px 'Playfair Display';color:#9aa99b}
+.product-detail-copy{width:min(100%,560px);padding:30px 10px;display:flex;flex-direction:column;min-height:48vh}
+.product-detail-category{font-size:10px;letter-spacing:2px;color:#9a7655;font-weight:800}
+.product-detail-copy h2{font:700 clamp(30px,4vw,52px)/1.12 'Playfair Display';color:#203c30;margin:18px 0 12px}
+.product-detail-pack{font-size:14px;line-height:1.7;color:#7d887f}
+.product-detail-price{font:700 clamp(28px,3vw,38px) 'DM Sans';color:#244b3f;margin:22px 0}
+.product-detail-stock{font-size:12px;color:#477356;border-top:1px solid #e9e5dc;padding:16px 0}
+.product-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto;padding-top:24px}
+.product-detail-actions button{min-height:58px;border-radius:7px;font:700 13px 'DM Sans';cursor:pointer}
 .detail-add{background:#fff;border:1px solid #244b3f;color:#244b3f}.detail-buy{background:#244b3f;border:1px solid #244b3f;color:#fff}
 @media(max-width:650px){
- .product-detail-overlay{padding:0;align-items:stretch}
- .product-detail-panel{width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:56px 17px 12px;display:flex;flex-direction:column;gap:10px}
- .product-detail-image{height:32dvh;min-height:0;max-height:250px;flex:0 0 32dvh}
- .product-detail-copy{padding:6px 2px;flex:1}.product-detail-copy h2{font-size:24px;margin:8px 0 5px}
- .product-detail-price{font-size:25px;margin:8px 0}.product-detail-stock{padding:7px 0}
- .product-detail-actions{position:sticky;bottom:0;background:#fffdf7;padding:10px 0 max(8px,env(safe-area-inset-bottom));margin-top:auto}
+ .product-detail-panel{padding:calc(62px + env(safe-area-inset-top)) 17px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:stretch;gap:12px}
+ .product-detail-close{right:14px;top:calc(12px + env(safe-area-inset-top));width:40px;height:40px}
+ .product-detail-image{width:100%;height:38dvh;min-height:190px;max-height:340px;flex:0 0 38dvh;border-radius:9px}
+ .product-detail-copy{width:100%;padding:4px 2px;flex:1;min-height:0}
+ .product-detail-copy h2{font-size:26px;margin:9px 0 6px}
+ .product-detail-pack{font-size:12px}.product-detail-price{font-size:27px;margin:12px 0}
+ .product-detail-stock{font-size:10px;padding:9px 0}
+ .product-detail-actions{position:sticky;bottom:0;background:#fffdf7;padding:12px 0 max(8px,env(safe-area-inset-bottom));margin-top:auto}
+ .product-detail-actions button{min-height:50px;font-size:11px}
 }
-@media(max-height:700px) and (max-width:650px){.product-detail-image{height:25dvh;flex-basis:25dvh}.product-detail-copy h2{font-size:21px}}
+@media(max-height:700px) and (max-width:650px){.product-detail-image{height:30dvh;flex-basis:30dvh;min-height:150px}.product-detail-copy h2{font-size:22px}.product-detail-stock{padding:6px 0}}
 /* Checkout step */
 .proceed-checkout{width:100%;margin-top:10px;border:0;border-radius:5px;background:#151515;color:#fff;padding:15px 16px;font:700 12px 'DM Sans',sans-serif;letter-spacing:.2px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .2s}
 .proceed-checkout:hover{background:#303030}
@@ -731,7 +735,7 @@ try{
 cart=Object.fromEntries(Object.entries(cart).filter(([id,q])=>Number(id)>=0&&Number(id)<110&&q>0));
 const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
 
-let selectedProductId=null,checkoutItems=null;
+let selectedProductId=null,checkoutItems=null,detailHistoryOpen=false;
 function openProductDetail(id){
  const p=products[id];if(!p)return;selectedProductId=id;
  document.getElementById('detailProductCategory').textContent=p.cat.toUpperCase();
@@ -740,9 +744,19 @@ function openProductDetail(id){
  document.getElementById('detailProductPrice').textContent=rupee(p.price);
  document.getElementById('detailProductImage').innerHTML=p.image?'<img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'">':'<span class="product-detail-placeholder">M</span>';
  document.getElementById('productDetailOverlay').classList.add('open');document.getElementById('productDetailOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ if(!detailHistoryOpen){history.pushState({madhavProductDetail:true},'','#product-detail');detailHistoryOpen=true;}
 }
-function closeProductDetail(){document.getElementById('productDetailOverlay').classList.remove('open');document.getElementById('productDetailOverlay').setAttribute('aria-hidden','true');document.body.style.overflow=''}
-document.getElementById('closeProductDetail').addEventListener('click',closeProductDetail);
+function closeProductDetail(fromPopState=false){
+ const overlay=document.getElementById('productDetailOverlay');
+ if(!overlay.classList.contains('open'))return;
+ overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';
+ if(detailHistoryOpen&&!fromPopState){detailHistoryOpen=false;history.back();}
+ else if(fromPopState){detailHistoryOpen=false;}
+}
+window.addEventListener('popstate',()=>{
+ if(detailHistoryOpen&&document.getElementById('productDetailOverlay').classList.contains('open'))closeProductDetail(true);
+});
+document.getElementById('closeProductDetail').addEventListener('click',()=>closeProductDetail());
 document.getElementById('productDetailOverlay').addEventListener('click',e=>{if(e.target.id==='productDetailOverlay')closeProductDetail()});
 document.getElementById('detailAddCart').addEventListener('click',()=>{if(selectedProductId===null)return;cart[selectedProductId]=(cart[selectedProductId]||0)+1;saveCart();closeProductDetail();openCart()});
 document.getElementById('detailBuyNow').addEventListener('click',()=>{if(selectedProductId===null)return;checkoutItems={[String(selectedProductId)]:1};closeProductDetail();showCheckout()});
