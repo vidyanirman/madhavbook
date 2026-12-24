@@ -667,7 +667,7 @@ header.nav .brand{flex:0 0 auto}
 </div>
 <div class="checkout-overlay" id="checkoutOverlay">
  <section class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
-  <div class="checkout-head"><div><small>SECURE CHECKOUT DETAILS</small><h2 id="checkoutTitle">Delivery information</h2><p>Where should we deliver your order?</p></div><button type="button" id="closeCheckout" aria-label="Close checkout">×</button></div>
+  <div class="checkout-head"><div><small>SECURE CHECKOUT DETAILS</small><h2 id="checkoutTitle">Delivery information</h2><p>Where should we deliver your order?</p></div></div>
   <div class="checkout-summary"><span id="checkoutItemsCount">0 items</span><strong id="checkoutTotal">₹0</strong></div>
   <form id="checkoutForm" class="checkout-form">
    <div class="checkout-two"><label>Full Name<input name="customerName" type="text" autocomplete="name" placeholder="Enter your full name" required maxlength="80"></label>
@@ -735,7 +735,9 @@ try{
 cart=Object.fromEntries(Object.entries(cart).filter(([id,q])=>Number(id)>=0&&Number(id)<110&&q>0));
 const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
 
-let selectedProductId=null,checkoutItems=null,detailHistoryOpen=false;
+let selectedProductId=null,checkoutItems=null,detailHistoryOpen=false,checkoutHistoryOpen=false;
+const detailOverlay=document.getElementById('productDetailOverlay');
+const checkoutOverlay=document.getElementById('checkoutOverlay');
 function openProductDetail(id){
  const p=products[id];if(!p)return;selectedProductId=id;
  document.getElementById('detailProductCategory').textContent=p.cat.toUpperCase();
@@ -743,23 +745,44 @@ function openProductDetail(id){
  document.getElementById('detailProductPack').textContent=p.pack||'Everyday '+p.cat.toLowerCase()+' essential';
  document.getElementById('detailProductPrice').textContent=rupee(p.price);
  document.getElementById('detailProductImage').innerHTML=p.image?'<img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'">':'<span class="product-detail-placeholder">M</span>';
- document.getElementById('productDetailOverlay').classList.add('open');document.getElementById('productDetailOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
- if(!detailHistoryOpen){history.pushState({madhavProductDetail:true},'','#product-detail');detailHistoryOpen=true;}
+ detailOverlay.classList.add('open');detailOverlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ if(!detailHistoryOpen){history.pushState({madhavView:'detail'},'','#product-detail');detailHistoryOpen=true;}
 }
-function closeProductDetail(fromPopState=false){
- const overlay=document.getElementById('productDetailOverlay');
- if(!overlay.classList.contains('open'))return;
- overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';
- if(detailHistoryOpen&&!fromPopState){detailHistoryOpen=false;history.back();}
- else if(fromPopState){detailHistoryOpen=false;}
+function hideProductDetail(){
+ detailOverlay.classList.remove('open');detailOverlay.setAttribute('aria-hidden','true');
+}
+function closeProductDetail(){
+ if(!detailOverlay.classList.contains('open'))return;
+ if(detailHistoryOpen)history.back();else{hideProductDetail();document.body.style.overflow='';}
+}
+function openBuyNowCheckout(){
+ if(selectedProductId===null)return;
+ checkoutItems={[String(selectedProductId)]:1};
+ hideProductDetail();
+ showCheckout();
+ document.body.style.overflow='hidden';
+ history.pushState({madhavView:'checkout'},'','#checkout');
+ checkoutHistoryOpen=true;
 }
 window.addEventListener('popstate',()=>{
- if(detailHistoryOpen&&document.getElementById('productDetailOverlay').classList.contains('open'))closeProductDetail(true);
+ if(checkoutHistoryOpen){
+  checkoutHistoryOpen=false;
+  checkoutOverlay.classList.remove('open');
+  document.body.style.overflow='hidden';
+  detailOverlay.classList.add('open');
+  detailOverlay.setAttribute('aria-hidden','false');
+  return;
+ }
+ if(detailHistoryOpen){
+  detailHistoryOpen=false;
+  hideProductDetail();
+  document.body.style.overflow='';
+ }
 });
-document.getElementById('closeProductDetail').addEventListener('click',()=>closeProductDetail());
+document.getElementById('closeProductDetail').addEventListener('click',closeProductDetail);
 document.getElementById('productDetailOverlay').addEventListener('click',e=>{if(e.target.id==='productDetailOverlay')closeProductDetail()});
 document.getElementById('detailAddCart').addEventListener('click',()=>{if(selectedProductId===null)return;cart[selectedProductId]=(cart[selectedProductId]||0)+1;saveCart();closeProductDetail();openCart()});
-document.getElementById('detailBuyNow').addEventListener('click',()=>{if(selectedProductId===null)return;checkoutItems={[String(selectedProductId)]:1};closeProductDetail();showCheckout()});
+document.getElementById('detailBuyNow').addEventListener('click',openBuyNowCheckout);
 
 function renderProducts(){
  const q=search.value.trim().toLowerCase();
@@ -818,12 +841,12 @@ function showCheckout(){
 }
 function openCheckout(){checkoutItems=JSON.parse(JSON.stringify(cart));showCheckout()}
 function closeCheckout(){
- document.getElementById('checkoutOverlay').classList.remove('open');
- document.body.style.overflow=document.getElementById('cartDrawer').classList.contains('open')||document.getElementById('wishlistDrawer').classList.contains('open')?'hidden':'';
+ if(checkoutHistoryOpen){history.back();return;}
+ checkoutOverlay.classList.remove('open');document.body.style.overflow='';
 }
 document.getElementById('proceedCheckout').addEventListener('click',openCheckout);
-document.getElementById('closeCheckout').addEventListener('click',closeCheckout);
-document.getElementById('checkoutOverlay').addEventListener('click',e=>{if(e.target.id==='checkoutOverlay')closeCheckout()});
+/* Checkout is dismissed with the device/browser Back action. */
+/* Keep the full-screen checkout modal exclusive; background taps do not dismiss it. */
 
 let currentCheckoutTotal=0;
 function openPaymentStep(){
@@ -883,7 +906,7 @@ document.getElementById('utrForm').addEventListener('submit',e=>{
 });
 
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWishlist();closeCheckout()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWishlist();if(checkoutHistoryOpen||detailHistoryOpen)history.back();else closeCheckout()}});
 renderProducts();renderCart();renderWishlist();
 </script>
 </body></html>
