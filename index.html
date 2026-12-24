@@ -766,14 +766,16 @@ function closeProductDetail(){
  if(!detailOverlay.classList.contains('open'))return;
  if(detailHistoryOpen)history.back();else{hideProductDetail();document.body.style.overflow='';}
 }
+function saveOrderDraft(items){
+ const entries=Object.entries(items||{}).filter(([id,q])=>q>0&&products[Number(id)]);
+ const payload={items:entries.map(([id,q])=>({id:Number(id),name:products[Number(id)].name,price:Number(products[Number(id)].price),quantity:Number(q)})),createdAt:Date.now()};
+ try{localStorage.setItem('madhavBookOrderDraft',JSON.stringify(payload));}catch(e){}
+}
 function openBuyNowCheckout(){
  if(selectedProductId===null)return;
  checkoutItems={[String(selectedProductId)]:1};
- hideProductDetail();
- showCheckout();
- document.body.style.overflow='hidden';syncOrderModalLock();
- history.pushState({madhavView:'checkout'},'','#checkout');
- checkoutHistoryOpen=true;
+ saveOrderDraft(checkoutItems);
+ window.location.href='order.html';
 }
 window.addEventListener('popstate',()=>{
  if(paymentHistoryOpen){paymentHistoryOpen=false;document.getElementById('paymentOverlay').classList.remove('open');checkoutOverlay.classList.add('open');document.body.style.overflow='hidden';syncOrderModalLock();return;}
@@ -853,7 +855,7 @@ function showCheckout(){
  document.getElementById('checkoutOverlay').classList.add('open');
  document.body.style.overflow='hidden';syncOrderModalLock();
 }
-function openCheckout(){checkoutItems=JSON.parse(JSON.stringify(cart));showCheckout()}
+function openCheckout(){checkoutItems=JSON.parse(JSON.stringify(cart));if(!Object.keys(checkoutItems).length)return;saveOrderDraft(checkoutItems);window.location.href='order.html'}
 function closeCheckout(){
  if(checkoutHistoryOpen){history.back();return;}
  checkoutOverlay.classList.remove('open');document.body.classList.remove('checkout-active');document.body.style.overflow='';syncOrderModalLock();
