@@ -803,14 +803,17 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 @media(max-width:600px){.featured-slider{padding:48px 15px}.featured-slider-head{align-items:start;flex-direction:column;margin-bottom:18px}.featured-slider-head h2{font-size:31px}.featured-item{width:155px;flex-basis:155px}.featured-item-image{height:125px}.featured-slider-track{gap:10px;animation-duration:34s}.featured-slider-foot{font-size:7px;letter-spacing:.7px}}
 @media(prefers-reduced-motion:reduce){.featured-slider-track{animation:none}}
 
-/* Auto-sliding welcome quotes with a warm golden headline */
+/* User-controlled welcome quote slider; original banner dimensions stay unchanged */
 .welcome-glass h2{color:#e8c879;text-shadow:0 2px 18px rgba(0,0,0,.16)}
 .welcome-glass h2 em{color:#fff4d8}
-.welcome-quote{transition:opacity .32s ease,transform .32s ease}
-.welcome-quote.is-changing{opacity:0;transform:translateY(12px)}
+.welcome-quote{transition:opacity .22s ease,transform .22s ease}
+.welcome-quote.is-changing{opacity:0;transform:translateX(12px)}
 .welcome-glass p{color:#fff8e9}
-@media(prefers-reduced-motion:reduce){.welcome-quote{transition:none}}
-
+.welcome-slider-controls{display:flex;align-items:center;gap:8px;margin-top:15px}
+.welcome-slider-controls button{width:31px;height:31px;border:1px solid rgba(255,244,216,.55);border-radius:50%;background:rgba(255,255,255,.1);color:#fff4d8;font-size:17px;line-height:1;cursor:pointer;transition:background .2s,transform .2s}
+.welcome-slider-controls button:hover{background:rgba(232,200,121,.25);transform:translateY(-2px)}
+.welcome-slide-count{font-size:9px;letter-spacing:1.5px;color:#f5e7c8;margin-left:3px}
+@media(prefers-reduced-motion:reduce){.welcome-quote,.welcome-slider-controls button{transition:none}}
 </style>
 </head>
 <body>
@@ -829,6 +832,11 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
     <div class="welcome-quote" aria-live="polite">
       <h2 id="welcomeQuoteTitle">Welcome to <em>Madhav Book Depo.</em></h2>
       <p id="welcomeQuoteText">Books, stationery and little things that make big ideas happen.</p>
+    </div>
+    <div class="welcome-slider-controls" aria-label="Welcome quotes controls">
+      <button type="button" id="welcomePrev" aria-label="Previous quote">‹</button>
+      <button type="button" id="welcomeNext" aria-label="Next quote">›</button>
+      <span class="welcome-slide-count" id="welcomeSlideCount">01 / 05</span>
     </div>
     <a href="#collections" class="welcome-button">Explore the collections <b>↗</b></a>
   </div>
@@ -1152,12 +1160,15 @@ renderProducts();renderCart();renderWishlist();
 </script>
 
 <script>
-/* Rotate the welcome headline and matching store messages. */
+/* Manually controlled welcome quote slider: arrows, keyboard and touch swipe. */
 (function(){
   const title=document.getElementById('welcomeQuoteTitle');
   const copy=document.getElementById('welcomeQuoteText');
   const panel=document.querySelector('.welcome-quote');
-  if(!title||!copy||!panel)return;
+  const count=document.getElementById('welcomeSlideCount');
+  const prev=document.getElementById('welcomePrev');
+  const next=document.getElementById('welcomeNext');
+  if(!title||!copy||!panel||!count||!prev||!next)return;
   const slides=[
     {title:'Welcome to <em>Madhav Book Depo.</em>',text:'Books, stationery and little things that make big ideas happen.'},
     {title:'Read More. <em>Dream Bigger.</em>',text:'Find the books and study essentials that keep your curiosity growing.'},
@@ -1165,18 +1176,26 @@ renderProducts();renderCart();renderWishlist();
     {title:'Learn Today. <em>Lead Tomorrow.</em>',text:'A little inspiration and the right supplies can make every day count.'},
     {title:'Small Things. <em>Big Possibilities.</em>',text:'Discover everyday essentials for school, creativity and beyond.'}
   ];
-  let index=0;
-  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduced)return;
-  window.setInterval(()=>{
-    index=(index+1)%slides.length;
-    panel.classList.add('is-changing');
+  let index=0,busy=false,touchStartX=0;
+  function showSlide(nextIndex){
+    if(busy)return;
+    index=(nextIndex+slides.length)%slides.length;
+    const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduced){title.innerHTML=slides[index].title;copy.textContent=slides[index].text;count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');return;}
+    busy=true;panel.classList.add('is-changing');
     window.setTimeout(()=>{
       title.innerHTML=slides[index].title;
       copy.textContent=slides[index].text;
+      count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
       panel.classList.remove('is-changing');
-    },320);
-  },4200);
+      window.setTimeout(()=>{busy=false},230);
+    },220);
+  }
+  prev.addEventListener('click',()=>showSlide(index-1));
+  next.addEventListener('click',()=>showSlide(index+1));
+  panel.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].clientX},{passive:true});
+  panel.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>45)showSlide(index+(delta<0?1:-1))},{passive:true});
+  panel.addEventListener('keydown',e=>{if(e.key==='ArrowRight')showSlide(index+1);if(e.key==='ArrowLeft')showSlide(index-1)});
 })();
 </script>
 
