@@ -482,6 +482,33 @@ header.nav .brand{flex:0 0 auto}
 }
 
 
+
+/* Marketplace product detail */
+.product-detail-overlay{position:fixed;inset:0;z-index:1150;background:#0c1c16b8;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:.2s}
+.product-detail-overlay.open{opacity:1;visibility:visible}
+.product-detail-panel{position:relative;width:min(900px,100%);max-height:92dvh;overflow:auto;background:#fffdf7;border-radius:14px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:25px}
+.product-detail-close{position:absolute;right:12px;top:12px;border:0;border-radius:50%;width:36px;height:36px;font-size:23px;background:#eee;color:#244b3f}
+.product-detail-image{min-height:320px;background:#f0eee7;border-radius:9px;display:grid;place-items:center;overflow:hidden}
+.product-detail-image img{width:100%;height:100%;max-height:430px;object-fit:contain}
+.product-detail-placeholder{font:700 60px 'Playfair Display';color:#9aa99b}
+.product-detail-copy{padding:24px 4px 8px;display:flex;flex-direction:column}
+.product-detail-category{font-size:9px;letter-spacing:2px;color:#9a7655;font-weight:800}
+.product-detail-copy h2{font:700 34px/1.15 'Playfair Display';color:#203c30;margin:14px 0 8px}
+.product-detail-pack{font-size:12px;line-height:1.6;color:#7d887f}
+.product-detail-price{font:700 29px 'DM Sans';color:#244b3f;margin:16px 0}
+.product-detail-stock{font-size:10px;color:#477356;border-top:1px solid #e9e5dc;padding:10px 0}
+.product-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:18px}
+.product-detail-actions button{min-height:48px;border-radius:6px;font:700 11px 'DM Sans';cursor:pointer}
+.detail-add{background:#fff;border:1px solid #244b3f;color:#244b3f}.detail-buy{background:#244b3f;border:1px solid #244b3f;color:#fff}
+@media(max-width:650px){
+ .product-detail-overlay{padding:0;align-items:stretch}
+ .product-detail-panel{width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:56px 17px 12px;display:flex;flex-direction:column;gap:10px}
+ .product-detail-image{height:32dvh;min-height:0;max-height:250px;flex:0 0 32dvh}
+ .product-detail-copy{padding:6px 2px;flex:1}.product-detail-copy h2{font-size:24px;margin:8px 0 5px}
+ .product-detail-price{font-size:25px;margin:8px 0}.product-detail-stock{padding:7px 0}
+ .product-detail-actions{position:sticky;bottom:0;background:#fffdf7;padding:10px 0 max(8px,env(safe-area-inset-bottom));margin-top:auto}
+}
+@media(max-height:700px) and (max-width:650px){.product-detail-image{height:25dvh;flex-basis:25dvh}.product-detail-copy h2{font-size:21px}}
 /* Checkout step */
 .proceed-checkout{width:100%;margin-top:10px;border:0;border-radius:5px;background:#151515;color:#fff;padding:15px 16px;font:700 12px 'DM Sans',sans-serif;letter-spacing:.2px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .2s}
 .proceed-checkout:hover{background:#303030}
@@ -506,7 +533,20 @@ header.nav .brand{flex:0 0 auto}
 .checkout-submit{border:0;border-radius:5px;background:#171717;color:white;padding:14px 16px;font:700 12px 'DM Sans';display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 .checkout-submit:hover{background:#333}
 .checkout-feedback{margin:0;color:#35664b;font:600 11px/1.5 'DM Sans'}
-@media(max-width:480px){.checkout-overlay{padding:10px;align-items:flex-end}.checkout-panel{max-height:92dvh;border-radius:12px 12px 7px 7px;padding:20px 17px}.checkout-head h2{font-size:24px}.checkout-two{gap:9px}.checkout-form input,.checkout-form textarea{padding:11px}}
+
+@media(max-width:650px){
+ .checkout-overlay{padding:0;align-items:stretch}
+ .checkout-panel{width:100%;height:100dvh;max-height:100dvh;overflow:hidden;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 15px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+ .checkout-head{padding-bottom:8px;gap:8px}.checkout-head h2{font-size:20px;margin:4px 0 2px}.checkout-head p{font-size:9px}.checkout-head small{font-size:7px}
+ .checkout-head>button{width:31px;height:31px;flex-basis:31px;font-size:21px}
+ .checkout-summary{padding:7px 0;font-size:10px}.checkout-summary strong{font-size:16px}
+ .checkout-form{gap:6px;padding-top:8px;flex:1;align-content:start}
+ .checkout-form label{gap:3px;font-size:9px}.checkout-form input,.checkout-form textarea{height:36px;padding:7px 9px;font-size:11px}
+ .checkout-form textarea{height:44px;min-height:44px;resize:none}.checkout-two{gap:8px}
+ .checkout-note{font-size:8px;line-height:1.3}.checkout-submit{padding:10px 12px;min-height:40px;font-size:11px}.checkout-feedback{font-size:9px}
+}
+@media(max-height:700px) and (max-width:650px){.checkout-head h2{font-size:18px}.checkout-form{gap:4px;padding-top:5px}.checkout-form input{height:32px;padding:5px 8px}.checkout-form textarea{height:38px;min-height:38px}.checkout-submit{min-height:36px;padding:8px 10px}.checkout-summary{padding:5px 0}}
+
 
 
 /* Full-screen delivery and payment steps */
@@ -608,13 +648,26 @@ header.nav .brand{flex:0 0 auto}
 
 
 
+
+<div class="product-detail-overlay" id="productDetailOverlay" aria-hidden="true">
+ <section class="product-detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailProductName">
+  <button class="product-detail-close" type="button" id="closeProductDetail" aria-label="Close">×</button>
+  <div class="product-detail-image" id="detailProductImage"></div>
+  <div class="product-detail-copy"><span class="product-detail-category" id="detailProductCategory"></span>
+   <h2 id="detailProductName"></h2><p class="product-detail-pack" id="detailProductPack"></p>
+   <strong class="product-detail-price" id="detailProductPrice"></strong>
+   <div class="product-detail-stock">Available at Madhav Book Depo · Haldi, Ballia</div>
+   <div class="product-detail-actions"><button type="button" class="detail-add" id="detailAddCart">🛒 Add to Cart</button><button type="button" class="detail-buy" id="detailBuyNow">Buy Now →</button></div>
+  </div>
+ </section>
+</div>
 <div class="checkout-overlay" id="checkoutOverlay">
  <section class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
   <div class="checkout-head"><div><small>SECURE CHECKOUT DETAILS</small><h2 id="checkoutTitle">Delivery information</h2><p>Where should we deliver your order?</p></div><button type="button" id="closeCheckout" aria-label="Close checkout">×</button></div>
   <div class="checkout-summary"><span id="checkoutItemsCount">0 items</span><strong id="checkoutTotal">₹0</strong></div>
   <form id="checkoutForm" class="checkout-form">
-   <label>Full Name<input name="customerName" type="text" autocomplete="name" placeholder="Enter your full name" required maxlength="80"></label>
-   <label>Mobile Number<input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" required maxlength="10"></label>
+   <div class="checkout-two"><label>Full Name<input name="customerName" type="text" autocomplete="name" placeholder="Enter your full name" required maxlength="80"></label>
+    <label>Mobile Number<input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" required maxlength="10"></label></div>
    <div class="checkout-two"><label>State<input name="state" type="text" autocomplete="address-level1" placeholder="State" required maxlength="60"></label><label>District<input name="district" type="text" autocomplete="address-level2" placeholder="District" required maxlength="60"></label></div>
    <label>Village<input name="village" type="text" autocomplete="address-level3" placeholder="Village / locality" required maxlength="80"></label>
    <label>Full Address<textarea name="address" autocomplete="street-address" placeholder="House / street / area, landmark, PIN code" rows="3" required maxlength="350"></textarea></label>
@@ -677,10 +730,27 @@ try{
 }catch(e){cart={}}
 cart=Object.fromEntries(Object.entries(cart).filter(([id,q])=>Number(id)>=0&&Number(id)<110&&q>0));
 const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
+
+let selectedProductId=null,checkoutItems=null;
+function openProductDetail(id){
+ const p=products[id];if(!p)return;selectedProductId=id;
+ document.getElementById('detailProductCategory').textContent=p.cat.toUpperCase();
+ document.getElementById('detailProductName').textContent=p.name;
+ document.getElementById('detailProductPack').textContent=p.pack||'Everyday '+p.cat.toLowerCase()+' essential';
+ document.getElementById('detailProductPrice').textContent=rupee(p.price);
+ document.getElementById('detailProductImage').innerHTML=p.image?'<img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'">':'<span class="product-detail-placeholder">M</span>';
+ document.getElementById('productDetailOverlay').classList.add('open');document.getElementById('productDetailOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+}
+function closeProductDetail(){document.getElementById('productDetailOverlay').classList.remove('open');document.getElementById('productDetailOverlay').setAttribute('aria-hidden','true');document.body.style.overflow=''}
+document.getElementById('closeProductDetail').addEventListener('click',closeProductDetail);
+document.getElementById('productDetailOverlay').addEventListener('click',e=>{if(e.target.id==='productDetailOverlay')closeProductDetail()});
+document.getElementById('detailAddCart').addEventListener('click',()=>{if(selectedProductId===null)return;cart[selectedProductId]=(cart[selectedProductId]||0)+1;saveCart();closeProductDetail();openCart()});
+document.getElementById('detailBuyNow').addEventListener('click',()=>{if(selectedProductId===null)return;checkoutItems={[String(selectedProductId)]:1};closeProductDetail();showCheckout()});
+
 function renderProducts(){
  const q=search.value.trim().toLowerCase();
  const list=products.map((p,i)=>({...p,id:i,number:i+1})).filter(p=>(activeFilter==='All'||p.cat===activeFilter)&&(!q||(p.name+' '+p.cat).toLowerCase().includes(q))).sort((a,b)=>(b.image?1:0)-(a.image?1:0));
- grid.innerHTML=list.map(p=>p.image?'<article class="product-card with-image"><div class="product-image"><img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"><span class="product-category">'+p.cat+'</span></div><div class="product-info"><h3>'+p.name+'</h3><div class="product-sub">'+(p.pack||'Everyday '+p.cat.toLowerCase()+' essential')+'</div><div class="product-buy"><strong class="product-price">'+rupee(p.price)+'</strong><button class="wish-toggle" data-wish="'+p.id+'" aria-label="Save to wishlist">♡</button><button class="add-cart" data-add="'+p.id+'"><span>＋</span> Add to cart</button></div></div></article>':'<article class="menu-style-row"><span class="menu-style-number">'+String(p.number).padStart(3,'0')+'</span><span class="menu-style-name">'+p.name+'</span><div class="menu-style-action"><strong class="menu-style-price">'+rupee(p.price)+'</strong><button class="wish-toggle" data-wish="'+p.id+'" aria-label="Save to wishlist">♡</button><button class="menu-style-add" data-add="'+p.id+'">＋ Add</button></div></article>').join('');
+ grid.innerHTML=list.map(p=>p.image?'<article class="product-card with-image" data-product-detail="'+p.id+'"><div class="product-image"><img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"><span class="product-category">'+p.cat+'</span></div><div class="product-info"><h3>'+p.name+'</h3><div class="product-sub">'+(p.pack||'Everyday '+p.cat.toLowerCase()+' essential')+'</div><div class="product-buy"><strong class="product-price">'+rupee(p.price)+'</strong><button class="wish-toggle" data-wish="'+p.id+'" aria-label="Save to wishlist">♡</button><button class="add-cart" data-add="'+p.id+'"><span>＋</span> Add to cart</button></div></div></article>' :'<article class="menu-style-row" data-product-detail="'+p.id+'"><span class="menu-style-number">'+String(p.number).padStart(3,'0')+'</span><span class="menu-style-name">'+p.name+'</span><div class="menu-style-action"><strong class="menu-style-price">'+rupee(p.price)+'</strong><button class="wish-toggle" data-wish="'+p.id+'" aria-label="Save to wishlist">♡</button><button class="menu-style-add" data-add="'+p.id+'">＋ Add</button></div></article>').join('');
  grid.querySelectorAll('[data-wish]').forEach(b=>{const saved=wishlist.includes(Number(b.dataset.wish));b.classList.toggle('saved',saved);b.textContent=saved?'♥':'♡'});
  document.getElementById('resultCount').textContent='Showing '+list.length+' of '+products.length+' products';
  document.getElementById('catalogEmpty').hidden=list.length!==0;
@@ -700,7 +770,7 @@ function renderWishlist(){
 }
 function openWishlist(){renderWishlist();document.getElementById('wishlistDrawer').classList.add('open');document.getElementById('wishlistOverlay').classList.add('open');document.getElementById('wishlistDrawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
 function closeWishlist(){document.getElementById('wishlistDrawer').classList.remove('open');document.getElementById('wishlistOverlay').classList.remove('open');document.getElementById('wishlistDrawer').setAttribute('aria-hidden','true');document.body.style.overflow=''}
-grid.addEventListener('click',e=>{const b=e.target.closest('[data-wish]');if(!b)return;const id=Number(b.dataset.wish);wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];try{localStorage.setItem('madhavBookWishlist',JSON.stringify(wishlist))}catch(e){}renderProducts();renderWishlist()});
+grid.addEventListener('click',e=>{const card=e.target.closest('[data-product-detail]');if(card&&!e.target.closest('button')){openProductDetail(Number(card.dataset.productDetail));return}const b=e.target.closest('[data-wish]');if(!b)return;const id=Number(b.dataset.wish);wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];try{localStorage.setItem('madhavBookWishlist',JSON.stringify(wishlist))}catch(e){}renderProducts();renderWishlist()});
 document.getElementById('wishlistItems').addEventListener('click',e=>{const b=e.target.closest('[data-remove-wish]');if(!b)return;wishlist=wishlist.filter(id=>id!==Number(b.dataset.removeWish));try{localStorage.setItem('madhavBookWishlist',JSON.stringify(wishlist))}catch(e){}renderProducts();renderWishlist()});
 document.getElementById('bottomSearch').addEventListener('click',()=>{document.getElementById('productCatalog').scrollIntoView({behavior:'smooth'});setTimeout(()=>search.focus(),350)});
 document.getElementById('bottomWishlist').addEventListener('click',openWishlist);
@@ -721,8 +791,8 @@ search.addEventListener('input',()=>{topSearch.value=search.value;renderProducts
 document.getElementById('headerCart').addEventListener('click',openCart);document.getElementById('openCart').addEventListener('click',openCart);document.getElementById('closeCart').addEventListener('click',closeCart);document.getElementById('cartOverlay').addEventListener('click',closeCart);
 document.getElementById('clearCart').addEventListener('click',()=>{cart={};saveCart()});
 
-function openCheckout(){
- const entries=Object.entries(cart).filter(([id,q])=>q>0);
+function showCheckout(){
+ const entries=Object.entries(checkoutItems||cart).filter(([id,q])=>q>0);
  if(!entries.length){return}
  const count=entries.reduce((sum,[id,q])=>sum+q,0);
  const total=entries.reduce((sum,[id,q])=>sum+products[Number(id)].price*q,0);
@@ -732,6 +802,7 @@ function openCheckout(){
  document.getElementById('checkoutOverlay').classList.add('open');
  document.body.style.overflow='hidden';
 }
+function openCheckout(){checkoutItems=JSON.parse(JSON.stringify(cart));showCheckout()}
 function closeCheckout(){
  document.getElementById('checkoutOverlay').classList.remove('open');
  document.body.style.overflow=document.getElementById('cartDrawer').classList.contains('open')||document.getElementById('wishlistDrawer').classList.contains('open')?'hidden':'';
@@ -744,8 +815,8 @@ let currentCheckoutTotal=0;
 function openPaymentStep(){
  const form=document.getElementById('checkoutForm');
  if(!form.reportValidity())return;
- const count=Object.entries(cart).reduce((sum,[id,q])=>sum+q,0);
- const total=Object.entries(cart).reduce((sum,[id,q])=>sum+products[Number(id)].price*q,0);
+ const count=Object.entries(checkoutItems||cart).reduce((sum,[id,q])=>sum+q,0);
+ const total=Object.entries(checkoutItems||cart).reduce((sum,[id,q])=>sum+products[Number(id)].price*q,0);
  if(!count)return;
  currentCheckoutTotal=total;
  const amount=total.toFixed(2);
@@ -766,12 +837,12 @@ document.getElementById('utrForm').addEventListener('submit',e=>{
  if(!form.reportValidity())return;
  const utr=form.elements.utr.value.trim();
  const delivery=new FormData(document.getElementById('checkoutForm'));
- const lines=Object.entries(cart).filter(([id,q])=>q>0).map(([id,q])=>{
+ const lines=Object.entries(checkoutItems||cart).filter(([id,q])=>q>0).map(([id,q])=>{
   const p=products[Number(id)];
   return p.name+' x '+q+' = '+rupee(p.price*q);
  });
- const count=Object.entries(cart).reduce((sum,[id,q])=>sum+q,0);
- const total=Object.entries(cart).reduce((sum,[id,q])=>sum+products[Number(id)].price*q,0);
+ const count=Object.entries(checkoutItems||cart).reduce((sum,[id,q])=>sum+q,0);
+ const total=Object.entries(checkoutItems||cart).reduce((sum,[id,q])=>sum+products[Number(id)].price*q,0);
  if(!count){document.getElementById('paymentFeedback').textContent='Your cart is empty. Please add products first.';return}
  const message=[
   'MADHAV BOOK DEPO - ORDER REQUEST',
