@@ -18,7 +18,7 @@ button,input{font:inherit}a{color:inherit;text-decoration:none}
 .header-actions{display:flex;gap:10px;align-items:center}.home-link,.cart-button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:11px 15px;font-size:12px;font-weight:700;cursor:pointer}.cart-button{background:#1c3b32;color:#fff;border-color:#1c3b32}.cart-button span{background:#fff;color:#1c3b32;border-radius:20px;padding:2px 7px;margin-left:6px}
 main{width:min(1220px,calc(100% - 40px));margin:34px auto 70px}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#8b755e}.intro h1{font:700 clamp(36px,5vw,54px)/1.08 'Playfair Display',serif;margin:9px 0 8px;color:#1c332d}.intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.count{font-size:11px;color:var(--muted);white-space:nowrap}
 .toolbar{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);padding:12px;border-radius:13px;margin-bottom:22px;box-shadow:0 5px 20px #1a304008}.search{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#f7f9fb;border:1px solid #e8edf2;border-radius:9px;flex:1;min-width:0}.search span{font-size:20px;color:#788797}.search input{border:0;outline:0;background:transparent;width:100%;min-width:0;color:var(--ink);font-size:13px}.filter{height:46px;border:1px solid #e5eaf0;border-radius:9px;padding:0 12px;background:#fff;color:var(--ink);font-size:12px;outline:none}
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:17px}.book-card{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0;transition:transform .2s,box-shadow .2s}.book-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px #1b344014}.cover{height:205px;background:#edf1f4;display:flex;align-items:center;justify-content:center;padding:14px;position:relative;overflow:hidden}.cover img{height:100%;max-width:100%;width:auto;object-fit:contain;filter:drop-shadow(0 7px 8px #142b2630)}.tag{position:absolute;top:10px;left:10px;background:#fff;color:#53665d;border:1px solid #e8ece8;border-radius:30px;padding:5px 8px;font-size:8px;font-weight:800;letter-spacing:.5px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:17px}.book-card{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0;transition:transform .2s,box-shadow .2s}.book-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px #1b344014}.cover{height:205px;background:#edf1f4;display:flex;align-items:center;justify-content:center;padding:14px;position:relative;overflow:hidden}.cover img{height:100%;max-width:100%;width:auto;object-fit:contain;object-position:center;display:block;filter:drop-shadow(0 7px 8px #142b2630)}.tag{position:absolute;top:10px;left:10px;background:#fff;color:#53665d;border:1px solid #e8ece8;border-radius:30px;padding:5px 8px;font-size:8px;font-weight:800;letter-spacing:.5px}
 .info{padding:13px}.info h3{font-size:13px;line-height:1.4;margin:0 0 5px;min-height:37px;color:#1e342d}.author{font-size:10px;color:var(--muted);min-height:14px;margin-bottom:11px}.buyrow{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid #eef1f3;padding-top:11px}.price{font-size:17px;font-weight:800;color:#1c4b3b;white-space:nowrap}.actions{display:flex;gap:6px;margin-top:10px}.actions button{flex:1;border-radius:7px;padding:9px 5px;font-size:10px;font-weight:800;cursor:pointer}.add{border:1px solid #dce5df;background:#f4f7f4;color:#244b3f}.buy{border:1px solid #1c3b32;background:#1c3b32;color:#fff}.empty{grid-column:1/-1;text-align:center;background:#fff;padding:50px 20px;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
 .overlay{position:fixed;inset:0;background:#101d28a6;z-index:20;opacity:0;visibility:hidden;transition:.2s}.overlay.open{opacity:1;visibility:visible}.drawer{position:fixed;right:0;top:0;height:100dvh;width:min(420px,100%);background:#fff;z-index:21;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;padding:20px}.drawer.open{transform:translateX(0)}.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}.drawer-head h2{font:700 25px 'Playfair Display';margin:0}.close{border:0;background:#f0f3f5;width:35px;height:35px;border-radius:50%;font-size:22px;cursor:pointer;color:var(--ink)}.cart-lines{flex:1;overflow:auto;padding:8px 0}.cart-line{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #edf0f2}.cart-line img{width:52px;height:62px;object-fit:contain;background:#f2f4f6;border-radius:5px}.cart-line b{display:block;font-size:11px;line-height:1.4}.cart-line small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.qty{display:flex;align-items:center;gap:7px;margin-top:7px}.qty button{width:23px;height:23px;border:1px solid var(--line);background:#fff;border-radius:5px;cursor:pointer}.cart-line strong{font-size:11px;white-space:nowrap}.cart-empty{text-align:center;padding:50px 10px;color:var(--muted);font-size:12px}.drawer-foot{border-top:1px solid var(--line);padding-top:16px}.total{display:flex;justify-content:space-between;font-weight:800;margin-bottom:13px}.checkout{width:100%;border:0;border-radius:9px;background:#1c3b32;color:#fff;padding:14px;font-weight:800;cursor:pointer}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -34,7 +34,7 @@ main{width:min(1220px,calc(100% - 40px));margin:34px auto 70px}.intro{display:fl
 .detail-close{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#f5f6f2;color:#1c3b32;font-size:23px;cursor:pointer}
 .detail-content{width:min(960px,100%);margin:auto;padding:clamp(18px,4vw,42px);display:grid;grid-template-columns:minmax(220px, .9fr) 1.1fr;gap:clamp(22px,5vw,55px);align-items:center}
 .detail-cover{min-height:330px;background:#f0eee5;border-radius:14px;display:grid;place-items:center;padding:22px}
-.detail-cover img{max-width:100%;height:min(52vh,470px);object-fit:contain;filter:drop-shadow(0 12px 16px #142b2630)}
+.detail-cover img{max-width:100%;max-height:min(52vh,470px);height:auto;width:auto;object-fit:contain;object-position:center;filter:drop-shadow(0 12px 16px #142b2630)}
 .detail-copy .eyebrow{font-size:9px;letter-spacing:2px;color:#9a7958;font-weight:800}
 .detail-copy h2{font:700 clamp(27px,4vw,43px)/1.15 'Playfair Display',serif;color:#1c332d;margin:12px 0}
 .detail-copy p{font-size:13px;line-height:1.8;color:var(--muted)}
@@ -45,7 +45,7 @@ main{width:min(1220px,calc(100% - 40px));margin:34px auto 70px}.intro{display:fl
 .detail-add{border:1px solid #dce5df;background:#f4f7f4;color:#244b3f}
 .detail-buy{border:1px solid #1c3b32;background:#1c3b32;color:#fff}
 body.detail-open{overflow:hidden}
-@media(max-width:620px){.detail-content{grid-template-columns:1fr;gap:18px;padding:16px 18px 28px;align-items:start}.detail-cover{min-height:250px;padding:14px}.detail-cover img{height:32vh;max-height:300px}.detail-copy h2{font-size:29px;margin:8px 0}.detail-copy p{font-size:12px;margin:8px 0}.detail-price{margin:12px 0;font-size:24px}.detail-top{height:52px;flex-basis:52px}}
+@media(max-width:620px){.detail-content{grid-template-columns:1fr;gap:18px;padding:16px 18px 28px;align-items:start}.detail-cover{min-height:250px;padding:14px}.detail-cover img{height:auto;width:auto;max-height:32vh;max-width:100%}.detail-copy h2{font-size:29px;margin:8px 0}.detail-copy p{font-size:12px;margin:8px 0}.detail-price{margin:12px 0;font-size:24px}.detail-top{height:52px;flex-basis:52px}}
 </style>
 </head>
 <body>
@@ -54,7 +54,7 @@ body.detail-open{overflow:hidden}
  <div class="header-actions"><a class="home-link" href="index.html">← Home</a><button class="cart-button" id="openCart" type="button">🛒 Cart <span id="cartCount">0</span></button></div>
 </header>
 <main>
- <section class="intro"><div><div class="eyebrow">THE BOOKSHELF</div><h1>Find your next book.</h1><p>School books, guides and stories — explore the collection and order with ease.</p></div><div class="count" id="resultCount">20 books available</div></section>
+ <section class="intro"><div><div class="eyebrow">THE BOOKSHELF</div><h1>Find your next book.</h1><p>School books, guides and stories — explore the collection and order with ease.</p></div><div class="count" id="resultCount">26 books available</div></section>
  <section class="toolbar"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search book name, subject or class..." aria-label="Search books"></label><select class="filter" id="category" aria-label="Filter by category"><option value="All">All books</option><option value="Textbook">Textbooks</option><option value="Guide">Guides</option><option value="Language">Language</option><option value="Story">Story & GK</option></select></section>
  <section class="grid" id="bookGrid" aria-live="polite"></section>
 </main>
@@ -67,26 +67,32 @@ body.detail-open{overflow:hidden}
 <aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-head"><h2>Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></div><div class="cart-lines" id="cartLines"></div><div class="drawer-foot"><div class="total"><span>Total</span><span id="cartTotal">₹0</span></div><button class="checkout" id="checkout">Continue to checkout →</button></div></aside>
 <script>
 const books=[
- {name:"NCERT Mathematics – Class 9",cat:"Textbook",author:"NCERT · Class 9",price:95,q:"NCERT mathematics class 9 textbook"},
- {name:"NCERT Science – Class 9",cat:"Textbook",author:"NCERT · Class 9",price:105,q:"NCERT science class 9 textbook"},
- {name:"NCERT English Beehive – Class 9",cat:"Textbook",author:"NCERT · Class 9",price:85,q:"NCERT Beehive class 9 English book"},
- {name:"NCERT Moments – Class 9",cat:"Textbook",author:"NCERT · Class 9",price:55,q:"NCERT Moments class 9 book"},
- {name:"NCERT Mathematics – Class 10",cat:"Textbook",author:"NCERT · Class 10",price:110,q:"NCERT mathematics class 10 textbook"},
- {name:"NCERT Science – Class 10",cat:"Textbook",author:"NCERT · Class 10",price:115,q:"NCERT science class 10 textbook"},
- {name:"NCERT First Flight – Class 10",cat:"Textbook",author:"NCERT · Class 10",price:80,q:"NCERT First Flight class 10 English"},
- {name:"NCERT Footprints Without Feet",cat:"Textbook",author:"NCERT · Class 10",price:60,q:"NCERT Footprints Without Feet book"},
- {name:"India and the Contemporary World",cat:"Textbook",author:"NCERT · Social Science",price:90,q:"NCERT India and contemporary world textbook"},
- {name:"Contemporary India – Geography",cat:"Textbook",author:"NCERT · Geography",price:75,q:"NCERT Contemporary India geography book"},
- {name:"All-in-One Science Guide",cat:"Guide",author:"School study guide",price:220,q:"All in one science school guide book"},
- {name:"Mathematics Practice Workbook",cat:"Guide",author:"Practice & revision",price:160,q:"mathematics practice workbook school"},
- {name:"General Knowledge – Student Edition",cat:"Story",author:"Knowledge & quiz",price:140,q:"student general knowledge book"},
- {name:"Student World Atlas",cat:"Story",author:"Maps & reference",price:180,q:"student world atlas book"},
- {name:"English Grammar & Composition",cat:"Language",author:"Grammar practice",price:150,q:"English grammar composition school book"},
- {name:"Hindi Vyakaran",cat:"Language",author:"Hindi grammar",price:125,q:"Hindi vyakaran school book"},
- {name:"Oxford Student Dictionary",cat:"Language",author:"English reference",price:199,q:"Oxford student dictionary book"},
- {name:"Sanskrit Vyakaran",cat:"Language",author:"Sanskrit practice",price:110,q:"Sanskrit vyakaran school book"},
- {name:"Panchatantra Stories",cat:"Story",author:"Classic illustrated stories",price:120,q:"Panchatantra stories book"},
- {name:"Moral Stories for Students",cat:"Story",author:"Stories & values",price:100,q:"moral stories for students book"}
+{name:"गंगा – Hindi Textbook (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0901",price:115,q:"NCERT Ganga Hindi textbook Grade 9 0901"},
+{name:"शारदा – Sanskrit Textbook (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0902",price:110,q:"NCERT Sharda Sanskrit textbook Grade 9 0902"},
+{name:"Kaveri – English Textbook (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0903",price:140,q:"NCERT Kaveri English textbook Grade 9 0903"},
+{name:"Ganita Manjari – Mathematics Part 1 (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0904",price:115,q:"NCERT Ganita Manjari Mathematics Part 1 Grade 9 0904"},
+{name:"Exploration – Science Textbook (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0906",price:205,q:"NCERT Exploration Science textbook Grade 9 0906"},
+{name:"Understanding Society: India and Beyond (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0908",price:175,q:"NCERT Understanding Society India and Beyond Grade 9 0908"},
+{name:"Madhurima – Art Textbook (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0914",price:165,q:"NCERT Madhurima Art textbook Grade 9 0914"},
+{name:"Kaushal Vikas – Vocational Education (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0916",price:175,q:"NCERT Kaushal Vikas vocational education Grade 9 0916"},
+{name:"Khel Praveen – Physical Education & Well-being (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0918",price:160,q:"NCERT Khel Praveen physical education Grade 9 0918"},
+{name:"Jamna – Urdu Textbook (Class 9)",cat:"Language",author:"NCERT · Grade 9 · Code 4901",price:105,q:"NCERT Jamna Urdu textbook Grade 9 4901"},
+{name:"रीवा – Learning Resource Material (R3)",cat:"Textbook",author:"NCERT · Grade 9 · Code 9306",price:75,q:"NCERT Reeva learning resource material R3 Grade 9"},
+{name:"इयावती – Sanskrit Textbook (R3)",cat:"Language",author:"NCERT · Grade 9 · Code 9317",price:80,q:"NCERT Iyavati Sanskrit textbook R3 Grade 9"},
+{name:"NCERT Mathematics – Class 10",cat:"Textbook",author:"NCERT · Class 10",price:110,q:"NCERT mathematics class 10 textbook"},
+{name:"NCERT Science – Class 10",cat:"Textbook",author:"NCERT · Class 10",price:115,q:"NCERT science class 10 textbook"},
+{name:"NCERT First Flight – Class 10",cat:"Textbook",author:"NCERT · Class 10",price:80,q:"NCERT First Flight class 10 English"},
+{name:"NCERT Footprints Without Feet",cat:"Textbook",author:"NCERT · Class 10",price:60,q:"NCERT Footprints Without Feet book"},
+{name:"All-in-One Science Guide",cat:"Guide",author:"School study guide",price:220,q:"All in one science school guide book"},
+{name:"Mathematics Practice Workbook",cat:"Guide",author:"Practice & revision",price:160,q:"mathematics practice workbook school"},
+{name:"General Knowledge – Student Edition",cat:"Story",author:"Knowledge & quiz",price:140,q:"student general knowledge book"},
+{name:"Student World Atlas",cat:"Story",author:"Maps & reference",price:180,q:"student world atlas book"},
+{name:"English Grammar & Composition",cat:"Language",author:"Grammar practice",price:150,q:"English grammar composition school book"},
+{name:"Hindi Vyakaran",cat:"Language",author:"Hindi grammar",price:125,q:"Hindi vyakaran school book"},
+{name:"Oxford Student Dictionary",cat:"Language",author:"English reference",price:199,q:"Oxford student dictionary book"},
+{name:"Sanskrit Vyakaran",cat:"Language",author:"Sanskrit practice",price:110,q:"Sanskrit vyakaran school book"},
+{name:"Panchatantra Stories",cat:"Story",author:"Classic illustrated stories",price:120,q:"Panchatantra stories book"},
+{name:"Moral Stories for Students",cat:"Story",author:"Stories & values",price:100,q:"moral stories for students book"}
 ];
 const fallback=(b)=>'https://placehold.co/360x480/f0eee5/244b3f?text='+encodeURIComponent(b.name);
 const grid=document.getElementById('bookGrid'),search=document.getElementById('search'),category=document.getElementById('category');
@@ -98,7 +104,7 @@ function renderBooks(){
  const q=search.value.trim().toLowerCase(),cat=category.value;
  const list=books.map((b,id)=>({...b,id})).filter(b=>(cat==='All'||b.cat===cat)&&(!q||(b.name+' '+b.author+' '+b.cat).toLowerCase().includes(q)));
  grid.innerHTML=list.length?list.map(b=>'<article class="book-card" data-detail="'+b.id+'" tabindex="0" role="button" aria-label="View details for '+b.name.replace(/"/g,'&quot;')+'"><div class="cover"><span class="tag">'+b.cat.toUpperCase()+'</span><img id="cover-'+b.id+'" src="'+fallback(b)+'" alt="'+b.name.replace(/"/g,'&quot;')+' book cover" loading="lazy"></div><div class="info"><h3>'+b.name+'</h3><div class="author">'+b.author+'</div><div class="buyrow"><strong class="price">'+money(b.price)+'</strong></div><div class="actions"><button class="add" data-add="'+b.id+'">＋ Add to cart</button><button class="buy" data-buy="'+b.id+'">Buy now</button></div></div></article>').join(''):'<div class="empty">No books found. Try another search.</div>';
- document.getElementById('resultCount').textContent='Showing '+list.length+' of 20 books';
+ document.getElementById('resultCount').textContent='Showing '+list.length+' of '+books.length+' books';
 }
 function renderCart(){
  const entries=Object.entries(cart).filter(([id,qty])=>Number(qty)>0&&books[Number(id)]);
