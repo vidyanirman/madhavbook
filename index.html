@@ -843,6 +843,23 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 .welcome-slider-controls button:hover{background:rgba(196,161,94,.2)!important}
 .welcome-slide-count{color:#76633f!important}
 
+
+/* Show complete product photos in the Shop Your Essentials catalogue */
+#productCatalog .product-card.with-image .product-image{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ background:#f7f4eb!important;padding:10px!important;overflow:hidden!important;
+}
+#productCatalog .product-card.with-image .product-image img{
+ width:100%!important;height:100%!important;object-fit:contain!important;
+ object-position:center!important;transform:none!important;
+}
+#productCatalog .product-card.with-image:hover .product-image img{
+ transform:none!important;
+}
+@media(max-width:480px){
+ #productCatalog .product-card.with-image .product-image{padding:8px!important}
+}
+
 </style>
 </head>
 <body>
