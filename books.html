@@ -175,7 +175,6 @@ document.getElementById('cartLines').addEventListener('click',e=>{const b=e.targ
 document.getElementById('openCart').addEventListener('click',openCart);document.getElementById('closeCart').addEventListener('click',closeCart);document.getElementById('overlay').addEventListener('click',closeCart);
 document.getElementById('checkout').addEventListener('click',()=>makeDraft(cart));
 search.addEventListener('input',renderBooks);category.addEventListener('change',renderBooks);
-renderBooks();renderCart();
 const BOOK_COVER_CACHE_KEY='madhavBookCoverCache_v2';
 const bookCoverCache=(()=>{
  try{return JSON.parse(localStorage.getItem(BOOK_COVER_CACHE_KEY)||'{}')}catch(e){return {}}
@@ -241,6 +240,10 @@ async function loadBookCover(b,id){
  })().finally(()=>{delete bookCoverLoads[b.name]});
  return bookCoverLoads[b.name];
 }
+// Start rendering only after the cover cache has been initialized.
+renderBooks();
+renderCart();
+
 </script>
 </body>
 </html>
