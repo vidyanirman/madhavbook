@@ -860,6 +860,23 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
  #productCatalog .product-card.with-image .product-image{padding:8px!important}
 }
 
+
+.contact-section{background:#f1ecdf;padding:65px 0;border-top:1px solid #e5ddca}
+.contact-inner{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}
+.contact-heading h2{font:700 clamp(34px,4vw,48px)/1.1 'Playfair Display',serif;color:var(--ink);margin:14px 0}
+.contact-heading h2 em{color:#a98243}
+.contact-heading p{max-width:410px;color:#78817a;font-size:13px;line-height:1.8}
+.contact-details{display:grid;gap:12px}
+.contact-card{display:flex;align-items:center;gap:16px;padding:20px 22px;background:#fffdf7;border:1px solid #e5dcc9;border-radius:6px;text-decoration:none;color:var(--ink);transition:transform .2s,box-shadow .2s}
+.contact-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(90,70,35,.09)}
+.contact-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#eee3ca;color:#98753c;font-size:20px;flex:none}
+.contact-card span:nth-child(2){min-width:0;flex:1}
+.contact-card small,.contact-card strong{display:block}
+.contact-card small{font-size:8px;letter-spacing:1.8px;color:#8a806d;margin-bottom:6px}
+.contact-card strong{font-size:14px;overflow-wrap:anywhere}
+.contact-card>b{color:#a98243;font-size:18px}
+@media(max-width:650px){.contact-section{padding:48px 0}.contact-inner{grid-template-columns:1fr;gap:20px}.contact-card{padding:16px}.contact-card strong{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -988,6 +1005,16 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 <section class="manifesto" id="about"><div class="wrap manifesto-inner"><div class="eyebrow"><i></i> A STORE FOR EVERY STEP</div><h2>Small supplies.<br><em>Big possibilities.</em></h2><p>At Madhav Book Depo, we believe the right tools make learning more joyful. Whether you're preparing for a new school term, organising your notes or finding something fun, we're here to help you get started.</p><div class="manifesto-stats"><div><b>LEARN</b><small>Build knowledge</small></div><div><b>CREATE</b><small>Bring ideas alive</small></div><div><b>PLAY</b><small>Make time for fun</small></div></div></div></section>
 <section class="visit wrap" id="visit"><div><div class="eyebrow"><i></i> COME SAY HELLO</div><h2>Your next chapter<br>starts <em>right here.</em></h2><p>Visit Madhav Book Depo for your stationery and study essentials.</p></div><div class="visit-card"><span class="pin">⌖</span><div><small>FIND OUR STORE</small><h3>Madhav Book Depo</h3><p>Haldi, Ballia, Uttar Pradesh, India</p><a href="https://www.google.com/maps/search/?api=1&query=Madhav+Book+Depo+Haldi+Ballia" target="_blank" rel="noopener">Get directions ↗</a></div></div></section>
 </main>
+
+<section class="contact-section" id="contact">
+ <div class="wrap contact-inner">
+  <div class="contact-heading"><div class="eyebrow"><i></i> WE'RE HERE TO HELP</div><h2>Contact <em>Us.</em></h2><p>Have a question about a product or your order? Get in touch with Madhav Book Depo.</p></div>
+  <div class="contact-details">
+   <a class="contact-card" href="tel:7080114548"><span class="contact-symbol">☎</span><span><small>CALL US</small><strong>70801 14548</strong></span><b>↗</b></a>
+   <a class="contact-card" href="mailto:storepandey415@gmail.com"><span class="contact-symbol">✉</span><span><small>EMAIL US</small><strong>storepandey415@gmail.com</strong></span><b>↗</b></a>
+  </div>
+ </div>
+</section>
 <footer><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brandmark">M</span><span><b>MADHAV</b><small>BOOK DEPO · HALDI</small></span></a><span>Made for learners, thinkers & dreamers.</span><span>© <span id="year"></span> Madhav Book Depo</span></div></footer>
 
 <script>
