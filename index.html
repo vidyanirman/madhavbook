@@ -1361,8 +1361,8 @@ renderProducts();renderCart();renderWishlist();
 </script>
 <script type="module">
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-try{const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);const db=getFirestore(app);const snap=await getDocs(collection(db,"products"));if(!snap.empty){const rows=snap.docs.map(d=>({id:d.id,...d.data()}));window.dispatchEvent(new CustomEvent("madhav-products-updated",{detail:rows}));}}catch(e){console.warn("Using built-in Madhav products until the catalogue is available.",e);}
+import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+try{const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);const db=getFirestore(app);onSnapshot(collection(db,"products"),snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()}));if(rows.length)window.dispatchEvent(new CustomEvent("madhav-products-updated",{detail:rows}));},e=>console.warn("Madhav live product sync failed; showing the built-in catalogue.",e));}catch(e){console.warn("Using built-in Madhav products until the catalogue is available.",e);}
 </script>
 <script id="customer-pwa-registration">
 if("serviceWorker" in navigator){
