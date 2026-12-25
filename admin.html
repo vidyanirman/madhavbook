@@ -106,8 +106,13 @@ th,td{border-bottom-color:#eee5d6}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
-const app=initializeApp(window.MADHAV_FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),OWNER_UID=window.MADHAV_OWNER_UID,$=s=>document.querySelector(s);
+
+const app=initializeApp(window.MADHAV_FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app),OWNER_UID=window.MADHAV_OWNER_UID,$=s=>document.querySelector(s);
+const SUPABASE_URL="https://avnhjciuglpowftarimc.supabase.co",SUPABASE_PUBLISHABLE_KEY="sb_publishable_1KsiSG6d8LH_h24-CfT0BA_3whBEEuF",SUPABASE_BUCKET="madhavbook-photos";
+function storageObjectUrl(path){return SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/");}
+async function supabaseStorageRequest(path,options={}){const user=auth.currentUser;if(!user||!ownerAllowed(user)||user.uid!==verifiedUid)throw new Error("Owner session is not verified. Sign in again.");const token=await user.getIdToken(true);const response=await fetch(storageObjectUrl(path),{...options,headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,...(options.headers||{})}});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}return response;}
+async function uploadSupabaseImage(file,path){await supabaseStorageRequest(path,{method:"POST",headers:{"Content-Type":file.type,"x-upsert":"false","cache-control":"public, max-age=31536000"},body:file});return SUPABASE_URL+"/storage/v1/object/public/"+SUPABASE_BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/");}
+async function deleteSupabaseImage(path){const user=auth.currentUser;if(!user||!ownerAllowed(user)||user.uid!==verifiedUid)throw new Error("Owner session is not verified.");const token=await user.getIdToken(true);const response=await fetch(SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET,{method:"DELETE",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({prefixes:[path]})});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}}
 const loginView=$("#loginView"),adminView=$("#adminView"),loginForm=$("#loginForm"),loginButton=$("#loginButton"),loginMessage=$("#loginMessage"),setupStatus=$("#setupStatus"),tableWrap=$("#tableWrap"),editor=$("#editor");
 let activeSection="products", verifiedUid=null, verificationPromise=null;
 const sections={
@@ -183,15 +188,18 @@ function openEditor(record={}){
   try{
    const cleanName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,"-").slice(-90)||"image";
    const path="catalog/"+user.uid+"/"+activeSection+"-"+Date.now()+"-"+cleanName;
-   const target=storageRef(storage,path);
-   await uploadBytes(target,file,{contentType:file.type,cacheControl:"public,max-age=31536000"});
-   const downloadUrl=await getDownloadURL(target);
+   const downloadUrl=await uploadSupabaseImage(file,path);
    urlInput.value=downloadUrl;
+   urlInput.dataset.supabasePath=path;
    preview.src=downloadUrl;preview.hidden=false;
-   status.textContent="Upload complete. Public image URL added — now click Save changes.";
+   status.textContent="Upload complete to Supabase. Public image URL added — now click Save changes.";
+   let removeButton=editor.querySelector('[data-remove-upload="'+key+'"]');
+   if(!removeButton){removeButton=document.createElement("button");removeButton.type="button";removeButton.className="row-btn danger";removeButton.dataset.removeUpload=key;removeButton.textContent="Delete uploaded image";preview.insertAdjacentElement("afterend",removeButton);}
+   removeButton.hidden=false;
+   removeButton.onclick=async()=>{if(!confirm("Delete this uploaded image from Supabase Storage?"))return;removeButton.disabled=true;try{await deleteSupabaseImage(path);urlInput.value="";delete urlInput.dataset.supabasePath;preview.removeAttribute("src");preview.hidden=true;removeButton.hidden=true;status.textContent="Image deleted from Supabase. Save changes to update this record."; }catch(err){status.textContent="Delete failed: "+err.message;}finally{removeButton.disabled=false;}};
   }catch(err){
    console.error("Madhav image upload failed:",err);
-   status.textContent="Upload failed: "+(err.code||err.message||"Check Firebase Storage setup and rules.");
+   status.textContent="Upload failed: "+(err.code||err.message||"Check Supabase Firebase third-party auth and Storage policies.");
   }finally{fileInput.disabled=false;}
  }));
  $("#recordForm").addEventListener("submit",async e=>{
