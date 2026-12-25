@@ -1337,7 +1337,7 @@ document.getElementById('utrForm').addEventListener('submit',e=>{
 
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWishlist();if(checkoutHistoryOpen||detailHistoryOpen)history.back();else closeCheckout()}});
-window.addEventListener("madhav-products-updated",e=>{const rows=e.detail||[];if(!rows.length)return;const highest=Math.max(...rows.map(r=>Number(r.sortOrder)||0));const next=new Array(highest+1);rows.forEach(r=>{const i=Math.max(0,Number(r.sortOrder)||0);next[i]=r;});products=next;renderProducts();renderFeaturedSlider();renderHeroStationery();renderCart();renderWishlist();});
+window.addEventListener("madhav-products-updated",e=>{const rows=e.detail||[];if(!rows.length)return;const highest=Math.max(...rows.map(r=>Number(r.sortOrder)||0));const next=new Array(highest+1);rows.forEach(r=>{const i=Math.max(0,Number(r.sortOrder)||0);next[i]=r;});const names=new Set(rows.map(r=>String(r.name||"").trim().toLowerCase()).filter(Boolean));(window.MADHAV_DEFAULT_PRODUCTS||[]).forEach(p=>{const key=String(p.name||"").trim().toLowerCase();if(key&&!names.has(key)){next.push({...p});names.add(key);}});products=next;renderProducts();renderFeaturedSlider();renderHeroStationery();renderCart();renderWishlist();});
 renderProducts();renderCart();renderWishlist();
 </script>
 
