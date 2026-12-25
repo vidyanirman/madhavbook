@@ -53,7 +53,7 @@ body.detail-open{overflow:hidden}
 #madhavBackToTop.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
 #madhavBackToTop:hover{background:linear-gradient(145deg,#345f50,#1b3a30);transform:translateY(-3px)}
 #madhavBackToTop svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#madhavBackToTop:focus-visible{outline:3px solid #d7a071;outline-offset:4px}
+#madhavBackToTop:focus,#madhavBackToTop:focus-visible,#madhavBackToTop:active{outline:0!important;outline-offset:0!important;-webkit-tap-highlight-color:transparent;box-shadow:0 8px 24px rgba(20,43,38,.28),inset 0 1px 0 rgba(255,255,255,.14)!important;background:linear-gradient(145deg,#244b3f,#142b26)!important}
 @media(max-width:600px){#madhavBackToTop{right:15px;bottom:calc(84px + env(safe-area-inset-bottom));width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){#madhavBackToTop{transition:none}html{scroll-behavior:auto}}
 </style>
@@ -260,7 +260,7 @@ renderCart();
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
 </button>
 <script id="madhav-back-to-top-script">
-(()=>{const b=document.getElementById('madhavBackToTop');if(!b||b.dataset.ready)return;b.dataset.ready='1';let ticking=false;const check=()=>{b.classList.toggle('is-visible',(window.scrollY||document.documentElement.scrollTop)>320);ticking=false};window.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(check);ticking=true}},{passive:true});check();b.addEventListener('click',()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));})();
+(()=>{const b=document.getElementById('madhavBackToTop');if(!b||b.dataset.ready)return;b.dataset.ready='1';let ticking=false;const check=()=>{b.classList.toggle('is-visible',(window.scrollY||document.documentElement.scrollTop)>320);ticking=false};window.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(check);ticking=true}},{passive:true});check();b.addEventListener('click',e=>{e.preventDefault();window.scrollTo({top:0,left:0,behavior:'instant'});document.documentElement.scrollTop=0;document.body.scrollTop=0;});})();
 </script>
 </body>
 </html>
