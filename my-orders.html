@@ -40,11 +40,11 @@
 <script type="module">
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,RecaptchaVerifier,signInWithPhoneNumber,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {getFirestore,collection,query,where,getDocs} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import {getFirestore,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);
 const auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
-let verifier=null,confirmation=null,loadingOrders=false;
+let verifier=null,confirmation=null,ordersUnsubscribe=null;
 const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=value=>"₹"+Number(value||0).toLocaleString("en-IN");
 function setFeedback(message,error=true){$("feedback").textContent=message;$("feedback").style.color=error?"#9a5238":"#47704e";}
@@ -67,31 +67,34 @@ $("verifyOtp").addEventListener("click",async()=>{
 });
 $("changeNumber").addEventListener("click",()=>{$("otpStep").classList.add("hidden");$("phoneStep").classList.remove("hidden");$("otp").value="";confirmation=null;resetVerifier();setFeedback("",false);});
 $("signOut").addEventListener("click",async()=>{await signOut(auth);});
-async function loadOrders(user){
- if(loadingOrders)return;loadingOrders=true;$("ordersList").innerHTML='<div class="empty">Loading your orders…</div>';
+function loadOrders(user){
+ if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
+ $("ordersList").innerHTML='<div class="empty">Loading your orders…</div>';
  try{
   const phone=user.phoneNumber||"";
-  if(!/^\+91[6-9]\d{9}$/.test(phone))throw new Error("Please sign in using an Indian mobile number.");
+  if(!/^\\+91[6-9]\\d{9}$/.test(phone))throw new Error("Please sign in using an Indian mobile number.");
   const localPhone=phone.slice(3);
   const q=query(collection(db,"orders"),where("phone","==",localPhone));
-  const snap=await getDocs(q);
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
-  if(!rows.length){$("ordersList").innerHTML='<div class="empty">No orders found for this mobile number yet. Orders placed using this number will appear here.</div>';return;}
-  $("ordersList").innerHTML=rows.map(r=>{
-   const steps=["pending","confirmed","packed","shipped","delivered"],status=String(r.status||"pending").toLowerCase(),index=steps.indexOf(status);
-   const track=status==="cancelled"?"":'<div class="track" aria-label="Order progress">'+steps.map((step,i)=>'<span class="'+(index>=0&&i<=index?"done":"")+'"></span>').join("")+'</div>';
-   const itemRows=Array.isArray(r.items)?r.items.map(x=>'<div>'+safe(x.name)+' × '+safe(x.quantity)+' · '+money(Number(x.price||0)*Number(x.quantity||0))+'</div>').join(""):"";
-   const date=r.createdAt?.toDate?.()?r.createdAt.toDate().toLocaleString("en-IN"):"Recently placed";
-   return '<article class="order"><div class="order-top"><div><div class="order-id">'+safe(r.orderNumber||r.id)+'</div><div class="order-date">'+safe(date)+'</div></div><span class="status '+safe(status)+'">'+safe(status)+'</span></div>'+track+'<div class="items">'+itemRows+'</div><div class="order-bottom"><span>Payment: '+safe(r.paymentStatus||"Pending verification")+'</span><strong>'+money(r.total)+'</strong></div></article>';
-  }).join("");
+  ordersUnsubscribe=onSnapshot(q,snap=>{
+   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+   if(!rows.length){$("ordersList").innerHTML='<div class="empty">No orders found for this mobile number yet. Orders placed using this number will appear here.</div>';return;}
+   $("ordersList").innerHTML=rows.map(r=>{
+    const steps=["pending","confirmed","packed","shipped","delivered"],status=String(r.status||"pending").toLowerCase(),index=steps.indexOf(status);
+    const track=status==="cancelled"?"":'<div class="track" aria-label="Order progress">'+steps.map((step,i)=>'<span class="'+(index>=0&&i<=index?"done":"")+'"></span>').join("")+'</div>';
+    const itemRows=Array.isArray(r.items)?r.items.map(x=>'<div>'+safe(x.name)+' × '+safe(x.quantity)+' · '+money(Number(x.price||0)*Number(x.quantity||0))+'</div>').join(""):"";
+    const date=r.createdAt?.toDate?.()?r.createdAt.toDate().toLocaleString("en-IN"):"Recently placed";
+    return '<article class="order"><div class="order-top"><div><div class="order-id">'+safe(r.orderNumber||r.id)+'</div><div class="order-date">'+safe(date)+'</div></div><span class="status '+safe(status)+'">'+safe(status)+'</span></div>'+track+'<div class="items">'+itemRows+'</div><div class="order-bottom"><span>Payment: '+safe(r.paymentStatus||"Pending verification")+'</span><strong>'+money(r.total)+'</strong></div></article>';
+   }).join("");
+  },error=>{
+   console.error(error);$("ordersList").innerHTML='<div class="empty">Could not load orders. '+safe(error.message||"Please try again.")+'</div>';
+  });
  }catch(error){console.error(error);$("ordersList").innerHTML='<div class="empty">Could not load orders. '+safe(error.message||"Please try again.")+'</div>';}
- finally{loadingOrders=false;}
 }
 onAuthStateChanged(auth,async user=>{
  if(user&&user.phoneNumber){
   $("loginPanel").classList.add("hidden");$("ordersPanel").classList.remove("hidden");$("signedPhone").textContent="Verified mobile: "+user.phoneNumber;
   await loadOrders(user);
- }else{$("ordersPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");}
+ }else{if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}$("ordersPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");}
 });
 </script>
 </body></html>
