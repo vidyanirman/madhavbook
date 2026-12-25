@@ -1,6 +1,6 @@
-const CACHE_NAME="madhav-admin-pwa-v1";
+const CACHE_NAME="madhav-admin-pwa-v2";
 const BASE="/madhavbook/";
-const APP_SHELL=[BASE+"admin.html",BASE+"manifest.webmanifest",BASE+"admin-icon.svg",BASE+"admin-icon-maskable.svg"];
+const APP_SHELL=[BASE+"admin.html",BASE+"manifest.webmanifest",BASE+"logo.png"];
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await Promise.allSettled(APP_SHELL.map(url=>cache.add(url)));await self.skipWaiting();})());
 });
