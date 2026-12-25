@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() {
+      return signedIn() && request.auth.uid == "gFUvEIH1xxX5lr73PTnSNhw5Pz63";
+    }
+
+    // Public storefront reads only active content; all mutations are owner-only.
+    match /products/{id} {
+      allow read: if isOwner() || resource.data.active == true;
+      allow create, update, delete: if isOwner();
+    }
+    match /categories/{id} {
+      allow read: if isOwner() || resource.data.active == true;
+      allow create, update, delete: if isOwner();
+    }
+    match /portals/{id} {
+      allow read: if isOwner() || resource.data.active == true;
+      allow create, update, delete: if isOwner();
+    }
+    match /homepage/{id} {
+      allow read: if isOwner() || resource.data.active == true;
+      allow create, update, delete: if isOwner();
+    }
+    match /homepage_sections/{id} {
+      allow read: if isOwner() || resource.data.active == true;
+      allow create, update, delete: if isOwner();
+    }
+    match /banners/{id} {
+      allow read: if isOwner() || resource.data.active == true;
+      allow create, update, delete: if isOwner();
+    }
+
+    // Private customer and operational records remain inaccessible to visitors.
+    match /orders/{id} {
+      allow read, create, update, delete: if isOwner();
+    }
+    match /customers/{id} {
+      allow read, create, update, delete: if isOwner();
+    }
+    match /coupons/{id} {
+      allow read, create, update, delete: if isOwner();
+    }
+    match /reviews/{id} {
+      allow read: if isOwner() || resource.data.approved == true;
+      allow create, update, delete: if isOwner();
+    }
+    match /site_settings/{id} {
+      allow read, write: if isOwner();
+    }
+    match /activityLogs/{id} {
+      allow read, write: if isOwner();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
