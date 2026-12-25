@@ -879,6 +879,20 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 
 
 .brandmark{width:46px;height:46px;flex:0 0 46px;min-width:46px;object-fit:contain;display:block;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;color:transparent;font-size:0;}
+
+/* About the owner — clean white profile section */
+.about-owner{background:#fff;padding:76px 0 82px;border-top:1px solid #edf0f4;border-bottom:1px solid #edf0f4}
+.about-owner-inner{display:grid;grid-template-columns:250px 1fr;align-items:center;gap:52px;max-width:990px;margin:0 auto}
+.about-owner-photo-wrap{width:226px;height:226px;border:1.5px solid #3978df;border-radius:50%;padding:7px;margin:auto;box-shadow:0 8px 28px rgba(57,120,223,.07);background:#fff}
+.about-owner-photo{width:100%;height:100%;display:block;object-fit:cover;object-position:center;border-radius:50%;background:#f7f9fc}
+.about-owner-copy .eyebrow{color:#4775b7}
+.about-owner-copy h2{font:700 clamp(35px,4.3vw,49px)/1.12 'DM Serif Display',serif;letter-spacing:-.8px;color:#172b26;margin:13px 0 8px}
+.about-owner-copy h2 em{color:#3978df;font-style:normal}
+.about-owner-role{display:inline-block;color:#3978df;font:700 10px 'Manrope',sans-serif;letter-spacing:2px;text-transform:uppercase;margin-bottom:17px}
+.about-owner-copy p{max-width:650px;color:#68746c;font:400 13px/1.95 'Manrope',sans-serif;margin:0 0 12px}
+.about-owner-note{display:flex;align-items:center;gap:10px;margin-top:19px;color:#536c89;font:600 10px 'Manrope',sans-serif;letter-spacing:.5px}
+.about-owner-note:before{content:"";width:25px;height:1px;background:#3978df}
+@media(max-width:650px){.about-owner{padding:55px 0 60px}.about-owner-inner{grid-template-columns:1fr;gap:26px;text-align:center}.about-owner-photo-wrap{width:204px;height:204px}.about-owner-copy .eyebrow{justify-content:center}.about-owner-copy h2{font-size:39px;margin:11px 0 7px}.about-owner-copy p{font-size:12px;line-height:1.85;margin-left:auto;margin-right:auto}.about-owner-note{justify-content:center;font-size:9px}}
 </style>
 
 <style id="madhav-back-to-top-style">
@@ -1017,6 +1031,23 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 <section class="manifesto" id="about"><div class="wrap manifesto-inner"><div class="eyebrow"><i></i> A STORE FOR EVERY STEP</div><h2>Small supplies.<br><em>Big possibilities.</em></h2><p>At Madhav Book Dipo, we believe the right tools make learning more joyful. Whether you're preparing for a new school term, organising your notes or finding something fun, we're here to help you get started.</p><div class="manifesto-stats"><div><b>LEARN</b><small>Build knowledge</small></div><div><b>CREATE</b><small>Bring ideas alive</small></div><div><b>PLAY</b><small>Make time for fun</small></div></div></div></section>
 <section class="visit wrap" id="visit"><div><div class="eyebrow"><i></i> COME SAY HELLO</div><h2>Your next chapter<br>starts <em>right here.</em></h2><p>Visit Madhav Book Dipo for your stationery and study essentials.</p></div><div class="visit-card"><span class="pin">⌖</span><div><small>FIND OUR STORE</small><h3>Madhav Book Dipo</h3><p>Haldi, Ballia, Uttar Pradesh, India</p><a href="https://www.google.com/maps/search/?api=1&query=Madhav+Book+Dipo+Haldi+Ballia" target="_blank" rel="noopener">Get directions ↗</a></div></div></section>
 </main>
+
+
+<section class="about-owner" id="about-us" aria-labelledby="about-owner-title">
+ <div class="wrap about-owner-inner">
+  <div class="about-owner-photo-wrap">
+   <img class="about-owner-photo" src="photo.jpg" alt="Sanjay Pandey, owner of Madhav Book Dipo" loading="lazy">
+  </div>
+  <div class="about-owner-copy">
+   <div class="eyebrow"><i></i> A LITTLE ABOUT OUR STORE</div>
+   <h2 id="about-owner-title">About <em>Us.</em></h2>
+   <span class="about-owner-role">Sanjay Pandey · Owner</span>
+   <p>Welcome to Madhav Book Dipo — your neighbourhood destination for books, stationery and everyday learning essentials. We believe the right tools can make every learning journey more enjoyable, organised and inspiring.</p>
+   <p>From school supplies and notebooks to pens and creative essentials, our aim is to make useful products easy to find and shopping simple for students, parents and every curious mind.</p>
+   <div class="about-owner-note">Thank you for making Madhav Book Dipo part of your learning journey.</div>
+  </div>
+ </div>
+</section>
 
 <section class="contact-section" id="contact">
  <div class="wrap contact-inner">
