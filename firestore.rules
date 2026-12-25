@@ -44,7 +44,7 @@ service cloud.firestore {
         || (signedIn() && request.auth.token.phone_number == "+91" + request.resource.data.phone)
       )
         && request.resource.data.keys().hasOnly([
-          "orderNumber", "customerName", "phone", "state", "district",
+          "orderNumber", "customerName", "phone", "email", "state", "district",
           "village", "address", "items", "total", "paymentMethod",
           "paymentStatus", "utr", "status", "source", "createdAt", "updatedAt"
         ])
@@ -54,6 +54,9 @@ service cloud.firestore {
         && request.resource.data.customerName.size() > 1
         && request.resource.data.customerName.size() <= 80
         && request.resource.data.phone is string
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 3
+        && request.resource.data.email.size() <= 120
         && request.resource.data.phone.matches("^[6-9][0-9]{9}$")
         && request.resource.data.state is string
         && request.resource.data.district is string
@@ -73,11 +76,12 @@ service cloud.firestore {
         && request.resource.data.source == "website"
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
-      // Customers can read only their own orders after Firebase Phone Auth OTP.
-      // The query must include phone == the verified 10-digit number.
+      // Customers can read only orders tied to their signed-in Google email.
+      // Customer queries must include email == request.auth.token.email.
       allow read: if isOwner() || (
         signedIn()
-        && request.auth.token.phone_number == "+91" + resource.data.phone
+        && request.auth.token.email != null
+        && resource.data.email == request.auth.token.email.lower()
       );
       allow update, delete: if isOwner();
     }
