@@ -16,17 +16,13 @@
 <body>
 <header class="top"><a class="brand" href="index.html"><img src="logo.png" alt="Madhav Book Dipo"><span>MADHAV BOOK DIPO<small>HALDI, BALLIA</small></span></a><a class="back" href="index.html">← Back to Store</a></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">YOUR PURCHASES · YOUR UPDATES</div><h1>My Orders</h1><p>Sign in with your mobile number. We’ll send a one-time password (OTP) to verify it and show only orders placed with that number.</p></section>
+<section class="hero"><div class="eyebrow">YOUR PURCHASES · YOUR UPDATES</div><h1>My Orders</h1><p>Sign in with the same Google account used at checkout, then enter your order ID to view its live status.</p></section>
 <section class="panel" id="loginPanel">
- <h2>Access your orders</h2><p class="muted">Enter the same 10-digit mobile number used at checkout. Standard SMS charges may apply.</p>
- <div id="phoneStep">
-  <div class="field"><label for="phone">Mobile number</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10-digit mobile number"></div>
-  <div id="recaptcha-container"></div><button class="btn" id="sendOtp" type="button">Send OTP →</button>
- </div>
- <div id="otpStep" class="hidden">
-  <div class="field"><label for="otp">Enter 6-digit OTP</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP"></div>
-  <button class="btn" id="verifyOtp" type="button">Verify & View Orders →</button>
-  <button class="back" id="changeNumber" type="button" style="border:0;background:none;margin-left:12px;cursor:pointer">Change number</button>
+ <h2>Access your orders</h2><p class="muted">Sign in with Google using the email address entered at checkout.</p>
+ <button class="btn" id="googleSignIn" type="button">Continue with Google →</button>
+ <div id="orderLookup" class="hidden">
+  <div class="field"><label for="orderId">Order ID</label><input id="orderId" type="text" autocomplete="off" maxlength="48" placeholder="e.g. MBD-..."></div>
+  <button class="btn" id="findOrder" type="button">Find my order →</button>
  </div>
  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
 </section>
@@ -39,62 +35,53 @@
 <script src="admin/config.js"></script>
 <script type="module">
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getAuth,RecaptchaVerifier,signInWithPhoneNumber,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {getFirestore,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);
-const auth=getAuth(app),db=getFirestore(app);
+const auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
+provider.setCustomParameters({prompt:"select_account"});
 const $=id=>document.getElementById(id);
-let verifier=null,confirmation=null,ordersUnsubscribe=null;
+let ordersUnsubscribe=null;
 const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=value=>"₹"+Number(value||0).toLocaleString("en-IN");
-function setFeedback(message,error=true){$("feedback").textContent=message;$("feedback").style.color=error?"#9a5238":"#47704e";}
-function resetVerifier(){if(verifier){try{verifier.clear()}catch(e){}verifier=null;}}
-function makeVerifier(){resetVerifier();verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});return verifier;}
-$("sendOtp").addEventListener("click",async()=>{
- const phone=$("phone").value.replace(/\D/g,"");
- if(!/^[6-9]\d{9}$/.test(phone)){setFeedback("Please enter a valid 10-digit Indian mobile number.");return;}
- $("sendOtp").disabled=true;setFeedback("Preparing secure verification…",false);
- try{const captcha=makeVerifier();await captcha.render();confirmation=await signInWithPhoneNumber(auth,"+91"+phone,captcha);$("phoneStep").classList.add("hidden");$("otpStep").classList.remove("hidden");setFeedback("OTP sent. Check your SMS messages.",false);}
- catch(error){resetVerifier();setFeedback(error.code==="auth/too-many-requests"?"Too many attempts. Please try again later.":(error.message||"Could not send OTP. Check Firebase Phone sign-in settings."));}
- finally{$("sendOtp").disabled=false;}
+function feedback(message,error=true){$("feedback").textContent=message;$("feedback").style.color=error?"#9a5238":"#47704e";}
+$("googleSignIn").addEventListener("click",async()=>{
+ $("googleSignIn").disabled=true;feedback("Opening Google sign-in…",false);
+ try{await signInWithPopup(auth,provider);}
+ catch(error){feedback(error.message||"Google sign-in failed.");}
+ finally{$("googleSignIn").disabled=false;}
 });
-$("verifyOtp").addEventListener("click",async()=>{
- const otp=$("otp").value.trim();if(!/^\d{6}$/.test(otp)){setFeedback("Enter the 6-digit OTP.");return;}
- $("verifyOtp").disabled=true;setFeedback("Verifying OTP…",false);
- try{if(!confirmation)throw new Error("Please request a new OTP.");await confirmation.confirm(otp);setFeedback("Mobile number verified.",false);}
- catch(error){setFeedback(error.code==="auth/invalid-verification-code"?"Incorrect OTP. Please check and try again.":(error.message||"OTP verification failed."));}
- finally{$("verifyOtp").disabled=false;}
-});
-$("changeNumber").addEventListener("click",()=>{$("otpStep").classList.add("hidden");$("phoneStep").classList.remove("hidden");$("otp").value="";confirmation=null;resetVerifier();setFeedback("",false);});
-$("signOut").addEventListener("click",async()=>{await signOut(auth);});
-function loadOrders(user){
+$("findOrder").addEventListener("click",()=>{
+ const user=auth.currentUser,orderId=$("orderId").value.trim();
+ if(!user||!user.email){feedback("Please sign in with Google first.");return;}
+ if(!orderId||orderId.length>48){feedback("Enter a valid order ID.");return;}
  if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
- $("ordersList").innerHTML='<div class="empty">Loading your orders…</div>';
- try{
-  const phone=user.phoneNumber||"";
-  if(!/^\\+91[6-9]\\d{9}$/.test(phone))throw new Error("Please sign in using an Indian mobile number.");
-  const localPhone=phone.slice(3);
-  const q=query(collection(db,"orders"),where("phone","==",localPhone));
-  ordersUnsubscribe=onSnapshot(q,snap=>{
-   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
-   if(!rows.length){$("ordersList").innerHTML='<div class="empty">No orders found for this mobile number yet. Orders placed using this number will appear here.</div>';return;}
-   $("ordersList").innerHTML=rows.map(r=>{
-    const steps=["pending","confirmed","packed","shipped","delivered"],status=String(r.status||"pending").toLowerCase(),index=steps.indexOf(status);
-    const track=status==="cancelled"?"":'<div class="track" aria-label="Order progress">'+steps.map((step,i)=>'<span class="'+(index>=0&&i<=index?"done":"")+'"></span>').join("")+'</div>';
-    const itemRows=Array.isArray(r.items)?r.items.map(x=>'<div>'+safe(x.name)+' × '+safe(x.quantity)+' · '+money(Number(x.price||0)*Number(x.quantity||0))+'</div>').join(""):"";
-    const date=r.createdAt?.toDate?.()?r.createdAt.toDate().toLocaleString("en-IN"):"Recently placed";
-    return '<article class="order"><div class="order-top"><div><div class="order-id">'+safe(r.orderNumber||r.id)+'</div><div class="order-date">'+safe(date)+'</div></div><span class="status '+safe(status)+'">'+safe(status)+'</span></div>'+track+'<div class="items">'+itemRows+'</div><div class="order-bottom"><span>Payment: '+safe(r.paymentStatus||"Pending verification")+'</span><strong>'+money(r.total)+'</strong></div></article>';
-   }).join("");
-  },error=>{
-   console.error(error);$("ordersList").innerHTML='<div class="empty">Could not load orders. '+safe(error.message||"Please try again.")+'</div>';
-  });
- }catch(error){console.error(error);$("ordersList").innerHTML='<div class="empty">Could not load orders. '+safe(error.message||"Please try again.")+'</div>';}
-}
-onAuthStateChanged(auth,async user=>{
- if(user&&user.phoneNumber){
-  $("loginPanel").classList.add("hidden");$("ordersPanel").classList.remove("hidden");$("signedPhone").textContent="Verified mobile: "+user.phoneNumber;
-  await loadOrders(user);
- }else{if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}$("ordersPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");}
+ $("ordersPanel").classList.remove("hidden");
+ $("ordersList").innerHTML='<div class="empty">Looking up your order…</div>';
+ const q=query(collection(db,"orders"),where("email","==",user.email.toLowerCase()),where("orderNumber","==",orderId));
+ ordersUnsubscribe=onSnapshot(q,snap=>{
+  if(snap.empty){$("ordersList").innerHTML='<div class="empty">No matching order found for this Google account. Check the Order ID and the email used at checkout.</div>';return;}
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $("ordersList").innerHTML=rows.map(r=>{
+   const steps=["pending","confirmed","packed","shipped","delivered"],status=String(r.status||"pending").toLowerCase(),index=steps.indexOf(status);
+   const track=status==="cancelled"?"":'<div class="track" aria-label="Order progress">'+steps.map((step,i)=>'<span class="'+(index>=0&&i<=index?"done":"")+'"></span>').join("")+'</div>';
+   const itemRows=Array.isArray(r.items)?r.items.map(x=>'<div>'+safe(x.name)+' × '+safe(x.quantity)+' · '+money(Number(x.price||0)*Number(x.quantity||0))+'</div>').join(""):"";
+   const date=r.createdAt?.toDate?.()?r.createdAt.toDate().toLocaleString("en-IN"):"Recently placed";
+   return '<article class="order"><div class="order-top"><div><div class="order-id">'+safe(r.orderNumber||r.id)+'</div><div class="order-date">'+safe(date)+'</div></div><span class="status '+safe(status)+'">'+safe(status)+'</span></div>'+track+'<div class="items">'+itemRows+'</div><div class="order-bottom"><span>Payment: '+safe(r.paymentStatus||"Pending verification")+'</span><strong>'+money(r.total)+'</strong></div></article>';
+  }).join("");
+ },error=>{$("ordersList").innerHTML='<div class="empty">Could not load order. '+safe(error.message||"Please try again.")+'</div>';});
+});
+$("signOut").addEventListener("click",async()=>{if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}await signOut(auth);});
+onAuthStateChanged(auth,user=>{
+ if(user&&user.email){
+  $("loginPanel").classList.remove("hidden");$("googleSignIn").classList.add("hidden");$("orderLookup").classList.remove("hidden");
+  feedback("Signed in as "+user.email+". Enter your Order ID.",false);
+ }else{
+  if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
+  $("ordersPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");
+  $("googleSignIn").classList.remove("hidden");$("orderLookup").classList.add("hidden");
+  feedback("",false);
+ }
 });
 </script>
 </body></html>
