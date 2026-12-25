@@ -39,10 +39,7 @@ service cloud.firestore {
     // Customers may submit a narrowly validated order from checkout.
     // Only the verified owner can read orders or change order/payment status.
     match /orders/{id} {
-      allow create: if (
-        request.auth == null
-        || (signedIn() && request.auth.token.phone_number == "+91" + request.resource.data.phone)
-      )
+      allow create: if (request.auth == null || signedIn())
         && request.resource.data.keys().hasOnly([
           "orderNumber", "customerName", "phone", "email", "state", "district",
           "village", "address", "items", "total", "paymentMethod",
