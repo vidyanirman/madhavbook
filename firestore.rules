@@ -36,9 +36,41 @@ service cloud.firestore {
       allow create, update, delete: if isOwner();
     }
 
-    // Private customer and operational records remain inaccessible to visitors.
+    // Customers may submit a narrowly validated order from checkout.
+    // Only the verified owner can read orders or change order/payment status.
     match /orders/{id} {
-      allow read, create, update, delete: if isOwner();
+      allow create: if request.auth == null
+        && request.resource.data.keys().hasOnly([
+          "orderNumber", "customerName", "phone", "state", "district",
+          "village", "address", "items", "total", "paymentMethod",
+          "paymentStatus", "utr", "status", "source", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.orderNumber is string
+        && request.resource.data.orderNumber.size() <= 48
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() > 1
+        && request.resource.data.customerName.size() <= 80
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches("^[6-9][0-9]{9}$")
+        && request.resource.data.state is string
+        && request.resource.data.district is string
+        && request.resource.data.village is string
+        && request.resource.data.address is string
+        && request.resource.data.address.size() <= 350
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 50
+        && request.resource.data.total is number
+        && request.resource.data.total > 0
+        && request.resource.data.paymentMethod == "UPI QR"
+        && request.resource.data.paymentStatus == "submitted_for_verification"
+        && request.resource.data.utr is string
+        && request.resource.data.utr.matches("^[A-Za-z0-9]{8,22}$")
+        && request.resource.data.status == "pending"
+        && request.resource.data.source == "website"
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow read, update, delete: if isOwner();
     }
     match /customers/{id} {
       allow read, create, update, delete: if isOwner();
