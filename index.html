@@ -880,19 +880,20 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 
 .brandmark{width:46px;height:46px;flex:0 0 46px;min-width:46px;object-fit:contain;display:block;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;color:transparent;font-size:0;}
 
-/* About the owner — clean white profile section */
-.about-owner{background:#fff;padding:76px 0 82px;border-top:1px solid #edf0f4;border-bottom:1px solid #edf0f4}
-.about-owner-inner{display:grid;grid-template-columns:250px 1fr;align-items:center;gap:52px;max-width:990px;margin:0 auto}
-.about-owner-photo-wrap{width:226px;height:226px;border:1.5px solid #3978df;border-radius:50%;padding:7px;margin:auto;box-shadow:0 8px 28px rgba(57,120,223,.07);background:#fff}
-.about-owner-photo{width:100%;height:100%;display:block;object-fit:cover;object-position:center;border-radius:50%;background:#f7f9fc}
-.about-owner-copy .eyebrow{color:#4775b7}
+/* About the owner — warm storefront-matched profile section */
+.about-owner{background:linear-gradient(135deg,#f5f2e9 0%,#eee9dc 100%);padding:78px 0 84px;border-top:1px solid #e5dfd1;border-bottom:1px solid #e5dfd1}
+.about-owner-inner{display:flex;flex-direction:column;align-items:center;gap:34px;max-width:900px;margin:0 auto}
+.about-owner-copy{width:100%;text-align:center}
+.about-owner-copy .eyebrow{color:#4775b7;justify-content:center}
 .about-owner-copy h2{font:700 clamp(35px,4.3vw,49px)/1.12 'DM Serif Display',serif;letter-spacing:-.8px;color:#172b26;margin:13px 0 8px}
 .about-owner-copy h2 em{color:#3978df;font-style:normal}
-.about-owner-role{display:inline-block;color:#3978df;font:800 11px 'Manrope',sans-serif;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:9px}.about-owner-copy h2.about-owner-name{font:700 clamp(42px,5vw,58px)/1.08 'DM Serif Display',serif;letter-spacing:-.8px;color:#172b26;margin:0}
-.about-owner-copy p{max-width:650px;color:#68746c;font:400 13px/1.95 'Manrope',sans-serif;margin:0 0 12px}
-.about-owner-note{display:flex;align-items:center;gap:10px;margin-top:19px;color:#536c89;font:600 10px 'Manrope',sans-serif;letter-spacing:.5px}
+.about-owner-role{display:inline-block;color:#3978df;font:800 11px 'Manrope',sans-serif;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:14px}
+.about-owner-copy p{max-width:760px;color:#68746c;font:400 13px/1.95 'Manrope',sans-serif;margin:0 auto 12px}
+.about-owner-note{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:19px;color:#536c89;font:600 10px 'Manrope',sans-serif;letter-spacing:.5px}
 .about-owner-note:before{content:"";width:25px;height:1px;background:#3978df}
-@media(max-width:650px){.about-owner{padding:55px 0 60px}.about-owner-inner{grid-template-columns:1fr;gap:26px;text-align:center}.about-owner-photo-wrap{width:204px;height:204px}.about-owner-copy .eyebrow{justify-content:center}.about-owner-copy h2{font-size:39px;margin:11px 0 7px}.about-owner-copy p{font-size:12px;line-height:1.85;margin-left:auto;margin-right:auto}.about-owner-note{justify-content:center;font-size:9px}}
+.about-owner-photo-wrap{width:310px;height:310px;border:2px solid #3978df;border-radius:50%;padding:8px;margin:0 auto;box-shadow:0 12px 36px rgba(57,120,223,.13);background:#f5f2e9}
+.about-owner-photo{width:100%;height:100%;display:block;object-fit:cover;object-position:center;border-radius:50%;background:#e8e8d9}
+@media(max-width:650px){.about-owner{padding:54px 0 60px}.about-owner-inner{gap:25px}.about-owner-copy h2{font-size:39px;margin:11px 0 7px}.about-owner-copy p{font-size:12px;line-height:1.85}.about-owner-note{font-size:9px}.about-owner-photo-wrap{width:270px;height:270px;padding:7px}}
 </style>
 
 <style id="madhav-back-to-top-style">
@@ -1035,9 +1036,6 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 
 <section class="about-owner" id="about-us" aria-labelledby="about-owner-title">
  <div class="wrap about-owner-inner">
-  <div class="about-owner-photo-wrap">
-   <img class="about-owner-photo" src="photo.jpg" alt="Sanjay Pandey, owner of Madhav Book Dipo" loading="lazy">
-  </div>
   <div class="about-owner-copy">
    <div class="eyebrow"><i></i> A LITTLE ABOUT OUR STORE</div>
    <h2 id="about-owner-title">About <em>Us.</em></h2>
@@ -1045,6 +1043,9 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
    <p>Welcome to Madhav Book Dipo — your neighbourhood destination for books, stationery and everyday learning essentials. We believe the right tools can make every learning journey more enjoyable, organised and inspiring.</p>
    <p>From school supplies and notebooks to pens and creative essentials, our aim is to make useful products easy to find and shopping simple for students, parents and every curious mind.</p>
    <div class="about-owner-note">Thank you for making Madhav Book Dipo part of your learning journey.</div>
+  </div>
+  <div class="about-owner-photo-wrap">
+   <img class="about-owner-photo" src="photo.jpg" alt="Sanjay Pandey, owner of Madhav Book Dipo" loading="lazy">
   </div>
  </div>
 </section>
