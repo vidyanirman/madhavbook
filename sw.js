@@ -1,4 +1,4 @@
-const CACHE_NAME="madhav-admin-pwa-v2";
+const CACHE_NAME="madhav-admin-pwa-v3";
 const BASE="/madhavbook/";
 const APP_SHELL=[BASE+"admin.html",BASE+"manifest.webmanifest",BASE+"logo.png"];
 self.addEventListener("install",event=>{
