@@ -121,6 +121,20 @@ th,td{border-bottom-color:#eee5d6}
  .tab,.tab:hover{background:transparent;color:#45564b;border:1px solid #b78a4b}
  .tab.active,.tab.active:hover{background:#f5efdf;color:#263b2b;border:2px solid #b78a4b}
 }
+
+/* Neutralize browser blue click/focus highlight; use the admin gold accent */
+button,
+button:focus,
+button:active,
+button:focus-visible{
+ -webkit-tap-highlight-color:transparent;
+ outline:none;
+}
+button:focus-visible{
+ outline:2px solid #b78a4b;
+ outline-offset:3px;
+ box-shadow:0 0 0 2px #fffdf7;
+}
 </style>
 <script src="admin/config.js"></script><script src="default-catalog.js"></script>
 <script type="module">
@@ -326,16 +340,3 @@ async function removeRecord(id){if(!confirm("Delete this record permanently?"))r
 <section class="panel workspace"><div class="section-head"><div><div class="eyebrow">MANAGE STORE</div><h2 id="sectionTitle">Products</h2><p id="sectionDescription" class="muted">Manage books and stationery catalog entries.</p></div><button id="addButton" class="primary small">＋ Add product</button></div><div id="editor" class="editor" hidden></div><div id="tableWrap" class="table-wrap"><div class="empty">Loading…</div></div></section>
 <p class="dashboard-foot">Photos are stored in Supabase Storage; catalogue details are saved in Firebase Firestore.</p></section></main></body>
 </html>
-
-/* Remove default blue click/focus rectangles from all admin buttons */
-button{
- -webkit-tap-highlight-color:transparent;
-}
-button:focus{
- outline:none;
-}
-button:focus-visible{
- outline:2px solid #b78a4b;
- outline-offset:3px;
- box-shadow:0 0 0 2px #fffdf7;
-}
