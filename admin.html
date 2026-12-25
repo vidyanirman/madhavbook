@@ -105,6 +105,22 @@ th,td{border-bottom-color:#eee5d6}
 .upload-preview{display:block;width:88px;height:88px;object-fit:contain;background:#fff;border:1px solid #e9dfcf;border-radius:10px;padding:5px;margin-top:10px}
 .upload-preview[hidden]{display:none}
 
+
+/* Gold-outline navigation: transparent by default, cream only on selection */
+.tabs{background:transparent;border:0;box-shadow:none;padding:6px 0 14px}
+.tab,.tab:hover{background:transparent;color:#45564b;border:1px solid #b78a4b;box-shadow:none}
+.tab.active,.tab.active:hover{background:#f5efdf;color:#263b2b;border:2px solid #b78a4b;box-shadow:0 3px 12px #253b2a12}
+.tab.active:before{background:#b78a4b}
+@media(min-width:980px){
+ .tabs{background:transparent;border:0;box-shadow:none;padding:15px}
+ .tab,.tab:hover{background:transparent;color:#45564b;border:1px solid #b78a4b}
+ .tab.active,.tab.active:hover{background:#f5efdf;color:#263b2b;border:2px solid #b78a4b}
+}
+@media(max-width:979px){
+ .tabs{background:transparent;border:0;box-shadow:none;padding:8px}
+ .tab,.tab:hover{background:transparent;color:#45564b;border:1px solid #b78a4b}
+ .tab.active,.tab.active:hover{background:#f5efdf;color:#263b2b;border:2px solid #b78a4b}
+}
 </style>
 <script src="admin/config.js"></script><script src="default-catalog.js"></script>
 <script type="module">
