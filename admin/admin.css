@@ -64,3 +64,10 @@ th,td{border-bottom-color:#eee5d6}
  .welcome-row .muted{color:#e1e8dd}
  .welcome-row .secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff35}
 }
+
+/* Explicit visibility states: hidden panels must never be overridden by layout CSS */
+#loginView[hidden],#adminView[hidden]{display:none!important}
+#loginView:not([hidden]){display:grid!important}
+#adminView:not([hidden]){display:block!important}
+#loginForm #loginButton{display:flex!important;align-items:center;justify-content:center;gap:12px;float:none!important;width:100%;min-height:52px;line-height:1.2}
+#loginForm #loginButton span{float:none!important;margin:0!important}
