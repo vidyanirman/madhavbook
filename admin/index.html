@@ -1,43 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f7faf8">
-  <title>Madhav Book · Admin</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script defer src="app.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7faf8">
+<title>Madhav Book · Owner Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css"><script src="config.js"></script><script type="module" src="app.js"></script>
 </head>
-<body>
-  <main class="shell">
-    <header class="brand"><div class="brand-mark">M</div><div><strong>MADHAV BOOK</strong><span>ADMIN CONTROL CENTER</span></div></header>
-    <section class="panel">
-      <div class="eyebrow">SECURE ADMIN ACCESS</div>
-      <h1>Welcome back.</h1>
-      <p class="sub">Sign in with an owner-approved account to manage the Madhav Book website.</p>
-      <div id="setupStatus" class="notice">Checking configuration…</div>
-      <form id="loginForm">
-        <label for="email">Email address</label>
-        <input id="email" type="email" autocomplete="username" placeholder="admin@example.com" required>
-        <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" placeholder="Your password" required>
-        <button id="loginButton" type="submit">Sign in <span>→</span></button>
-      </form>
-      <section id="dashboard" hidden>
-        <div class="signed-in"><span class="online"></span><div><strong>Authenticated</strong><small id="welcome"></small></div></div>
-        <h2>Phase 1 foundation is ready.</h2>
-        <p class="sub">Your account is verified. Product, portal, homepage and order controls will be enabled in the next implementation phases.</p>
-        <button id="signOutButton" class="secondary">Sign out</button>
-      </section>
-      <p id="message" class="message" role="status" aria-live="polite"></p>
-      <div class="foot"><span>Invite-only access</span><span>·</span><span>Owner & Developer roles</span></div>
-    </section>
-    <footer>© Madhav Book · Management System</footer>
-  </main>
-</body>
-</html>
+<body><main class="shell">
+<header class="topbar"><a class="brand" href="../"><span class="brand-mark">M</span><span><b>MADHAV BOOK</b><small>OWNER CONTROL CENTER</small></span></a><span class="owner-pill"><i></i> OWNER ONLY</span></header>
+<section id="loginView" class="login-wrap"><div class="panel login-panel"><div class="eyebrow">SECURE OWNER ACCESS</div><h1>Welcome back.</h1><p class="muted">Sign in with the authorized website owner's Gmail account.</p>
+<div id="setupStatus" class="notice">Connecting to Firebase…</div>
+<form id="loginForm"><label for="email">Owner Gmail</label><input id="email" type="email" autocomplete="username" placeholder="owner@gmail.com" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password" required><button id="loginButton" class="primary" type="submit">Sign in securely <span>→</span></button></form>
+<button id="resetButton" class="text-button" type="button">Forgot password?</button><p id="loginMessage" class="message" role="status" aria-live="polite"></p><div class="foot">Firebase Authentication · Owner UID verification</div></div></section>
+<section id="adminView" hidden><div class="welcome-row"><div><div class="eyebrow">OWNER DASHBOARD</div><h1>Good to see you.</h1><p id="ownerEmail" class="muted"></p></div><button id="signOutButton" class="secondary small">Sign out</button></div>
+<div id="globalMessage" class="notice" hidden></div>
+<nav class="tabs" aria-label="Admin sections"><button class="tab active" data-section="products">Products</button><button class="tab" data-section="categories">Categories</button><button class="tab" data-section="orders">Orders</button><button class="tab" data-section="portals">Portals</button><button class="tab" data-section="coupons">Coupons</button><button class="tab" data-section="reviews">Reviews</button></nav>
+<section class="panel workspace"><div class="section-head"><div><div class="eyebrow">MANAGE STORE</div><h2 id="sectionTitle">Products</h2><p id="sectionDescription" class="muted">Manage books and stationery catalog entries.</p></div><button id="addButton" class="primary small">＋ Add product</button></div><div id="editor" class="editor" hidden></div><div id="tableWrap" class="table-wrap"><div class="empty">Loading…</div></div></section>
+<p class="dashboard-foot">Changes are saved directly to Madhav Book's Firebase Firestore database.</p></section></main></body></html>

@@ -1,65 +1,29 @@
-(() => {
-  const config = window.MADHAV_SUPABASE_CONFIG || {};
-  const status = document.querySelector("#setupStatus");
-  const form = document.querySelector("#loginForm");
-  const message = document.querySelector("#message");
-  const loginButton = document.querySelector("#loginButton");
-  const dashboard = document.querySelector("#dashboard");
-  const signOutButton = document.querySelector("#signOutButton");
-
-  const configured = config.url && config.anonKey &&
-    !config.url.includes("YOUR_") && !config.anonKey.includes("YOUR_");
-
-  if (!configured) {
-    status.textContent = "Setup required: add your Supabase URL and publishable/anon key in config.js.";
-    status.className = "notice notice-warn";
-    form.querySelectorAll("input,button").forEach(el => el.disabled = true);
-    return;
-  }
-
-  const client = window.supabase.createClient(config.url, config.anonKey);
-  const say = (text, kind = "") => {
-    message.textContent = text;
-    message.className = "message " + kind;
-  };
-
-  async function checkSession() {
-    const { data: { session } } = await client.auth.getSession();
-    if (!session) return;
-    const { data: profile, error } = await client.from("profiles")
-      .select("display_name, role").eq("id", session.user.id).single();
-    if (error || !profile || !["owner", "developer"].includes(profile.role)) {
-      await client.auth.signOut();
-      say("This account has no admin access. Ask the owner to invite and authorize it.", "error");
-      return;
-    }
-    form.hidden = true;
-    dashboard.hidden = false;
-    document.querySelector("#welcome").textContent =
-      (profile.display_name || session.user.email) + " · " + profile.role;
-    status.textContent = "Secure connection established.";
-    status.className = "notice notice-ok";
-  }
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    loginButton.disabled = true;
-    say("Signing in…");
-    const email = document.querySelector("#email").value.trim();
-    const password = document.querySelector("#password").value;
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    loginButton.disabled = false;
-    if (error) return say(error.message, "error");
-    await checkSession();
-  });
-
-  signOutButton.addEventListener("click", async () => {
-    await client.auth.signOut();
-    dashboard.hidden = true;
-    form.hidden = false;
-    form.reset();
-    say("You have signed out.");
-  });
-
-  checkSession().catch(() => say("Could not verify your session. Refresh and try again.", "error"));
-})();
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const app=initializeApp(window.MADHAV_FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app),OWNER_UID=window.MADHAV_OWNER_UID,$=s=>document.querySelector(s);
+const loginView=$("#loginView"),adminView=$("#adminView"),loginForm=$("#loginForm"),loginButton=$("#loginButton"),loginMessage=$("#loginMessage"),setupStatus=$("#setupStatus"),tableWrap=$("#tableWrap"),editor=$("#editor");
+let activeSection="products";
+const sections={
+ products:{title:"Products",desc:"Manage books and stationery catalog entries.",add:"Add product",fields:[["name","Product name","text",true],["category","Category","text",true],["price","Price (₹)","number",true],["imageUrl","Cover image URL","url",false],["description","Description","textarea",false],["active","Visible on storefront","checkbox",false]]},
+ categories:{title:"Categories",desc:"Organize products into catalog categories.",add:"Add category",fields:[["name","Category name","text",true],["slug","URL slug","text",true],["sortOrder","Display order","number",false],["active","Active","checkbox",false]]},
+ portals:{title:"Portals",desc:"Manage homepage portal links.",add:"Add portal",fields:[["title","Portal title","text",true],["href","Destination URL","text",true],["description","Description","textarea",false],["active","Active","checkbox",false],["sortOrder","Display order","number",false]]},
+ coupons:{title:"Coupons",desc:"Create and maintain discount codes.",add:"Add coupon",fields:[["code","Coupon code","text",true],["discountType","Discount type (percent/fixed)","text",true],["discountValue","Discount value","number",true],["active","Active","checkbox",false]]},
+ reviews:{title:"Reviews",desc:"Review customer feedback and approval status.",add:"Add review",fields:[["customerName","Customer name","text",true],["rating","Rating (1–5)","number",true],["reviewText","Review","textarea",false],["approved","Approved","checkbox",false]]}
+};
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function message(t,error=false){loginMessage.textContent=t;loginMessage.className="message"+(error?" error":"");}
+function notify(t,error=false){const el=$("#globalMessage");el.textContent=t;el.hidden=false;el.className="notice"+(error?" notice-error":"");}
+function ownerAllowed(user){return !!user&&user.uid===OWNER_UID;}
+async function verifyUser(user){if(!ownerAllowed(user)){await signOut(auth);setupStatus.textContent="Access denied. This account is not the authorized Madhav Book owner.";setupStatus.className="notice notice-error";return;}setupStatus.textContent="Firebase connected. Owner identity verified.";setupStatus.className="notice notice-ok";loginView.hidden=true;adminView.hidden=false;$("#ownerEmail").textContent=user.email||"Authorized owner";loadSection(activeSection);}
+onAuthStateChanged(auth,user=>{if(user)verifyUser(user).catch(e=>notify(e.message,true));else{loginView.hidden=false;adminView.hidden=true;}});
+loginForm.addEventListener("submit",async e=>{e.preventDefault();loginButton.disabled=true;message("Verifying owner account…");try{const result=await signInWithEmailAndPassword(auth,$("#email").value.trim(),$("#password").value);if(!ownerAllowed(result.user)){await signOut(auth);throw new Error("This account is not authorized as the Madhav Book owner.");}message("Owner verified.");}catch(err){message(err.message||"Sign-in failed.",true);}finally{loginButton.disabled=false;}});
+$("#resetButton").addEventListener("click",async()=>{const email=$("#email").value.trim();if(!email){message("Enter your owner Gmail first.");return;}try{await sendPasswordResetEmail(auth,email);message("Password reset email sent if this address is registered.");}catch(e){message(e.message,true);}});
+$("#signOutButton").addEventListener("click",()=>signOut(auth));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));loadSection(b.dataset.section);}));
+$("#addButton").addEventListener("click",()=>openEditor());
+async function loadSection(section){activeSection=section;const meta=sections[section];$("#sectionTitle").textContent=section==="orders"?"Orders":meta.title;$("#sectionDescription").textContent=section==="orders"?"View incoming customer orders and update their status.":meta.desc;$("#addButton").hidden=section==="orders";$("#addButton").textContent=meta.add;editor.hidden=true;tableWrap.innerHTML='<div class="empty">Loading…</div>';try{const snap=await getDocs(collection(db,section));const rows=snap.docs.map(d=>({id:d.id,...d.data()}));section==="orders"?renderOrders(rows):renderRecords(rows,meta);}catch(e){tableWrap.innerHTML='<div class="empty error-text">Could not load data: '+safe(e.message)+'</div>';}}
+function renderRecords(rows,meta){if(!rows.length){tableWrap.innerHTML='<div class="empty">No records yet. Use “'+safe(meta.add)+'” to create the first one.</div>';return;}tableWrap.innerHTML='<table><thead><tr><th>Name / title</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows.map(r=>{const name=r.name||r.title||r.code||r.customerName||"Untitled",detail=activeSection==="products"?"₹"+safe(r.price??0)+" · "+safe(r.category||"Uncategorised"):activeSection==="categories"?safe(r.slug||""):activeSection==="coupons"?safe(r.discountType||"")+" · "+safe(r.discountValue??""):activeSection==="reviews"?"Rating: "+safe(r.rating??"—"):safe(r.href||r.description||""),status=(r.active===false||r.approved===false)?"Inactive / pending":"Active / approved";return '<tr><td><strong>'+safe(name)+'</strong><small>'+safe(r.id)+'</small></td><td>'+detail+'</td><td>'+status+'</td><td><button class="row-btn" data-edit="'+safe(r.id)+'">Edit</button><button class="row-btn danger" data-delete="'+safe(r.id)+'">Delete</button></td></tr>';}).join("")+'</tbody></table>';tableWrap.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEditor(rows.find(r=>r.id===b.dataset.edit))));tableWrap.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeRecord(b.dataset.delete)));}
+function renderOrders(rows){if(!rows.length){tableWrap.innerHTML='<div class="empty">No orders have been saved to Firestore yet. Existing WhatsApp orders are not automatically imported.</div>';return;}tableWrap.innerHTML='<table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Update</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><strong>'+safe(r.orderNumber||r.id)+'</strong><small>'+safe(r.createdAt?.toDate?.()?.toLocaleString?.()||"")+'</small></td><td>'+safe(r.customerName||"—")+'<small>'+safe(r.phone||"")+'</small></td><td>₹'+safe(r.total??0)+'</td><td>'+safe(r.status||"pending")+'</td><td><select data-status="'+safe(r.id)+'"><option>pending</option><option>confirmed</option><option>packed</option><option>shipped</option><option>delivered</option><option>cancelled</option></select><button class="row-btn" data-save-status="'+safe(r.id)+'">Save</button></td></tr>').join("")+'</tbody></table>';rows.forEach(r=>{const s=tableWrap.querySelector('[data-status="'+r.id+'"]');if(s)s.value=r.status||"pending";});tableWrap.querySelectorAll("[data-save-status]").forEach(b=>b.addEventListener("click",async()=>{try{const id=b.dataset.saveStatus;await updateDoc(doc(db,"orders",id),{status:tableWrap.querySelector('[data-status="'+id+'"]').value,updatedAt:serverTimestamp()});notify("Order status updated.");}catch(e){notify(e.message,true);}}));}
+function openEditor(record={}){const meta=sections[activeSection];editor.hidden=false;editor.innerHTML='<form id="recordForm" class="record-form"><div class="form-grid">'+meta.fields.map(([key,label,type,required])=>{const value=record[key];if(type==="checkbox")return '<label class="check-field"><input name="'+key+'" type="checkbox" '+(value===undefined?(key==="active"?"checked":""):(value?"checked":""))+'> '+label+'</label>';if(type==="textarea")return '<label class="wide">'+label+'<textarea name="'+key+'" rows="3">'+safe(value||"")+'</textarea></label>';return '<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+safe(value??"")+'" '+(required?"required":"")+' '+(type==="number"?'step="0.01" min="0"':"")+'></label>';}).join("")+'</div><div class="editor-actions"><button type="button" class="secondary small" id="cancelEdit">Cancel</button><button class="primary small" type="submit">Save changes</button></div></form>';$("#cancelEdit").addEventListener("click",()=>editor.hidden=true);$("#recordForm").addEventListener("submit",async e=>{e.preventDefault();const data={};for(const [key,label,type] of meta.fields){const el=e.currentTarget.elements[key];data[key]=type==="checkbox"?el.checked:type==="number"?Number(el.value):el.value.trim();}data.updatedAt=serverTimestamp();try{if(record.id)await updateDoc(doc(db,activeSection,record.id),data);else{data.createdAt=serverTimestamp();await addDoc(collection(db,activeSection),data);}editor.hidden=true;notify("Saved successfully.");loadSection(activeSection);}catch(err){notify("Save failed: "+err.message,true);}});}
+async function removeRecord(id){if(!confirm("Delete this record permanently?"))return;try{await deleteDoc(doc(db,activeSection,id));notify("Record deleted.");loadSection(activeSection);}catch(e){notify(e.message,true);}}
