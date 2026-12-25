@@ -1348,7 +1348,8 @@ document.getElementById('utrForm').addEventListener('submit',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWishlist();if(checkoutHistoryOpen||detailHistoryOpen)history.back();else closeCheckout()}});
 window.addEventListener("madhav-products-updated",e=>{
  const rows=Array.isArray(e.detail)?e.detail:[];
- const ordered=rows.map((r,index)=>({...r,_originalIndex:index})).sort((a,b)=>{
+ const retiredProductNames=new Set(["pentonic g-rt retractable gel pen","pentonic clr transparent ball pen","linc pentonic ball pen"]);
+ const ordered=rows.filter(r=>!retiredProductNames.has(String(r.name||"").trim().toLocaleLowerCase())).map((r,index)=>({...r,_originalIndex:index})).sort((a,b)=>{
   const av=a.sortOrder!==undefined&&a.sortOrder!==null&&Number.isFinite(Number(a.sortOrder))?Number(a.sortOrder):null;
   const bv=b.sortOrder!==undefined&&b.sortOrder!==null&&Number.isFinite(Number(b.sortOrder))?Number(b.sortOrder):null;
   if(av===null&&bv===null)return a._originalIndex-b._originalIndex;
