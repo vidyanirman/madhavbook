@@ -164,7 +164,7 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{sco
 const app=initializeApp(window.MADHAV_FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app),OWNER_UID=window.MADHAV_OWNER_UID,$=s=>document.querySelector(s);
 const SUPABASE_URL="https://avnhjciuglpowftarimc.supabase.co",SUPABASE_PUBLISHABLE_KEY="sb_publishable_1KsiSG6d8LH_h24-CfT0BA_3whBEEuF",SUPABASE_BUCKET="madhavbook-photos";
 function storageObjectUrl(path){return SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/");}
-async function supabaseStorageRequest(path,options={}){const user=auth.currentUser;if(!user||!ownerAllowed(user)||user.uid!==verifiedUid)throw new Error("Owner session is not verified. Sign in again.");const token=await user.getIdToken();const response=await fetch(storageObjectUrl(path),{...options,headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,...(options.headers||{})}});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}return response;}
+async function supabaseStorageRequest(path,options={}){const user=auth.currentUser;if(!user||!ownerAllowed(user))throw new Error("Please sign in with the authorized owner account again.");const token=await user.getIdToken();const response=await fetch(storageObjectUrl(path),{...options,headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,...(options.headers||{})}});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}return response;}
 async function uploadSupabaseImage(file,path){await supabaseStorageRequest(path,{method:"POST",headers:{"Content-Type":file.type,"x-upsert":"false","cache-control":"public, max-age=31536000"},body:file});return SUPABASE_URL+"/storage/v1/object/public/"+SUPABASE_BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/");}
 
 async function optimizeImageForUpload(file){
@@ -183,7 +183,7 @@ async function optimizeImageForUpload(file){
   return new File([blob],file.name.replace(/\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
  }catch(err){console.warn("Image optimization skipped:",err);return file;}
 }
-async function deleteSupabaseImage(path){const user=auth.currentUser;if(!user||!ownerAllowed(user)||user.uid!==verifiedUid)throw new Error("Owner session is not verified.");const token=await user.getIdToken();const response=await fetch(SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET,{method:"DELETE",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({prefixes:[path]})});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}}
+async function deleteSupabaseImage(path){const user=auth.currentUser;if(!user||!ownerAllowed(user))throw new Error("Please sign in with the authorized owner account again.");const token=await user.getIdToken();const response=await fetch(SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET,{method:"DELETE",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({prefixes:[path]})});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}}
 const loginView=$("#loginView"),adminView=$("#adminView"),loginForm=$("#loginForm"),loginButton=$("#loginButton"),loginMessage=$("#loginMessage"),setupStatus=$("#setupStatus"),tableWrap=$("#tableWrap"),editor=$("#editor");
 let activeSection="orders", verifiedUid=null, verificationPromise=null, ordersUnsubscribe=null, recordsUnsubscribe=null, seededCollections=new Set();
 const permanentlyRemovedProductNames=new Set(["pentonic g-rt retractable gel pen","pentonic clr transparent ball pen","linc pentonic ball pen"]);
@@ -377,7 +377,7 @@ function openEditor(record={}){
   for(const [key,label,type] of meta.fields){const el=e.currentTarget.elements[key];data[key]=type==="checkbox"?el.checked:type==="number"?Number(el.value):el.value.trim();}
   data.updatedAt=serverTimestamp();
   try{
-   const currentUser=auth.currentUser;if(!currentUser||!ownerAllowed(currentUser)||currentUser.uid!==verifiedUid)throw new Error("Owner session expired. Sign out and sign in again.");
+   const currentUser=auth.currentUser;if(!currentUser||!ownerAllowed(currentUser))throw new Error("Owner session expired. Sign in again.");
    if(record.id)await updateDoc(doc(db,activeSection,record.id),data);
    else{data.createdAt=serverTimestamp();if(activeSection==="products"||activeSection==="books"){data.sortOrder=Date.now();}await addDoc(collection(db,activeSection),data);}
    editor.hidden=true;notify("Saved successfully.");loadSection(activeSection);
