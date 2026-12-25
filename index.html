@@ -1120,7 +1120,7 @@ try{
  }
  localStorage.setItem('madhavBookCart',JSON.stringify(cart));localStorage.setItem('madhavBookCartVersion','3');
 }catch(e){cart={}}
-cart=Object.fromEntries(Object.entries(cart).filter(([id,q])=>Number(id)>=0&&Number(id)<10&&q>0));
+cart=Object.fromEntries(Object.entries(cart).filter(([id,q])=>Number.isInteger(Number(id))&&Number(id)>=0&&Number(id)<10000&&Number(q)>0));
 const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
 
 let selectedProductId=null,checkoutItems=null,detailHistoryOpen=false,checkoutHistoryOpen=false,paymentHistoryOpen=false,detailReturnScrollY=0,detailBodyStyles=null,detailPreviousScrollRestoration='auto';
@@ -1346,7 +1346,46 @@ document.getElementById('utrForm').addEventListener('submit',e=>{
 
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWishlist();if(checkoutHistoryOpen||detailHistoryOpen)history.back();else closeCheckout()}});
-window.addEventListener("madhav-products-updated",e=>{const rows=Array.isArray(e.detail)?e.detail:[];const ordered=rows.map((r,index)=>({...r,_originalIndex:index})).sort((a,b)=>{const av=a.sortOrder!==undefined&&a.sortOrder!==null&&Number.isFinite(Number(a.sortOrder))?Number(a.sortOrder):null;const bv=b.sortOrder!==undefined&&b.sortOrder!==null&&Number.isFinite(Number(b.sortOrder))?Number(b.sortOrder):null;if(av===null&&bv===null)return a._originalIndex-b._originalIndex;if(av===null)return -1;if(bv===null)return 1;return av-bv||a._originalIndex-b._originalIndex;});const names=new Set(ordered.map(r=>String(r.name||"").trim().toLowerCase()).filter(Boolean));const next=ordered.map((r,index)=>({...r,sortOrder:index}));(window.MADHAV_DEFAULT_PRODUCTS||[]).forEach(p=>{const key=String(p.name||"").trim().toLowerCase();if(key&&!names.has(key)){next.push({...p,sortOrder:next.length});names.add(key);}});products=next;renderProducts();renderFeaturedSlider();renderHeroStationery();renderCart();renderWishlist();});
+window.addEventListener("madhav-products-updated",e=>{
+ const rows=Array.isArray(e.detail)?e.detail:[];
+ const ordered=rows.map((r,index)=>({...r,_originalIndex:index})).sort((a,b)=>{
+  const av=a.sortOrder!==undefined&&a.sortOrder!==null&&Number.isFinite(Number(a.sortOrder))?Number(a.sortOrder):null;
+  const bv=b.sortOrder!==undefined&&b.sortOrder!==null&&Number.isFinite(Number(b.sortOrder))?Number(b.sortOrder):null;
+  if(av===null&&bv===null)return a._originalIndex-b._originalIndex;
+  if(av===null)return -1;if(bv===null)return 1;return av-bv||a._originalIndex-b._originalIndex;
+ });
+ const names=new Set(ordered.map(r=>String(r.name||"").trim().toLowerCase()).filter(Boolean));
+ const next=ordered.map((r,index)=>({...r,sortOrder:index}));
+ (window.MADHAV_DEFAULT_PRODUCTS||[]).forEach(p=>{
+  const key=String(p.name||"").trim().toLowerCase();
+  if(key&&!names.has(key)){next.push({...p,sortOrder:next.length});names.add(key);}
+ });
+ // Preserve cart and wishlist references by product identity, not by the shifting array index.
+ const identityKeys=list=>{
+  const seen=new Map();
+  return list.map(p=>{
+   const base=[p?.name,p?.cat,p?.pack].map(v=>String(v||"").trim().toLowerCase()).join("|");
+   const occurrence=seen.get(base)||0;seen.set(base,occurrence+1);
+   return base+"#"+occurrence;
+  });
+ };
+ const oldKeys=identityKeys(products),newKeys=identityKeys(next),newIndex=new Map(newKeys.map((key,index)=>[key,index]));
+ const cartByKey=new Map();
+ Object.entries(cart).forEach(([id,qty])=>{
+  const key=oldKeys[Number(id)];
+  if(key&&Number(qty)>0)cartByKey.set(key,(cartByKey.get(key)||0)+Number(qty));
+ });
+ const wishlistByKey=wishlist.map(id=>oldKeys[Number(id)]).filter(Boolean);
+ products=next;
+ cart=Object.fromEntries([...cartByKey].filter(([key])=>newIndex.has(key)).map(([key,qty])=>[String(newIndex.get(key)),qty]));
+ wishlist=[...new Set(wishlistByKey.filter(key=>newIndex.has(key)).map(key=>newIndex.get(key)))];
+ try{
+  localStorage.setItem("madhavBookCart",JSON.stringify(cart));
+  localStorage.setItem("madhavBookCartVersion","4");
+  localStorage.setItem("madhavBookWishlist",JSON.stringify(wishlist));
+ }catch(storageError){console.warn("Could not update saved product references.",storageError);}
+ renderProducts();renderFeaturedSlider();renderHeroStationery();renderCart();renderWishlist();
+});
 renderProducts();renderCart();renderWishlist();
 </script>
 
