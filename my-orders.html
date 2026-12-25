@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142b26"><meta name="description" content="Track your Madhav Book Dipo orders securely with mobile OTP verification.">
+<title>My Orders | Madhav Book Dipo</title>
+<link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#172b26;--green:#244b3f;--cream:#f5f2e9;--paper:#fffdf7;--muted:#78817a;--line:#e6e5dc;--orange:#d77c4d}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif}.top{height:72px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1080px)/2))}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:1.3px;font-size:12px}.brand img{width:42px;height:42px;object-fit:contain}.brand small{display:block;font-size:8px;letter-spacing:1.8px;color:var(--muted);margin-top:3px}.back{color:var(--green);text-decoration:none;font-size:11px;font-weight:700}.wrap{width:min(900px,calc(100% - 32px));margin:34px auto 70px}.hero{background:var(--green);color:#f7f1e4;border-radius:12px;padding:30px 32px;position:relative;overflow:hidden}.eyebrow{font-size:9px;letter-spacing:2px;color:#e7bd91;font-weight:800}.hero h1{font:700 clamp(30px,5vw,46px)/1.08 'Playfair Display',serif;margin:12px 0 8px}.hero p{font-size:12px;line-height:1.7;color:#e0e7dd;margin:0;max-width:540px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:18px;box-shadow:0 12px 35px #263c2b0b}.panel h2{font:700 23px 'Playfair Display',serif;margin:0 0 7px}.muted{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 18px}.field{display:flex;flex-direction:column;gap:7px;max-width:420px;margin:12px 0}.field label{font-size:10px;font-weight:800;color:#45594c}.field input{height:45px;border:1px solid #dfe2d8;border-radius:7px;padding:0 13px;font:500 13px 'DM Sans',sans-serif;background:white;color:var(--ink);outline:none}.field input:focus{border-color:#78917d;box-shadow:0 0 0 3px #78917d20}.btn{border:0;border-radius:7px;background:var(--ink);color:white;padding:13px 18px;font:800 11px 'DM Sans',sans-serif;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.feedback{font-size:11px;line-height:1.6;color:#9a5238;min-height:18px;margin:12px 0 0}.orders-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.orders-head h2{margin:0}.order{border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;background:#fffefa}.order-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.order-id{font-size:12px;font-weight:800;color:var(--green)}.order-date{font-size:9px;color:var(--muted);margin-top:4px}.status{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;padding:7px 9px;border-radius:30px;background:#f1eee2;color:#725e32;white-space:nowrap}.status.delivered{background:#e5f1e7;color:#28633d}.status.cancelled{background:#f8e9e4;color:#9a4c39}.status.shipped,.status.packed{background:#e8eef3;color:#385b78}.track{display:flex;gap:5px;margin:17px 0 12px}.track span{height:5px;border-radius:5px;background:#e6e7df;flex:1}.track span.done{background:#547d61}.items{font-size:11px;line-height:1.8;color:#536258;border-top:1px solid var(--line);padding-top:10px}.order-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:10px;color:var(--muted)}.order-bottom strong{font-size:15px;color:var(--ink)}.empty{padding:30px 15px;text-align:center;color:var(--muted);font-size:12px;background:#faf9f3;border-radius:8px}.hidden{display:none!important}#recaptcha-container{margin:10px 0}.foot{text-align:center;font-size:9px;color:#8b938a;margin:22px 0}
+@media(max-width:560px){.top{height:62px}.wrap{margin:18px auto 50px}.hero{padding:24px 21px}.panel{padding:19px 16px}.orders-head{align-items:flex-start;flex-direction:column}.order-top{align-items:flex-start}.order-bottom{align-items:flex-end}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html"><img src="logo.png" alt="Madhav Book Dipo"><span>MADHAV BOOK DIPO<small>HALDI, BALLIA</small></span></a><a class="back" href="index.html">← Back to Store</a></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">YOUR PURCHASES · YOUR UPDATES</div><h1>My Orders</h1><p>Sign in with your mobile number. We’ll send a one-time password (OTP) to verify it and show only orders placed with that number.</p></section>
+<section class="panel" id="loginPanel">
+ <h2>Access your orders</h2><p class="muted">Enter the same 10-digit mobile number used at checkout. Standard SMS charges may apply.</p>
+ <div id="phoneStep">
+  <div class="field"><label for="phone">Mobile number</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10-digit mobile number"></div>
+  <div id="recaptcha-container"></div><button class="btn" id="sendOtp" type="button">Send OTP →</button>
+ </div>
+ <div id="otpStep" class="hidden">
+  <div class="field"><label for="otp">Enter 6-digit OTP</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP"></div>
+  <button class="btn" id="verifyOtp" type="button">Verify & View Orders →</button>
+  <button class="back" id="changeNumber" type="button" style="border:0;background:none;margin-left:12px;cursor:pointer">Change number</button>
+ </div>
+ <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+</section>
+<section class="panel hidden" id="ordersPanel">
+ <div class="orders-head"><div><h2>Your orders</h2><p class="muted" id="signedPhone" style="margin:5px 0 0"></p></div><button class="btn" id="signOut" type="button">Sign out</button></div>
+ <div id="ordersList"><div class="empty">Loading your orders…</div></div>
+</section>
+<p class="foot">Secure order access · Madhav Book Dipo</p>
+</main>
+<script src="admin/config.js"></script>
+<script type="module">
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,RecaptchaVerifier,signInWithPhoneNumber,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getFirestore,collection,query,where,getDocs} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let verifier=null,confirmation=null,loadingOrders=false;
+const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=value=>"₹"+Number(value||0).toLocaleString("en-IN");
+function setFeedback(message,error=true){$("feedback").textContent=message;$("feedback").style.color=error?"#9a5238":"#47704e";}
+function resetVerifier(){if(verifier){try{verifier.clear()}catch(e){}verifier=null;}}
+function makeVerifier(){resetVerifier();verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});return verifier;}
+$("sendOtp").addEventListener("click",async()=>{
+ const phone=$("phone").value.replace(/\D/g,"");
+ if(!/^[6-9]\d{9}$/.test(phone)){setFeedback("Please enter a valid 10-digit Indian mobile number.");return;}
+ $("sendOtp").disabled=true;setFeedback("Preparing secure verification…",false);
+ try{const captcha=makeVerifier();await captcha.render();confirmation=await signInWithPhoneNumber(auth,"+91"+phone,captcha);$("phoneStep").classList.add("hidden");$("otpStep").classList.remove("hidden");setFeedback("OTP sent. Check your SMS messages.",false);}
+ catch(error){resetVerifier();setFeedback(error.code==="auth/too-many-requests"?"Too many attempts. Please try again later.":(error.message||"Could not send OTP. Check Firebase Phone sign-in settings."));}
+ finally{$("sendOtp").disabled=false;}
+});
+$("verifyOtp").addEventListener("click",async()=>{
+ const otp=$("otp").value.trim();if(!/^\d{6}$/.test(otp)){setFeedback("Enter the 6-digit OTP.");return;}
+ $("verifyOtp").disabled=true;setFeedback("Verifying OTP…",false);
+ try{if(!confirmation)throw new Error("Please request a new OTP.");await confirmation.confirm(otp);setFeedback("Mobile number verified.",false);}
+ catch(error){setFeedback(error.code==="auth/invalid-verification-code"?"Incorrect OTP. Please check and try again.":(error.message||"OTP verification failed."));}
+ finally{$("verifyOtp").disabled=false;}
+});
+$("changeNumber").addEventListener("click",()=>{$("otpStep").classList.add("hidden");$("phoneStep").classList.remove("hidden");$("otp").value="";confirmation=null;resetVerifier();setFeedback("",false);});
+$("signOut").addEventListener("click",async()=>{await signOut(auth);});
+async function loadOrders(user){
+ if(loadingOrders)return;loadingOrders=true;$("ordersList").innerHTML='<div class="empty">Loading your orders…</div>';
+ try{
+  const phone=user.phoneNumber||"";
+  if(!/^\+91[6-9]\d{9}$/.test(phone))throw new Error("Please sign in using an Indian mobile number.");
+  const localPhone=phone.slice(3);
+  const q=query(collection(db,"orders"),where("phone","==",localPhone));
+  const snap=await getDocs(q);
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  if(!rows.length){$("ordersList").innerHTML='<div class="empty">No orders found for this mobile number yet. Orders placed using this number will appear here.</div>';return;}
+  $("ordersList").innerHTML=rows.map(r=>{
+   const steps=["pending","confirmed","packed","shipped","delivered"],status=String(r.status||"pending").toLowerCase(),index=steps.indexOf(status);
+   const track=status==="cancelled"?"":'<div class="track" aria-label="Order progress">'+steps.map((step,i)=>'<span class="'+(index>=0&&i<=index?"done":"")+'"></span>').join("")+'</div>';
+   const itemRows=Array.isArray(r.items)?r.items.map(x=>'<div>'+safe(x.name)+' × '+safe(x.quantity)+' · '+money(Number(x.price||0)*Number(x.quantity||0))+'</div>').join(""):"";
+   const date=r.createdAt?.toDate?.()?r.createdAt.toDate().toLocaleString("en-IN"):"Recently placed";
+   return '<article class="order"><div class="order-top"><div><div class="order-id">'+safe(r.orderNumber||r.id)+'</div><div class="order-date">'+safe(date)+'</div></div><span class="status '+safe(status)+'">'+safe(status)+'</span></div>'+track+'<div class="items">'+itemRows+'</div><div class="order-bottom"><span>Payment: '+safe(r.paymentStatus||"Pending verification")+'</span><strong>'+money(r.total)+'</strong></div></article>';
+  }).join("");
+ }catch(error){console.error(error);$("ordersList").innerHTML='<div class="empty">Could not load orders. '+safe(error.message||"Please try again.")+'</div>';}
+ finally{loadingOrders=false;}
+}
+onAuthStateChanged(auth,async user=>{
+ if(user&&user.phoneNumber){
+  $("loginPanel").classList.add("hidden");$("ordersPanel").classList.remove("hidden");$("signedPhone").textContent="Verified mobile: "+user.phoneNumber;
+  await loadOrders(user);
+ }else{$("ordersPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");}
+});
+</script>
+</body></html>
