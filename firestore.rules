@@ -39,7 +39,10 @@ service cloud.firestore {
     // Customers may submit a narrowly validated order from checkout.
     // Only the verified owner can read orders or change order/payment status.
     match /orders/{id} {
-      allow create: if request.auth == null
+      allow create: if (
+        request.auth == null
+        || (signedIn() && request.auth.token.phone_number == "+91" + request.resource.data.phone)
+      )
         && request.resource.data.keys().hasOnly([
           "orderNumber", "customerName", "phone", "state", "district",
           "village", "address", "items", "total", "paymentMethod",
@@ -70,7 +73,13 @@ service cloud.firestore {
         && request.resource.data.source == "website"
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
-      allow read, update, delete: if isOwner();
+      // Customers can read only their own orders after Firebase Phone Auth OTP.
+      // The query must include phone == the verified 10-digit number.
+      allow read: if isOwner() || (
+        signedIn()
+        && request.auth.token.phone_number == "+91" + resource.data.phone
+      );
+      allow update, delete: if isOwner();
     }
     match /customers/{id} {
       allow read, create, update, delete: if isOwner();
