@@ -77,10 +77,10 @@ body.detail-open{overflow:hidden}
 </section>
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-head"><h2>Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></div><div class="cart-lines" id="cartLines"></div><div class="drawer-foot"><div class="total"><span>Total</span><span id="cartTotal">₹0</span></div><button class="checkout" id="checkout">Continue to checkout →</button></div></aside>
-<script src="books-images.js?v=9"></script>
+<script src="admin/config.js"></script><script src="default-catalog.js"></script><script src="books-images.js?v=9"></script>
 <script src="sst-covers.js?v=1"></script>
 <script>
-const books=[
+let books=window.MADHAV_DEFAULT_BOOKS||[
 {name:"गंगा – Hindi Textbook (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0901",price:115,q:"NCERT Ganga Hindi textbook Grade 9 0901"},
 {name:"शारदा – Sanskrit Textbook (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0902",price:110,q:"NCERT Sharda Sanskrit textbook Grade 9 0902"},
 {name:"Kaveri – English Textbook (Class 9)",cat:"Textbook",author:"NCERT · Grade 9 · Code 0903",price:140,q:"NCERT Kaveri English textbook Grade 9 0903"},
@@ -123,7 +123,7 @@ const money=n=>'₹'+Number(n).toLocaleString('en-IN');
 function saveCart(){try{localStorage.setItem('madhavBooksCart',JSON.stringify(cart))}catch(e){}renderCart()}
 function renderBooks(){
  const q=search.value.trim().toLowerCase(),cat=category.value;
- const list=books.map((b,id)=>({...b,id})).filter(b=>(cat==='All'||b.cat===cat)&&(!q||(b.name+' '+b.author+' '+b.cat).toLowerCase().includes(q)));
+ const list=books.map((b,id)=>({...b,id})).filter(b=>b&&b.active!==false&&(cat==='All'||b.cat===cat)&&(!q||(b.name+' '+b.author+' '+b.cat).toLowerCase().includes(q)));
  grid.innerHTML=list.length?list.map(b=>'<article class="book-card" data-detail="'+b.id+'" tabindex="0" role="button" aria-label="View details for '+b.name.replace(/"/g,'&quot;')+'"><div class="cover"><span class="tag">'+b.cat.toUpperCase()+'</span><img id="cover-'+b.id+'" src="'+bookCover(b)+'" alt="'+b.name.replace(/"/g,'&quot;')+' book cover" loading="'+((window.MADHAV_BOOK_COVER_MAP&&window.MADHAV_BOOK_COVER_MAP[b.name])?'eager':'lazy')+'" decoding="async" fetchpriority="'+((window.MADHAV_BOOK_COVER_MAP&&window.MADHAV_BOOK_COVER_MAP[b.name])?'high':'auto')+'" onerror="this.onerror=null;this.src=fallback(books[b.id])"></div><div class="info"><h3>'+b.name+'</h3><div class="author">'+b.author+'</div><div class="buyrow"><strong class="price">'+money(b.price)+'</strong></div><div class="actions"><button class="add" data-add="'+b.id+'">＋ Add to cart</button><button class="buy" data-buy="'+b.id+'">Buy now</button></div></div></article>').join(''):'<div class="empty">No books found. Try another search.</div>';
  document.getElementById('resultCount').textContent='Showing '+list.length+' of '+books.length+' books';
  // Re-attach cover loading whenever search/category redraws the product cards.
@@ -139,6 +139,7 @@ function renderCart(){
  document.getElementById('cartCount').textContent=count;document.getElementById('cartTotal').textContent=money(total);
  document.getElementById('cartLines').innerHTML=entries.length?entries.map(([id,q])=>{const b=books[Number(id)];return '<div class="cart-line"><img src="'+bookCover(b)+'" alt="'+b.name+' cover"><div><b>'+b.name+'</b><small>'+money(b.price)+' each</small><div class="qty"><button data-step="-1" data-id="'+id+'">−</button><span>'+q+'</span><button data-step="1" data-id="'+id+'">+</button></div></div><strong>'+money(b.price*Number(q))+'</strong></div>'}).join(''):'<div class="cart-empty">Your cart is empty.<br>Add a book to get started.</div>';
 }
+window.addEventListener("madhav-books-updated",e=>{const rows=e.detail||[];if(!rows.length)return;const highest=Math.max(...rows.map(r=>Number(r.sortOrder)||0));const next=new Array(highest+1);rows.forEach(r=>{const i=Math.max(0,Number(r.sortOrder)||0);next[i]=r;});books=next;renderBooks();renderCart();});
 function openCart(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('open');document.getElementById('drawer').setAttribute('aria-hidden','false')}
 function closeCart(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('open');document.getElementById('drawer').setAttribute('aria-hidden','true')}
 function makeDraft(items){const entries=Object.entries(items).filter(([id,q])=>Number(q)>0&&books[Number(id)]);if(!entries.length)return;const payload={items:entries.map(([id,q])=>({id:Number(id),name:books[Number(id)].name,price:books[Number(id)].price,quantity:Number(q)})),createdAt:Date.now()};try{localStorage.setItem('madhavBookOrderDraft',JSON.stringify(payload))}catch(e){}window.location.href='order.html'}
@@ -264,6 +265,11 @@ renderCart();
 </button>
 <script id="madhav-back-to-top-script">
 (()=>{const b=document.getElementById('madhavBackToTop');if(!b||b.dataset.ready)return;b.dataset.ready='1';let ticking=false;const check=()=>{b.classList.toggle('is-visible',(window.scrollY||document.documentElement.scrollTop)>320);ticking=false};window.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(check);ticking=true}},{passive:true});check();b.addEventListener('click',()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));})();
+</script>
+<script type="module">
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+try{const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);const db=getFirestore(app);const snap=await getDocs(collection(db,"books"));if(!snap.empty){const rows=snap.docs.map(d=>({id:d.id,...d.data()}));window.dispatchEvent(new CustomEvent("madhav-books-updated",{detail:rows}));}}catch(e){console.warn("Using built-in Madhav books until the catalogue is available.",e);}
 </script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <title>Madhav Book · Owner Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=20261225-3"><script src="config.js"></script><script type="module" src="app.js?v=20261225-3"></script>
+<link rel="stylesheet" href="admin.css?v=20261225-3"><script src="config.js"></script><script src="../default-catalog.js"></script><script type="module" src="app.js?v=20261225-3"></script>
 </head>
 <body><main class="shell">
 <header class="topbar"><a class="brand" href="../"><span class="brand-mark">M</span><span><b>MADHAV BOOK</b><small>OWNER CONTROL CENTER</small></span></a><span class="owner-pill"><i></i> OWNER ONLY</span></header>
@@ -15,6 +15,6 @@
 <button id="resetButton" class="text-button" type="button">Forgot password?</button><p id="loginMessage" class="message" role="status" aria-live="polite"></p><div class="foot">Firebase Authentication · Owner UID verification</div></div></section>
 <section id="adminView" hidden><div class="welcome-row"><div><div class="eyebrow">OWNER DASHBOARD</div><h1>Good to see you.</h1><p id="ownerEmail" class="muted"></p></div><button id="signOutButton" class="secondary small">Sign out</button></div>
 <div id="globalMessage" class="notice" hidden></div>
-<nav class="tabs" aria-label="Admin sections"><button class="tab active" data-section="products">Products</button><button class="tab" data-section="categories">Categories</button><button class="tab" data-section="orders">Orders</button><button class="tab" data-section="portals">Portals</button><button class="tab" data-section="coupons">Coupons</button><button class="tab" data-section="reviews">Reviews</button></nav>
+<nav class="tabs" aria-label="Admin sections"><button class="tab active" data-section="products">Products</button><button class="tab" data-section="books">Books</button><button class="tab" data-section="categories">Categories</button><button class="tab" data-section="orders">Orders</button><button class="tab" data-section="portals">Portals</button><button class="tab" data-section="coupons">Coupons</button><button class="tab" data-section="reviews">Reviews</button></nav>
 <section class="panel workspace"><div class="section-head"><div><div class="eyebrow">MANAGE STORE</div><h2 id="sectionTitle">Products</h2><p id="sectionDescription" class="muted">Manage books and stationery catalog entries.</p></div><button id="addButton" class="primary small">＋ Add product</button></div><div id="editor" class="editor" hidden></div><div id="tableWrap" class="table-wrap"><div class="empty">Loading…</div></div></section>
 <p class="dashboard-foot">Changes are saved directly to Madhav Book's Firebase Firestore database.</p></section></main></body></html>

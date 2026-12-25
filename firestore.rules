@@ -8,7 +8,11 @@ service cloud.firestore {
 
     // Public storefront reads only active content; all mutations are owner-only.
     match /products/{id} {
-      allow read: if isOwner() || resource.data.active == true;
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+    match /books/{id} {
+      allow read: if true;
       allow create, update, delete: if isOwner();
     }
     match /categories/{id} {
