@@ -150,10 +150,20 @@ async function showDashboard(user){
  loginView.hidden=true;loginView.style.display="none";
  adminView.hidden=false;adminView.style.display="block";
  $("#ownerEmail").textContent=user.email||"Authorized owner";
- verifiedUid=user.uid;
- setupStatus.textContent="Owner verified. Dashboard is opening.";
- try{await loadSection(activeSection);notify("Dashboard ready.");}
- catch(e){notify("Dashboard opened, but data could not load: "+e.message,true);}
+ try{
+  // Refresh the Firebase ID token before opening owner-only Firestore listeners.
+  // This prevents a stale auth token from causing a false permission-denied response.
+  await user.getIdToken(true);
+  verifiedUid=user.uid;
+  setupStatus.textContent="Owner verified · Secure connection ready.";
+  await loadSection(activeSection);
+  notify("Dashboard ready.");
+ }catch(e){
+  const detail=e.code==="permission-denied"
+   ?"Firestore access denied. Publish the owner-only firestore.rules for project madhav-book-admin, then sign in again."
+   :e.message;
+  notify("Dashboard opened, but data could not load: "+detail,true);
+ }
 }
 async function handleAuthUser(user){
  if(!user){showLogin();setupStatus.textContent="Sign in with the owner Gmail and password to continue.";setupStatus.className="notice";return;}
