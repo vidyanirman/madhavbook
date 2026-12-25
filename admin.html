@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7faf8">
+<title>Madhav Book · Owner Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{font-family:"DM Sans",system-ui,sans-serif;color:#17251e;background:#f5f8f6;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 5%,#e6f3e9 0,transparent 38%),#f7faf8}.shell{width:min(100% - 32px,1120px);margin:auto;padding:28px 0 36px}.topbar,.brand,.owner-pill,.welcome-row,.section-head,.editor-actions{display:flex;align-items:center;justify-content:space-between}.brand{justify-content:flex-start;gap:12px;color:inherit;text-decoration:none}.brand-mark{width:43px;height:43px;border-radius:13px;background:#176b45;color:white;display:grid;place-items:center;font-size:23px;font-weight:800}.brand b,.brand small{display:block}.brand b{font-size:14px;letter-spacing:1.4px}.brand small{font-size:9px;color:#78867d;letter-spacing:1.7px;margin-top:3px}.owner-pill{gap:7px;border:1px solid #dfe9e2;background:#fff;padding:9px 12px;border-radius:30px;color:#276b48;font-size:10px;font-weight:800;letter-spacing:1px}.owner-pill i{width:7px;height:7px;border-radius:50%;background:#22a05b}.login-wrap{min-height:calc(100vh - 130px);display:grid;place-items:center}.panel{background:#fff;border:1px solid #e5ece7;border-radius:22px;box-shadow:0 22px 70px #203d2c0c}.login-panel{width:min(100%,450px);padding:34px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:#248253}h1{font-size:32px;letter-spacing:-1.2px;margin:12px 0 8px}h2{font-size:21px;margin:7px 0}.muted{font-size:13px;line-height:1.65;color:#718078;margin:0 0 22px}.notice{font-size:12px;line-height:1.6;padding:11px 13px;border-radius:11px;background:#f1f5f2;color:#58665e;margin:0 0 18px}.notice-ok{background:#eaf7ef;color:#176b45}.notice-error{background:#fff0ee;color:#a52a20}label{display:block;font-size:12px;font-weight:700;margin:15px 0 7px}input,textarea,select{width:100%;border:1px solid #dfe8e2;border-radius:10px;padding:12px;font:inherit;font-size:13px;color:#17251e;background:#fcfdfc;outline:none}input:focus,textarea:focus,select:focus{border-color:#238052;box-shadow:0 0 0 3px #23805216}button{border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;transition:.18s}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:#176b45;color:#fff;padding:14px 18px}#loginForm #loginButton{display:block;margin-top:14px;min-height:52px;clear:both}#loginForm #loginButton span{float:right;margin-left:12px}.primary:hover{background:#105638}.primary.small,.secondary.small{padding:10px 14px;font-size:12px}.primary span{float:right}.secondary{background:#edf3ef;color:#24523a;padding:12px 16px}.text-button{background:transparent;color:#28734d;font-size:11px;padding:10px 0}.message{font-size:12px;color:#68776e;min-height:18px}.message.error,.error-text{color:#b42318}.foot,.dashboard-foot{text-align:center;color:#89958d;font-size:10px;margin-top:18px}.welcome-row{margin:38px 0 22px}.welcome-row h1{margin-bottom:3px}.welcome-row .muted{margin:0}.tabs{display:flex;gap:7px;overflow:auto;padding:0 0 12px}.tab{white-space:nowrap;background:#eaf1ec;color:#496052;padding:11px 15px;font-size:12px}.tab.active{background:#176b45;color:white}.workspace{padding:24px;margin-top:2px}.section-head{gap:18px;margin-bottom:20px}.section-head .muted{margin:4px 0 0}.table-wrap{overflow:auto;border:1px solid #edf1ee;border-radius:13px}table{width:100%;border-collapse:collapse;font-size:12px;min-width:650px}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid #edf1ee;vertical-align:middle}th{background:#f7faf8;color:#718078;font-size:10px;text-transform:uppercase;letter-spacing:.8px}td strong,td small{display:block}td small{color:#8a968e;font-size:10px;margin-top:4px;max-width:220px;overflow-wrap:anywhere}.row-btn{background:#edf4ef;color:#236443;padding:7px 9px;font-size:10px;margin:2px 5px 2px 0}.row-btn.danger{background:#fff0ee;color:#b42318}.empty{text-align:center;padding:42px 18px;color:#7c8981;font-size:13px}.editor{background:#f7faf8;border:1px solid #e8efea;border-radius:14px;padding:17px;margin:0 0 18px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-grid label{margin:7px 0 12px}.form-grid .wide{grid-column:1/-1}.check-field{display:flex;align-items:center;gap:8px}.check-field input{width:auto}.editor-actions{justify-content:flex-end;gap:9px;margin-top:10px}.editor-actions button{width:auto}.dashboard-foot{margin-top:20px}@media(max-width:650px){.shell{width:min(100% - 22px,1120px);padding-top:17px}.login-panel{padding:26px 21px}.workspace{padding:16px}.section-head{align-items:flex-start;flex-direction:column}.welcome-row{margin-top:28px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.owner-pill{font-size:9px;padding:8px}.tabs{margin-right:-4px}}
+
+/* Shreeji-inspired premium owner console theme */
+:root{font-family:"DM Sans",system-ui,sans-serif;color:#202b21;background:#f7f4ed}
+body{background:radial-gradient(circle at 12% 8%,#f4e7ce 0,transparent 34%),#f7f4ed;color:#202b21}
+.shell{max-width:1240px}
+.brand-mark{background:#263b2b;border-radius:14px}
+.brand small{color:#8b8879}
+.owner-pill{background:#fffdf8;border-color:#e9dfcf;color:#34583d}
+.login-wrap{min-height:calc(100vh - 112px);padding:24px 0}
+.panel{background:#fffdf8;border:1px solid #e9dfcf;box-shadow:0 22px 65px #263b2b12;border-radius:20px}
+.login-panel{width:min(100%,430px);padding:34px}
+.login-panel .eyebrow,.eyebrow{color:#df6a32}
+.login-panel h1,.welcome-row h1{font-family:"Playfair Display",Georgia,serif;font-size:36px;letter-spacing:-.8px;color:#263b2b}
+.muted{color:#777568}
+.notice{background:#f5f0e6;color:#6d6a5d;border:1px solid #eee5d6}
+.notice-ok{background:#e8f1e5;color:#32623a;border-color:#d8e8d3}
+.notice-error{background:#fae9e5;color:#a33f34;border-color:#f1d5ce}
+label{color:#364536}
+input,textarea,select{border-color:#e5dccd;background:#fff}
+input:focus,textarea:focus,select:focus{border-color:#34583d;box-shadow:0 0 0 3px #34583d14}
+#loginForm{display:grid;grid-template-columns:1fr;gap:0}
+#loginForm label{margin:12px 0 6px}
+#loginForm input{display:block;width:100%;min-height:46px}
+#loginForm .login-submit{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;margin:18px 0 0;padding:14px 18px;clear:both;float:none;line-height:1.2;white-space:normal}
+#loginForm .login-submit span{float:none;margin:0;line-height:1}
+.primary{background:#263b2b;color:#fff}
+.primary:hover{background:#34583d}
+.secondary{background:#f0eadf;color:#263b2b}
+.text-button{color:#df6a32}
+.foot,.dashboard-foot{color:#99927f}
+.tabs{gap:8px;padding:6px 0 14px}
+.tab{background:#eee9dd;color:#53614f;border-radius:10px}
+.tab.active{background:#263b2b;color:#ffe0a0}
+.workspace{padding:25px}
+.table-wrap{border-color:#eee5d6}
+th{background:#f8f4eb;color:#777568}
+th,td{border-bottom-color:#eee5d6}
+.row-btn{background:#edf1e9;color:#34583d}
+.row-btn.danger{background:#fae9e5;color:#a33f34}
+.editor{background:#faf6ed;border-color:#e9dfcf}
+@media(max-width:650px){.shell{width:min(100% - 22px,1240px);padding-top:16px}.login-panel{padding:27px 22px}.login-panel h1{font-size:32px}.workspace{padding:16px}.login-wrap{min-height:calc(100vh - 95px)}}
+
+/* Desktop sidebar + warm dashboard composition, inspired by Shreeji Admin */
+@media(min-width:761px){
+ .shell{width:min(100% - 48px,1440px);padding-top:24px}
+ .tabs{position:fixed;left:24px;top:105px;bottom:24px;width:205px;display:flex;flex-direction:column;align-items:stretch;overflow-y:auto;background:#263b2b;padding:15px;border-radius:18px;box-shadow:0 18px 45px #263b2b20;z-index:5}
+ .tab{width:100%;text-align:left;padding:14px 15px;background:transparent;color:#e7eadf;border-radius:10px}
+ .tab.active,.tab:hover{background:#ffffff1c;color:#ffe0a0}
+ .welcome-row,.workspace,.dashboard-foot{margin-left:230px}
+ .welcome-row{padding:25px 28px;border-radius:19px;background:linear-gradient(110deg,#263b2b,#456747);color:#fff;margin-top:30px;margin-bottom:22px}
+ .welcome-row .eyebrow{color:#f4c96c}
+ .welcome-row h1{color:#fff}
+ .welcome-row .muted{color:#e1e8dd}
+ .welcome-row .secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff35}
+ .workspace{margin-top:0}
+}
+@media(max-width:760px){
+ .tabs{display:flex;flex-direction:row;position:static;width:auto;background:#263b2b;border-radius:13px;padding:8px;overflow-x:auto}
+ .tab{flex:0 0 auto}
+ .welcome-row{padding:20px;background:linear-gradient(110deg,#263b2b,#456747);border-radius:17px;color:#fff}
+ .welcome-row .eyebrow{color:#f4c96c}
+ .welcome-row h1{color:#fff;font-size:29px}
+ .welcome-row .muted{color:#e1e8dd}
+ .welcome-row .secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff35}
+}
+
+/* Explicit visibility states: hidden panels must never be overridden by layout CSS */
+#loginView[hidden],#adminView[hidden]{display:none!important}
+#loginView:not([hidden]){display:grid!important}
+#adminView:not([hidden]){display:block!important}
+#loginForm #loginButton{display:flex!important;align-items:center;justify-content:center;gap:12px;float:none!important;width:100%;min-height:52px;line-height:1.2}
+#loginForm #loginButton span{float:none!important;margin:0!important}
+
+.row-btn.toggle{background:#f4ead7;color:#795c2e}.row-btn.toggle:hover{background:#ead9b7}
+
+/* Password visibility toggle */
+.password-wrap{position:relative;width:100%}.password-wrap input{padding-right:50px}
+.password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;background:transparent;color:#657468;border-radius:8px;padding:7px}
+.password-toggle:hover{background:#f2eee5;color:#263b2b}.password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Use the site's own logo in the admin header */
+.brand-logo{width:46px;height:46px;object-fit:contain;display:block;border-radius:12px;flex:0 0 auto}
+@media(max-width:650px){.brand-logo{width:42px;height:42px}}
+
+
+/* Direct Firebase image upload controls */
+.upload-caption{display:block;margin:10px 0 6px;font-size:9px;font-weight:800;letter-spacing:1.1px;color:#9a8060}
+.image-file-input{padding:9px;background:#fffdf8;border:1px dashed #cfc3ae;cursor:pointer}
+.upload-status{display:block;margin-top:7px;color:#777568;font-size:11px;line-height:1.5}
+.upload-preview{display:block;width:88px;height:88px;object-fit:contain;background:#fff;border:1px solid #e9dfcf;border-radius:10px;padding:5px;margin-top:10px}
+.upload-preview[hidden]{display:none}
+
+</style>
+<script src="admin/config.js"></script><script src="default-catalog.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
+const app=initializeApp(window.MADHAV_FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),OWNER_UID=window.MADHAV_OWNER_UID,$=s=>document.querySelector(s);
+const loginView=$("#loginView"),adminView=$("#adminView"),loginForm=$("#loginForm"),loginButton=$("#loginButton"),loginMessage=$("#loginMessage"),setupStatus=$("#setupStatus"),tableWrap=$("#tableWrap"),editor=$("#editor");
+let activeSection="products", verifiedUid=null, verificationPromise=null;
+const sections={
+ products:{title:"Products",desc:"Manage the existing homepage product catalogue and new items.",add:"Add product",fields:[["name","Product name","text",true],["cat","Category (Pens / Pencils / Notebooks / Stationery)","text",true],["price","Price (₹)","number",true],["pack","Pack / product details","text",false],["image","Product image URL","url",false],["active","Visible on storefront","checkbox",false],["sortOrder","Display order","number",false]]},
+ books:{title:"Books",desc:"Manage the Books portal collection. Edit details, disable visibility, or delete books.",add:"Add book",fields:[["name","Book name","text",true],["cat","Book type (Textbook / Guide / Language / Story)","text",true],["author","Publisher / class / details","text",false],["price","Price (₹)","number",true],["coverUrl","Book cover image URL","url",false],["q","Cover search keywords","text",false],["active","Visible in Books portal","checkbox",false],["sortOrder","Display order","number",false]]},
+ categories:{title:"Categories",desc:"Organize products into catalog categories.",add:"Add category",fields:[["name","Category name","text",true],["slug","URL slug","text",true],["sortOrder","Display order","number",false],["active","Active","checkbox",false]]},
+ portals:{title:"Portals",desc:"Manage homepage portal links.",add:"Add portal",fields:[["title","Portal title","text",true],["href","Destination URL","text",true],["description","Description","textarea",false],["active","Active","checkbox",false],["sortOrder","Display order","number",false]]},
+ coupons:{title:"Coupons",desc:"Create and maintain discount codes.",add:"Add coupon",fields:[["code","Coupon code","text",true],["discountType","Discount type (percent/fixed)","text",true],["discountValue","Discount value","number",true],["active","Active","checkbox",false]]},
+ reviews:{title:"Reviews",desc:"Review customer feedback and approval status.",add:"Add review",fields:[["customerName","Customer name","text",true],["rating","Rating (1–5)","number",true],["reviewText","Review","textarea",false],["approved","Approved","checkbox",false]]}
+};
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function message(t,error=false){loginMessage.textContent=t;loginMessage.className="message"+(error?" error":"");}
+function notify(t,error=false){const el=$("#globalMessage");el.textContent=t;el.hidden=false;el.className="notice"+(error?" notice-error":"");}
+function ownerAllowed(user){return !!user&&user.uid===OWNER_UID;}
+function showLogin(){loginView.hidden=false;loginView.style.display="grid";adminView.hidden=true;adminView.style.display="none";verifiedUid=null;}
+async function showDashboard(user){
+ if(!ownerAllowed(user)){await signOut(auth);showLogin();setupStatus.textContent="Access denied. This Gmail is not the authorized Madhav Book owner.";setupStatus.className="notice notice-error";return;}
+ loginView.hidden=true;loginView.style.display="none";
+ adminView.hidden=false;adminView.style.display="block";
+ $("#ownerEmail").textContent=user.email||"Authorized owner";
+ verifiedUid=user.uid;
+ setupStatus.textContent="Owner verified. Dashboard is opening.";
+ try{await loadSection(activeSection);notify("Dashboard ready.");}
+ catch(e){notify("Dashboard opened, but data could not load: "+e.message,true);}
+}
+async function handleAuthUser(user){
+ if(!user){showLogin();setupStatus.textContent="Sign in with the owner Gmail and password to continue.";setupStatus.className="notice";return;}
+ if(verifiedUid===user.uid&&adminView.hidden===false)return;
+ if(verificationPromise)return verificationPromise;
+ verificationPromise=showDashboard(user).finally(()=>{verificationPromise=null;});
+ return verificationPromise;
+}
+(async function initializeOwnerLogin(){
+ try{
+  await setPersistence(auth,inMemoryPersistence);
+  await signOut(auth).catch(()=>{});
+  showLogin();
+  onAuthStateChanged(auth,user=>{handleAuthUser(user).catch(e=>{console.error("Madhav admin auth state error:",e);showLogin();message("Dashboard error: "+(e.message||"Unknown error"),true);});});
+ }catch(e){console.error("Madhav admin initialization error:",e);showLogin();setupStatus.textContent="Secure login could not start: "+e.message;setupStatus.className="notice notice-error";}
+})();
+document.querySelector("#togglePassword").addEventListener("click",()=>{const field=$("#password"),button=$("#togglePassword"),visible=field.type==="password";field.type=visible?"text":"password";button.setAttribute("aria-pressed",String(visible));button.setAttribute("aria-label",visible?"Hide password":"Show password");button.innerHTML=visible?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';});
+loginForm.addEventListener("submit",async e=>{e.preventDefault();loginButton.disabled=true;message("Checking owner credentials…");try{const result=await signInWithEmailAndPassword(auth,$("#email").value.trim(),$("#password").value);if(!ownerAllowed(result.user)){await signOut(auth);throw new Error("This Gmail is not the authorized Madhav Book owner.");}await handleAuthUser(result.user);}catch(err){console.error("Madhav owner sign-in error:",err);message(err.code?err.code+": "+err.message:(err.message||"Sign-in failed."),true);}finally{loginButton.disabled=false;}});
+$("#resetButton").addEventListener("click",async()=>{const email=$("#email").value.trim();if(!email){message("Enter your owner Gmail first.");return;}try{await sendPasswordResetEmail(auth,email);message("Password reset email sent if this address is registered.");}catch(e){message(e.message,true);}});
+$("#signOutButton").addEventListener("click",()=>signOut(auth));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));loadSection(b.dataset.section);}));
+$("#addButton").addEventListener("click",()=>openEditor());
+async function loadSection(section){activeSection=section;const meta=sections[section];$("#sectionTitle").textContent=section==="orders"?"Orders":meta.title;$("#sectionDescription").textContent=section==="orders"?"View incoming customer orders and update their status.":meta.desc;$("#addButton").hidden=section==="orders";if(meta)$("#addButton").textContent=meta.add;editor.hidden=true;tableWrap.innerHTML='<div class="empty">Loading…</div>';try{let snap=await getDocs(collection(db,section));if((section==="products"||section==="books")&&snap.empty){const defaults=section==="products"?(window.MADHAV_DEFAULT_PRODUCTS||[]):(window.MADHAV_DEFAULT_BOOKS||[]);if(defaults.length){for(let i=0;i<defaults.length;i++){await addDoc(collection(db,section),{...defaults[i],active:true,sortOrder:i,createdAt:serverTimestamp()});}snap=await getDocs(collection(db,section));}}const rows=snap.docs.map(d=>({id:d.id,...d.data()}));rows.sort((a,b)=>(Number(a.sortOrder??9999)-Number(b.sortOrder??9999)));section==="orders"?renderOrders(rows):renderRecords(rows,meta);}catch(e){tableWrap.innerHTML='<div class="empty error-text">Could not load data: '+safe(e.message)+'</div>';}}
+function renderRecords(rows,meta){if(!rows.length){tableWrap.innerHTML='<div class="empty">No records yet. Use “'+safe(meta.add)+'” to create the first one.</div>';return;}tableWrap.innerHTML='<table><thead><tr><th>Name / title</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows.map(r=>{const name=r.name||r.title||r.code||r.customerName||"Untitled",detail=(activeSection==="products"||activeSection==="books")?"₹"+safe(r.price??0)+" · "+safe(r.cat||"Uncategorised")+(r.pack?" · "+safe(r.pack):r.author?" · "+safe(r.author):""):(activeSection==="categories"?safe(r.slug||""):activeSection==="coupons"?safe(r.discountType||"")+" · "+safe(r.discountValue??""):activeSection==="reviews"?"Rating: "+safe(r.rating??"—"):safe(r.href||r.description||"")),status=(r.active===false||r.approved===false)?"Disabled / pending":"Enabled / approved";return '<tr><td><strong>'+safe(name)+'</strong><small>'+safe(r.id)+'</small></td><td>'+detail+'</td><td>'+status+'</td><td><button class="row-btn" data-edit="'+safe(r.id)+'">Edit</button>'+(Object.prototype.hasOwnProperty.call(r,"active")?'<button class="row-btn toggle" data-toggle="'+safe(r.id)+'" data-active="'+String(r.active!==false)+'">'+(r.active===false?"Enable":"Disable")+'</button>':"")+'<button class="row-btn danger" data-delete="'+safe(r.id)+'">Delete</button></td></tr>';}).join("")+'</tbody></table>';tableWrap.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEditor(rows.find(r=>r.id===b.dataset.edit))));tableWrap.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeRecord(b.dataset.delete)));tableWrap.querySelectorAll("[data-toggle]").forEach(b=>b.addEventListener("click",()=>toggleRecord(b.dataset.toggle,b.dataset.active==="true")));}
+function renderOrders(rows){if(!rows.length){tableWrap.innerHTML='<div class="empty">No orders have been saved to Firestore yet. Existing WhatsApp orders are not automatically imported.</div>';return;}tableWrap.innerHTML='<table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Update</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><strong>'+safe(r.orderNumber||r.id)+'</strong><small>'+safe(r.createdAt?.toDate?.()?.toLocaleString?.()||"")+'</small></td><td>'+safe(r.customerName||"—")+'<small>'+safe(r.phone||"")+'</small></td><td>₹'+safe(r.total??0)+'</td><td>'+safe(r.status||"pending")+'</td><td><select data-status="'+safe(r.id)+'"><option>pending</option><option>confirmed</option><option>packed</option><option>shipped</option><option>delivered</option><option>cancelled</option></select><button class="row-btn" data-save-status="'+safe(r.id)+'">Save</button></td></tr>').join("")+'</tbody></table>';rows.forEach(r=>{const s=tableWrap.querySelector('[data-status="'+r.id+'"]');if(s)s.value=r.status||"pending";});tableWrap.querySelectorAll("[data-save-status]").forEach(b=>b.addEventListener("click",async()=>{try{const id=b.dataset.saveStatus;await updateDoc(doc(db,"orders",id),{status:tableWrap.querySelector('[data-status="'+id+'"]').value,updatedAt:serverTimestamp()});notify("Order status updated.");}catch(e){notify(e.message,true);}}));}
+function openEditor(record={}){
+ const meta=sections[activeSection];
+ editor.hidden=false;
+ editor.innerHTML='<form id="recordForm" class="record-form"><div class="form-grid">'+meta.fields.map(([key,label,type,required])=>{
+  const value=record[key];
+  if(type==="checkbox")return '<label class="check-field"><input name="'+key+'" type="checkbox" '+(value===undefined?(key==="active"?"checked":""):(value?"checked":""))+'> '+label+'</label>';
+  if(type==="textarea")return '<label class="wide">'+label+'<textarea name="'+key+'" rows="3">'+safe(value||"")+'</textarea></label>';
+  if(key==="image"||key==="coverUrl")return '<label class="wide">'+label+'<input name="'+key+'" type="url" value="'+safe(value??"")+'" '+(required?"required":"")+' placeholder="Upload image below or paste a direct image URL"><span class="upload-caption">OR UPLOAD FROM YOUR DEVICE</span><input class="image-file-input" type="file" accept="image/*" data-upload-for="'+key+'"><small class="upload-status" data-upload-status="'+key+'" role="status">Choose an image (JPG, PNG, WEBP · up to 5 MB).</small><img class="upload-preview" data-upload-preview="'+key+'" src="'+safe(value??"")+'" alt="Image preview" '+(value?'':'hidden')+'></label>';
+  return '<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+safe(value??"")+'" '+(required?"required":"")+' '+(type==="number"?'step="0.01" min="0"':"")+'></label>';
+ }).join("")+'</div><div class="editor-actions"><button type="button" class="secondary small" id="cancelEdit">Cancel</button><button class="primary small" type="submit">Save changes</button></div></form>';
+ $("#cancelEdit").addEventListener("click",()=>editor.hidden=true);
+ editor.querySelectorAll("[data-upload-for]").forEach(fileInput=>fileInput.addEventListener("change",async()=>{
+  const key=fileInput.dataset.uploadFor,file=fileInput.files?.[0];
+  if(!file)return;
+  const status=editor.querySelector('[data-upload-status="'+key+'"]');
+  const urlInput=$("#recordForm").elements[key];
+  const preview=editor.querySelector('[data-upload-preview="'+key+'"]');
+  if(!file.type.startsWith("image/")){status.textContent="Please choose an image file.";return;}
+  if(file.size>5*1024*1024){status.textContent="Image is larger than 5 MB. Choose a smaller image.";return;}
+  const user=auth.currentUser;
+  if(!user||!ownerAllowed(user)){status.textContent="Owner login verification is missing. Sign in again.";return;}
+  fileInput.disabled=true;status.textContent="Uploading image securely…";
+  try{
+   const cleanName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,"-").slice(-90)||"image";
+   const path="catalog/"+user.uid+"/"+activeSection+"-"+Date.now()+"-"+cleanName;
+   const target=storageRef(storage,path);
+   await uploadBytes(target,file,{contentType:file.type,cacheControl:"public,max-age=31536000"});
+   const downloadUrl=await getDownloadURL(target);
+   urlInput.value=downloadUrl;
+   preview.src=downloadUrl;preview.hidden=false;
+   status.textContent="Upload complete. Public image URL added — now click Save changes.";
+  }catch(err){
+   console.error("Madhav image upload failed:",err);
+   status.textContent="Upload failed: "+(err.code||err.message||"Check Firebase Storage setup and rules.");
+  }finally{fileInput.disabled=false;}
+ }));
+ $("#recordForm").addEventListener("submit",async e=>{
+  e.preventDefault();const data={};
+  for(const [key,label,type] of meta.fields){const el=e.currentTarget.elements[key];data[key]=type==="checkbox"?el.checked:type==="number"?Number(el.value):el.value.trim();}
+  data.updatedAt=serverTimestamp();
+  try{
+   if(record.id)await updateDoc(doc(db,activeSection,record.id),data);
+   else{data.createdAt=serverTimestamp();if((activeSection==="products"||activeSection==="books")&&(!data.sortOrder||data.sortOrder<1)){const existing=await getDocs(collection(db,activeSection));data.sortOrder=existing.docs.reduce((m,d)=>Math.max(m,Number(d.data().sortOrder)||0),-1)+1;}await addDoc(collection(db,activeSection),data);}
+   editor.hidden=true;notify("Saved successfully.");loadSection(activeSection);
+  }catch(err){notify("Save failed: "+err.message,true);}
+ });
+}
+async function toggleRecord(id,isActive){try{await updateDoc(doc(db,activeSection,id),{active:!isActive,updatedAt:serverTimestamp()});notify(isActive?"Item disabled from storefront.":"Item enabled on storefront.");loadSection(activeSection);}catch(e){notify("Status update failed: "+e.message,true);}}
+async function removeRecord(id){if(!confirm("Delete this record permanently?"))return;try{await deleteDoc(doc(db,activeSection,id));notify("Record deleted.");loadSection(activeSection);}catch(e){notify(e.message,true);}}
+
+</script>
+</head>
+<body><main class="shell">
+<header class="topbar"><a class="brand" href="./"><img class="brand-logo" src="logo.png" alt="Madhav Book logo"><span><b>MADHAV BOOK</b><small>OWNER CONTROL CENTER</small></span></a><span class="owner-pill"><i></i> OWNER ONLY</span></header>
+<section id="loginView" class="login-wrap"><div class="panel login-panel"><div class="eyebrow">MADHAV BOOK · OWNER ACCESS</div><h1>Welcome back.</h1><p class="muted">Sign in with the authorized website owner's Gmail account.</p>
+<div id="setupStatus" class="notice">Connecting to Firebase…</div>
+<form id="loginForm"><label for="email">Owner Gmail</label><input id="email" type="email" autocomplete="username" placeholder="owner@gmail.com" required><label for="password">Password</label><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Your password" required><button id="togglePassword" class="password-toggle" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button id="loginButton" class="primary login-submit" type="submit">Sign in securely <span aria-hidden="true">→</span></button></form>
+<button id="resetButton" class="text-button" type="button">Forgot password?</button><p id="loginMessage" class="message" role="status" aria-live="polite"></p><div class="foot">Firebase Authentication · Owner UID verification</div></div></section>
+<section id="adminView" hidden><div class="welcome-row"><div><div class="eyebrow">OWNER DASHBOARD</div><h1>Good to see you.</h1><p id="ownerEmail" class="muted"></p></div><button id="signOutButton" class="secondary small">Sign out</button></div>
+<div id="globalMessage" class="notice" hidden></div>
+<nav class="tabs" aria-label="Admin sections"><button class="tab active" data-section="products">Products</button><button class="tab" data-section="books">Books</button><button class="tab" data-section="categories">Categories</button><button class="tab" data-section="orders">Orders</button><button class="tab" data-section="portals">Portals</button><button class="tab" data-section="coupons">Coupons</button><button class="tab" data-section="reviews">Reviews</button></nav>
+<section class="panel workspace"><div class="section-head"><div><div class="eyebrow">MANAGE STORE</div><h2 id="sectionTitle">Products</h2><p id="sectionDescription" class="muted">Manage books and stationery catalog entries.</p></div><button id="addButton" class="primary small">＋ Add product</button></div><div id="editor" class="editor" hidden></div><div id="tableWrap" class="table-wrap"><div class="empty">Loading…</div></div></section>
+<p class="dashboard-foot">Changes are saved directly to Madhav Book's Firebase Firestore database.</p></section></main></body>
+</html>
