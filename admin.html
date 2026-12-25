@@ -326,3 +326,16 @@ async function removeRecord(id){if(!confirm("Delete this record permanently?"))r
 <section class="panel workspace"><div class="section-head"><div><div class="eyebrow">MANAGE STORE</div><h2 id="sectionTitle">Products</h2><p id="sectionDescription" class="muted">Manage books and stationery catalog entries.</p></div><button id="addButton" class="primary small">＋ Add product</button></div><div id="editor" class="editor" hidden></div><div id="tableWrap" class="table-wrap"><div class="empty">Loading…</div></div></section>
 <p class="dashboard-foot">Photos are stored in Supabase Storage; catalogue details are saved in Firebase Firestore.</p></section></main></body>
 </html>
+
+/* Remove default blue click/focus rectangles from all admin buttons */
+button{
+ -webkit-tap-highlight-color:transparent;
+}
+button:focus{
+ outline:none;
+}
+button:focus-visible{
+ outline:2px solid #b78a4b;
+ outline-offset:3px;
+ box-shadow:0 0 0 2px #fffdf7;
+}
