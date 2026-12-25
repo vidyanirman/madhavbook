@@ -46,6 +46,8 @@ main{width:min(1220px,calc(100% - 40px));margin:34px auto 70px}.intro{display:fl
 .detail-buy{border:1px solid #1c3b32;background:#1c3b32;color:#fff}
 body.detail-open{overflow:hidden}
 @media(max-width:620px){.detail-content{grid-template-columns:1fr;gap:18px;padding:16px 18px 28px;align-items:start}.detail-cover{min-height:250px;padding:14px}.detail-cover img{height:auto;width:auto;max-height:32vh;max-width:100%}.detail-copy h2{font-size:29px;margin:8px 0}.detail-copy p{font-size:12px;margin:8px 0}.detail-price{margin:12px 0;font-size:24px}.detail-top{height:52px;flex-basis:52px}}
+
+.mark{width:46px;height:46px;flex:0 0 46px;object-fit:contain;display:block;border-radius:0;background:transparent;}
 </style>
 
 <style id="madhav-back-to-top-style">
@@ -57,10 +59,10 @@ body.detail-open{overflow:hidden}
 @media(max-width:600px){#madhavBackToTop{right:15px;bottom:calc(84px + env(safe-area-inset-bottom));width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){#madhavBackToTop{transition:none}html{scroll-behavior:auto}}
 </style>
-</head>
+<link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png"></head>
 <body>
 <header class="header">
- <a class="brand" href="index.html"><span class="mark">M</span><span><b>MADHAV BOOK DIPO</b><small>BOOK COLLECTION</small></span></a>
+ <a class="brand" href="index.html"><img class="mark" src="logo.png" alt="Madhav Book Dipo logo" width="46" height="46"><span><b>MADHAV BOOK DIPO</b><small>BOOK COLLECTION</small></span></a>
  <div class="header-actions"><a class="home-link" href="index.html">← Home</a><button class="cart-button" id="openCart" type="button">🛒 Cart <span id="cartCount">0</span></button></div>
 </header>
 <main>
