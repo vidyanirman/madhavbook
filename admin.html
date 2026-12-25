@@ -295,7 +295,7 @@ function renderOrders(rows){
  }).join('')+'</tbody></table>';
  rows.forEach(r=>{const s=tableWrap.querySelector('[data-status="'+r.id+'"]');if(s)s.value=r.status||"pending";});
  tableWrap.querySelectorAll("[data-save-status]").forEach(b=>b.addEventListener("click",async()=>{try{const id=b.dataset.saveStatus;await updateDoc(doc(db,"orders",id),{status:tableWrap.querySelector('[data-status="'+id+'"]').value,updatedAt:serverTimestamp()});notify("Order status updated.");}catch(e){notify(e.message,true);}}));
- tableWrap.querySelectorAll("[data-remove-order]").forEach(b=>b.addEventListener("click",async()=>{const id=b.dataset.removeOrder;if(!confirm("Remove this order from the active orders list?"))return;b.disabled=true;b.textContent="Removing…";try{await updateDoc(doc(db,"orders",id),{isArchived:true,archivedAt:serverTimestamp(),updatedAt:serverTimestamp()});notify("Order removed from the active list.");}catch(e){notify("Could not remove order: "+e.message,true);b.disabled=false;b.textContent="Remove";}}));
+ tableWrap.querySelectorAll("[data-remove-order]").forEach(b=>b.addEventListener("click",async()=>{const id=b.dataset.removeOrder;b.disabled=true;b.textContent="Deleting…";try{await deleteDoc(doc(db,"orders",id));notify("Order deleted successfully.");}catch(e){notify("Could not delete order: "+e.message,true);b.disabled=false;b.textContent="Remove";}}));
 }
 function openEditor(record={}){
  const meta=sections[activeSection];
