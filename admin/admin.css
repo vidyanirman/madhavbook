@@ -73,3 +73,8 @@ th,td{border-bottom-color:#eee5d6}
 #loginForm #loginButton span{float:none!important;margin:0!important}
 
 .row-btn.toggle{background:#f4ead7;color:#795c2e}.row-btn.toggle:hover{background:#ead9b7}
+
+/* Password visibility toggle */
+.password-wrap{position:relative;width:100%}.password-wrap input{padding-right:50px}
+.password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;background:transparent;color:#657468;border-radius:8px;padding:7px}
+.password-toggle:hover{background:#f2eee5;color:#263b2b}.password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
