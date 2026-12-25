@@ -152,7 +152,7 @@ async function optimizeImageForUpload(file){
 }
 async function deleteSupabaseImage(path){const user=auth.currentUser;if(!user||!ownerAllowed(user)||user.uid!==verifiedUid)throw new Error("Owner session is not verified.");const token=await user.getIdToken();const response=await fetch(SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET,{method:"DELETE",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({prefixes:[path]})});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}}
 const loginView=$("#loginView"),adminView=$("#adminView"),loginForm=$("#loginForm"),loginButton=$("#loginButton"),loginMessage=$("#loginMessage"),setupStatus=$("#setupStatus"),tableWrap=$("#tableWrap"),editor=$("#editor");
-let activeSection="orders", verifiedUid=null, verificationPromise=null, ordersUnsubscribe=null;
+let activeSection="orders", verifiedUid=null, verificationPromise=null, ordersUnsubscribe=null, recordsUnsubscribe=null, seededCollections=new Set();
 const sections={
  products:{title:"Products",desc:"Manage the existing homepage product catalogue and new items.",add:"Add product",fields:[["name","Product name","text",true],["cat","Category (Pens / Pencils / Notebooks / Stationery)","text",true],["price","Price (₹)","number",true],["pack","Pack / product details","text",false],["image","Product image","url",false],["active","Visible on storefront","checkbox",false]]},
  books:{title:"Books",desc:"Manage the Books portal collection. Edit details, disable visibility, or delete books.",add:"Add book",fields:[["name","Book name","text",true],["cat","Book type (Textbook / Guide / Language / Story)","text",true],["author","Publisher / class / details","text",false],["price","Price (₹)","number",true],["coverUrl","Book cover image","url",false],["q","Cover search keywords","text",false],["active","Visible in Books portal","checkbox",false]]},
@@ -214,21 +214,33 @@ async function loadSection(section){
  $("#addButton").hidden=section==="orders";if(meta)$("#addButton").textContent=meta.add;
  editor.hidden=true;tableWrap.innerHTML='<div class="empty">Loading…</div>';
  if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
+ if(recordsUnsubscribe){recordsUnsubscribe();recordsUnsubscribe=null;}
  if(section==="orders"){
   ordersUnsubscribe=onSnapshot(collection(db,"orders"),snap=>{
+   if(activeSection!==section)return;
    const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
    rows.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));renderOrders(rows);
-  },e=>{tableWrap.innerHTML='<div class="empty error-text">Could not load orders: '+safe(e.message)+'</div>';});
+  },e=>{if(activeSection===section)tableWrap.innerHTML='<div class="empty error-text">Could not load orders: '+safe(e.message)+'</div>';});
   return;
  }
- try{
-  let snap=await getDocs(collection(db,section));
-  if((section==="products"||section==="books")&&snap.empty){
+ // Listen instead of waiting for a one-time server fetch. Firestore can render
+ // its local cache immediately, then refresh automatically from the server.
+ recordsUnsubscribe=onSnapshot(collection(db,section),async snap=>{
+  if(activeSection!==section)return;
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  rows.sort((a,b)=>(Number(a.sortOrder??9999)-Number(b.sortOrder??9999)));
+  renderRecords(rows,meta);
+  // Preserve first-run catalogue setup, but only seed after the server confirms
+  // the collection is truly empty (never seed from an empty offline cache).
+  if(!snap.metadata.fromCache&&!rows.length&&(section==="products"||section==="books")&&!seededCollections.has(section)){
+   seededCollections.add(section);
    const defaults=section==="products"?(window.MADHAV_DEFAULT_PRODUCTS||[]):(window.MADHAV_DEFAULT_BOOKS||[]);
-   if(defaults.length){for(let i=0;i<defaults.length;i++)await addDoc(collection(db,section),{...defaults[i],active:true,sortOrder:i,createdAt:serverTimestamp()});snap=await getDocs(collection(db,section));}
+   if(defaults.length){
+    try{await Promise.all(defaults.map((item,index)=>addDoc(collection(db,section),{...item,active:true,sortOrder:index,createdAt:serverTimestamp()})));}
+    catch(e){seededCollections.delete(section);if(activeSection===section)notify("Default catalogue setup failed: "+e.message,true);}
+   }
   }
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));rows.sort((a,b)=>(Number(a.sortOrder??9999)-Number(b.sortOrder??9999)));renderRecords(rows,meta);
- }catch(e){tableWrap.innerHTML='<div class="empty error-text">Could not load data: '+safe(e.message)+'</div>';}
+ },e=>{if(activeSection===section)tableWrap.innerHTML='<div class="empty error-text">Could not load data: '+safe(e.message)+'</div>';});
 }
 function renderRecords(rows,meta){if(!rows.length){tableWrap.innerHTML='<div class="empty">No records yet. Use “'+safe(meta.add)+'” to create the first one.</div>';return;}tableWrap.innerHTML='<table><thead><tr><th>Name / title</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows.map(r=>{const name=r.name||r.title||r.code||r.customerName||"Untitled",detail=(activeSection==="products"||activeSection==="books")?"₹"+safe(r.price??0)+" · "+safe(r.cat||"Uncategorised")+(r.pack?" · "+safe(r.pack):r.author?" · "+safe(r.author):""):(activeSection==="categories"?safe(r.slug||""):activeSection==="coupons"?safe(r.discountType||"")+" · "+safe(r.discountValue??""):activeSection==="reviews"?"Rating: "+safe(r.rating??"—"):safe(r.href||r.description||"")),status=(r.active===false||r.approved===false)?"Disabled / pending":"Enabled / approved";return '<tr><td><strong>'+safe(name)+'</strong><small>'+safe(r.id)+'</small></td><td>'+detail+'</td><td>'+status+'</td><td><button class="row-btn" data-edit="'+safe(r.id)+'">Edit</button>'+(Object.prototype.hasOwnProperty.call(r,"active")?'<button class="row-btn toggle" data-toggle="'+safe(r.id)+'" data-active="'+String(r.active!==false)+'">'+(r.active===false?"Enable":"Disable")+'</button>':"")+'<button class="row-btn danger" data-delete="'+safe(r.id)+'">Delete</button></td></tr>';}).join("")+'</tbody></table>';tableWrap.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEditor(rows.find(r=>r.id===b.dataset.edit))));tableWrap.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeRecord(b.dataset.delete)));tableWrap.querySelectorAll("[data-toggle]").forEach(b=>b.addEventListener("click",()=>toggleRecord(b.dataset.toggle,b.dataset.active==="true")));}
 function renderOrders(rows){
