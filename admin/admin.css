@@ -40,3 +40,27 @@ th,td{border-bottom-color:#eee5d6}
 .row-btn.danger{background:#fae9e5;color:#a33f34}
 .editor{background:#faf6ed;border-color:#e9dfcf}
 @media(max-width:650px){.shell{width:min(100% - 22px,1240px);padding-top:16px}.login-panel{padding:27px 22px}.login-panel h1{font-size:32px}.workspace{padding:16px}.login-wrap{min-height:calc(100vh - 95px)}}
+
+/* Desktop sidebar + warm dashboard composition, inspired by Shreeji Admin */
+@media(min-width:761px){
+ .shell{width:min(100% - 48px,1440px);padding-top:24px}
+ .tabs{position:fixed;left:24px;top:105px;bottom:24px;width:205px;display:flex;flex-direction:column;align-items:stretch;overflow-y:auto;background:#263b2b;padding:15px;border-radius:18px;box-shadow:0 18px 45px #263b2b20;z-index:5}
+ .tab{width:100%;text-align:left;padding:14px 15px;background:transparent;color:#e7eadf;border-radius:10px}
+ .tab.active,.tab:hover{background:#ffffff1c;color:#ffe0a0}
+ .welcome-row,.workspace,.dashboard-foot{margin-left:230px}
+ .welcome-row{padding:25px 28px;border-radius:19px;background:linear-gradient(110deg,#263b2b,#456747);color:#fff;margin-top:30px;margin-bottom:22px}
+ .welcome-row .eyebrow{color:#f4c96c}
+ .welcome-row h1{color:#fff}
+ .welcome-row .muted{color:#e1e8dd}
+ .welcome-row .secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff35}
+ .workspace{margin-top:0}
+}
+@media(max-width:760px){
+ .tabs{display:flex;flex-direction:row;position:static;width:auto;background:#263b2b;border-radius:13px;padding:8px;overflow-x:auto}
+ .tab{flex:0 0 auto}
+ .welcome-row{padding:20px;background:linear-gradient(110deg,#263b2b,#456747);border-radius:17px;color:#fff}
+ .welcome-row .eyebrow{color:#f4c96c}
+ .welcome-row h1{color:#fff;font-size:29px}
+ .welcome-row .muted{color:#e1e8dd}
+ .welcome-row .secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff35}
+}
