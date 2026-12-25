@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f8fb">
-<meta name="description" content="Browse books at Madhav Book Depo. Search, add to cart and order online.">
-<title>Books | Madhav Book Depo</title>
+<meta name="description" content="Browse books at Madhav Book Dipo. Search, add to cart and order online.">
+<title>Books | Madhav Book Dipo</title>
 <link rel="preconnect" href="https://www.googleapis.com">
 <link rel="preconnect" href="https://books.google.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -60,7 +60,7 @@ body.detail-open{overflow:hidden}
 </head>
 <body>
 <header class="header">
- <a class="brand" href="index.html"><span class="mark">M</span><span><b>MADHAV BOOK DEPO</b><small>BOOK COLLECTION</small></span></a>
+ <a class="brand" href="index.html"><span class="mark">M</span><span><b>MADHAV BOOK DIPO</b><small>BOOK COLLECTION</small></span></a>
  <div class="header-actions"><a class="home-link" href="index.html">← Home</a><button class="cart-button" id="openCart" type="button">🛒 Cart <span id="cartCount">0</span></button></div>
 </header>
 <main>
@@ -70,8 +70,8 @@ body.detail-open{overflow:hidden}
 </main>
 
 <section class="book-detail" id="bookDetail" role="dialog" aria-modal="true" aria-labelledby="detailName" aria-hidden="true">
- <header class="detail-top"><b>MADHAV BOOK DEPO · BOOK DETAILS</b><button class="detail-close" id="detailClose" aria-label="Close details">×</button></header>
- <div class="detail-content"><div class="detail-cover"><img id="detailImage" src="" alt="Book cover"></div><div class="detail-copy"><div class="eyebrow" id="detailCategory">BOOK COLLECTION</div><h2 id="detailName"></h2><div class="detail-author" id="detailAuthor"></div><p>Explore this book from the Madhav Book Depo collection. Add it to your cart or continue directly to the secure order process.</p><div class="detail-price" id="detailPrice"></div><div class="detail-actions"><button class="detail-add" id="detailAdd">＋ Add to cart</button><button class="detail-buy" id="detailBuy">Buy now →</button></div></div></div>
+ <header class="detail-top"><b>MADHAV BOOK DIPO · BOOK DETAILS</b><button class="detail-close" id="detailClose" aria-label="Close details">×</button></header>
+ <div class="detail-content"><div class="detail-cover"><img id="detailImage" src="" alt="Book cover"></div><div class="detail-copy"><div class="eyebrow" id="detailCategory">BOOK COLLECTION</div><h2 id="detailName"></h2><div class="detail-author" id="detailAuthor"></div><p>Explore this book from the Madhav Book Dipo collection. Add it to your cart or continue directly to the secure order process.</p><div class="detail-price" id="detailPrice"></div><div class="detail-actions"><button class="detail-add" id="detailAdd">＋ Add to cart</button><button class="detail-buy" id="detailBuy">Buy now →</button></div></div></div>
 </section>
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-head"><h2>Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></div><div class="cart-lines" id="cartLines"></div><div class="drawer-foot"><div class="total"><span>Total</span><span id="cartTotal">₹0</span></div><button class="checkout" id="checkout">Continue to checkout →</button></div></aside>
@@ -110,7 +110,7 @@ const fallback=(b)=>{
  const esc=v=>String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
  const title=esc(b.name).replace(/\\s+/g,' ').slice(0,72);
  const category=esc((b.cat||'BOOK').toUpperCase());
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173d32"/><stop offset="1" stop-color="#315b49"/></linearGradient></defs><rect width="420" height="560" fill="#f3ecdc"/><rect x="18" y="18" width="384" height="524" rx="8" fill="url(#g)"/><rect x="31" y="31" width="358" height="498" rx="4" fill="none" stroke="#d6b77c" stroke-width="2"/><path d="M55 110H365M55 450H365" stroke="#d6b77c" stroke-width="2"/><text x="210" y="82" text-anchor="middle" font-family="Georgia,serif" font-size="17" letter-spacing="4" fill="#e8d4a7">MADHAV BOOK DEPO</text><text x="210" y="165" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" letter-spacing="3" fill="#e8d4a7">'+category+'</text><foreignObject x="54" y="190" width="312" height="220"><div xmlns="http://www.w3.org/1999/xhtml" style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff8e9;font-family:Georgia,serif;font-size:30px;font-weight:bold;line-height:1.25;overflow-wrap:anywhere">'+title+'</div></foreignObject><text x="210" y="490" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" letter-spacing="2" fill="#e8d4a7">BOOK COLLECTION</text></svg>';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173d32"/><stop offset="1" stop-color="#315b49"/></linearGradient></defs><rect width="420" height="560" fill="#f3ecdc"/><rect x="18" y="18" width="384" height="524" rx="8" fill="url(#g)"/><rect x="31" y="31" width="358" height="498" rx="4" fill="none" stroke="#d6b77c" stroke-width="2"/><path d="M55 110H365M55 450H365" stroke="#d6b77c" stroke-width="2"/><text x="210" y="82" text-anchor="middle" font-family="Georgia,serif" font-size="17" letter-spacing="4" fill="#e8d4a7">MADHAV BOOK DIPO</text><text x="210" y="165" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" letter-spacing="3" fill="#e8d4a7">'+category+'</text><foreignObject x="54" y="190" width="312" height="220"><div xmlns="http://www.w3.org/1999/xhtml" style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff8e9;font-family:Georgia,serif;font-size:30px;font-weight:bold;line-height:1.25;overflow-wrap:anywhere">'+title+'</div></foreignObject><text x="210" y="490" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" letter-spacing="2" fill="#e8d4a7">BOOK COLLECTION</text></svg>';
  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 };
 const grid=document.getElementById('bookGrid'),search=document.getElementById('search'),category=document.getElementById('category');
