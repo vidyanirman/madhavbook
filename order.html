@@ -159,8 +159,34 @@ document.getElementById('utrForm').addEventListener('submit',async e=>{
   const items=draft.items.map(x=>({name:String(x.name),price:Number(x.price),quantity:Number(x.quantity)}));
   const orderPayload={orderNumber,customerName:delivery.customerName,phone:delivery.mobile,state:delivery.state,district:delivery.district,village:delivery.village,address:delivery.address,items,total:Number(total.toFixed(2)),paymentMethod:'UPI QR',paymentStatus:'submitted_for_verification',utr,status:'pending',source:'website'};
   const savedId=await window.madhavPersistOrder(orderPayload);
-  const lines=items.map(x=>x.name+' x '+x.quantity+' = '+money(x.price*x.quantity));
-  const message=['MADHAV BOOK DIPO - NEW ORDER','Order ID: '+orderNumber,'','Customer: '+delivery.customerName,'Mobile: '+delivery.mobile,'State: '+delivery.state,'District: '+delivery.district,'Village: '+delivery.village,'Address: '+delivery.address,'','ORDER ITEMS:',...lines,'','Total: '+money(total),'UPI ID: mspa7080@ybl','Customer-submitted UTR: '+utr,'Firestore reference: '+savedId,'','Payment status: Submitted for verification. Please verify payment in the merchant bank/UPI account before accepting or dispatching.'].join('\\n');
+  const lines=items.map(x=>'• '+x.name+'  × '+x.quantity+'  =  '+money(x.price*x.quantity));
+  const message=[
+   'MADHAV BOOK DIPO',
+   '━━━━━━━━━━━━━━━━━━',
+   'NEW ORDER',
+   'Order ID: '+orderNumber,
+   '',
+   'CUSTOMER DETAILS',
+   'Name: '+delivery.customerName,
+   'Mobile: '+delivery.mobile,
+   'Village / Locality: '+delivery.village,
+   'District: '+delivery.district,
+   'State: '+delivery.state,
+   'Full Address: '+delivery.address,
+   '',
+   'ORDER ITEMS',
+   ...lines,
+   '',
+   '━━━━━━━━━━━━━━━━━━',
+   'TOTAL: '+money(total),
+   'Payment: UPI QR',
+   'UPI ID: mspa7080@ybl',
+   'UTR: '+utr,
+   'Payment Status: Submitted for verification',
+   'Order Status: Pending',
+   '━━━━━━━━━━━━━━━━━━',
+   'Please verify the payment before confirming the order.'
+  ].join('\n')
   feedback.textContent='Order saved successfully. Opening WhatsApp…';
   try{localStorage.setItem('madhavBookLastOrder',JSON.stringify({orderNumber,savedId,total,createdAt:Date.now()}));localStorage.removeItem(draftKey);}catch(storageError){}
   location.href='https://wa.me/917080114548?text='+encodeURIComponent(message);
