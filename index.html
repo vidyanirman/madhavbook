@@ -1234,7 +1234,7 @@ function saveCart(){try{localStorage.setItem('madhavBookCart',JSON.stringify(car
 function renderCart(){
  const entries=Object.entries(cart).filter(([id,q])=>q>0&&products[Number(id)]);
  const count=entries.reduce((s,[id,q])=>s+q,0),total=entries.reduce((s,[id,q])=>s+products[Number(id)].price*q,0);
- document.getElementById('cartCount').textContent=count;document.getElementById('headerCartCount').textContent=count;document.getElementById('bottomCartCount').textContent=count;document.getElementById('drawerCount').textContent='('+count+')';document.getElementById('cartTotal').textContent=rupee(total);
+ document.getElementById('cartCount').textContent=count;document.getElementById('headerCartCount').textContent=count;document.getElementById('drawerCount').textContent='('+count+')';document.getElementById('cartTotal').textContent=rupee(total);
  document.getElementById('cartItems').innerHTML=entries.length?entries.map(([id,q])=>{const p=products[Number(id)];return '<div class="cart-line">'+(p.image?'<img src="'+p.image+'" alt="">':'<span class="cart-text-icon">'+String(Number(id)+1).padStart(3,'0')+'</span>')+'<div><h4>'+p.name+'</h4><small>'+rupee(p.price)+' each</small><div class="qty-controls"><button data-qty="'+id+'" data-step="-1" aria-label="Decrease quantity">−</button><span>'+q+'</span><button data-qty="'+id+'" data-step="1" aria-label="Increase quantity">+</button></div></div><strong>'+rupee(p.price*q)+'</strong></div>'}).join(''):'<div class="cart-empty">Your cart is waiting for something lovely.</div>';
 }
 function renderWishlist(){
@@ -1249,7 +1249,6 @@ grid.addEventListener('click',e=>{const card=e.target.closest('[data-product-det
 document.getElementById('wishlistItems').addEventListener('click',e=>{const b=e.target.closest('[data-remove-wish]');if(!b)return;wishlist=wishlist.filter(id=>id!==Number(b.dataset.removeWish));try{localStorage.setItem('madhavBookWishlist',JSON.stringify(wishlist))}catch(e){}renderProducts();renderWishlist()});
 document.getElementById('bottomSearch').addEventListener('click',()=>{document.getElementById('productCatalog').scrollIntoView({behavior:'smooth'});setTimeout(()=>search.focus(),350)});
 document.getElementById('bottomWishlist').addEventListener('click',openWishlist);
-document.getElementById('bottomCart').addEventListener('click',openCart);
 document.getElementById('closeWishlist').addEventListener('click',closeWishlist);
 document.getElementById('wishlistOverlay').addEventListener('click',closeWishlist);
 function openCart(){document.getElementById('cartDrawer').classList.add('open');document.getElementById('cartOverlay').classList.add('open');document.getElementById('cartDrawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
