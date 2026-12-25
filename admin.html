@@ -186,6 +186,7 @@ async function optimizeImageForUpload(file){
 async function deleteSupabaseImage(path){const user=auth.currentUser;if(!user||!ownerAllowed(user)||user.uid!==verifiedUid)throw new Error("Owner session is not verified.");const token=await user.getIdToken();const response=await fetch(SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET,{method:"DELETE",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({prefixes:[path]})});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}}
 const loginView=$("#loginView"),adminView=$("#adminView"),loginForm=$("#loginForm"),loginButton=$("#loginButton"),loginMessage=$("#loginMessage"),setupStatus=$("#setupStatus"),tableWrap=$("#tableWrap"),editor=$("#editor");
 let activeSection="orders", verifiedUid=null, verificationPromise=null, ordersUnsubscribe=null, recordsUnsubscribe=null, seededCollections=new Set();
+const permanentlyRemovedProductNames=new Set(["Pentonic G-RT Retractable Gel Pen","Pentonic CLR Transparent Ball Pen","Linc Pentonic Ball Pen"]);
 const sections={
  products:{title:"Products",desc:"Manage the existing homepage product catalogue and new items.",add:"Add product",fields:[["name","Product name","text",true],["cat","Category (Pens / Pencils / Notebooks / Stationery)","text",true],["price","Price (₹)","number",true],["pack","Pack / product details","text",false],["image","Product image","url",false],["active","Visible on storefront","checkbox",false]]},
  books:{title:"Books",desc:"Manage the Books portal collection. Edit details, disable visibility, or delete books.",add:"Add book",fields:[["name","Book name","text",true],["cat","Book type (Textbook / Guide / Language / Story)","text",true],["author","Publisher / class / details","text",false],["price","Price (₹)","number",true],["coverUrl","Book cover image","url",false],["q","Cover search keywords","text",false],["active","Visible in Books portal","checkbox",false]]},
@@ -272,6 +273,15 @@ async function loadSection(section){
  recordsUnsubscribe=onSnapshot(collection(db,section),async snap=>{
   if(activeSection!==section)return;
   const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  // Permanently remove the three products the owner asked to delete.
+  // The cleanup runs only on a server-confirmed products snapshot.
+  if(section==="products"&&!snap.metadata.fromCache){
+   const obsolete=snap.docs.filter(d=>permanentlyRemovedProductNames.has(String(d.data().name||"").trim()));
+   if(obsolete.length){
+    try{await Promise.all(obsolete.map(d=>deleteDoc(d.ref)));return;}
+    catch(e){if(activeSection===section)notify("Could not permanently remove deleted catalogue items: "+e.message,true);}
+   }
+  }
   rows.sort((a,b)=>(Number(a.sortOrder??9999)-Number(b.sortOrder??9999)));
   renderRecords(rows,meta);
   // Reconcile the built-in catalogue after a confirmed server snapshot.
