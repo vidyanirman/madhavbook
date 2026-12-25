@@ -1092,20 +1092,20 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 </section>
 <footer><div class="wrap footer-inner"><a class="brand" href="index.html"><img class="brandmark" src="logo.png" alt="Madhav Book Dipo logo" width="46" height="46"><span><b>MADHAV</b><small>BOOK DIPO · HALDI</small></span></a><span>Made for learners, thinkers & dreamers.</span><span>© <span id="year"></span> Madhav Book Dipo</span></div></footer>
 
-<script src="products-images.js"></script>
+<script src="products-images.js"></script><script src="admin/config.js"></script><script src="default-catalog.js"></script>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
-const products=[{"name":"Linc Pentonic Ball Pen","price":145,"cat":"Pens","pack":"12 pieces · Assorted colours","image":"https://down-vn.img.susercontent.com/file/vn-11134201-23030-8swqsl4ydbov36"},{"name":"Pentonic G-RT Retractable Gel Pen","price":40,"cat":"Pens","pack":"1 piece · Blue ink","image":"https://topperskit.com/cdn/shop/files/347.jpg?v=1711713157&width=823"},{"name":"Pentonic B-RT Ball Pen","price":20,"cat":"Pens","pack":"1 piece · Blue ink","image":"https://static-01.daraz.com.np/p/59c271f9aa5e64397d50a145d1b92303.jpg"},{"name":"Pentonic CLR Transparent Ball Pen","price":20,"cat":"Pens","pack":"1 piece · Transparent body","image":"https://buypenandpaper.com/cdn/shop/files/ChatGPT_Image_Jun_5_2026_11_47_32_AM.png?v=1780640276"},{"name":"Cello Butterflow Simply Gel Pen","price":95,"cat":"Pens","pack":"10 pieces · Blue & black","image":"https://web.truewholesale.in/storage/product-images/17319122400.jpg"},{"name":"Reynolds Racer Gel Pen","price":150,"cat":"Pens","pack":"10 pieces · Blue ink","image":"https://instamart-media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto/NI_CATALOG/IMAGES/CIW/2026/4/6/5cf0caf7-31a2-4f1d-9fdc-7210e3be07c8_835698.jpg"},{"name":"Flair Glass Gel Pen","price":30,"cat":"Pens","pack":"3 pieces · Blue, black & red","image":"https://gifthubmart.com/cdn/shop/files/61FsSXgcTeL._SL1500.jpg?v=1718966135&width=1946"},{"name":"Hauser XO Ball Pen","price":100,"cat":"Pens","pack":"10 pieces · Blue ink","image":"https://cdn.quicksell.co/-OPUG_3Bqu_8BZ310_PN/products/-OTqdOq7lWJqY4g4qw_1.jpg"},{"name":"Elkos Fun GL Direct Fill Pen","price":35,"cat":"Pens","pack":"5 pieces · Assorted colours","image":"https://www.elkospens.com/image/product/Fun-GL-pen-all-thumbnailsl2.jpg"},{"name":"Classmate Octane Neon Gel Pen","price":50,"cat":"Pens","pack":"5 pieces · Assorted colours","image":"https://topperskit.com/cdn/shop/files/191_570472f5-2a13-45fd-89ce-b26c431a4b0e.jpg?v=1706021070"}];
+let products=window.MADHAV_DEFAULT_PRODUCTS||[{"name":"Linc Pentonic Ball Pen","price":145,"cat":"Pens","pack":"12 pieces · Assorted colours","image":"https://down-vn.img.susercontent.com/file/vn-11134201-23030-8swqsl4ydbov36"},{"name":"Pentonic G-RT Retractable Gel Pen","price":40,"cat":"Pens","pack":"1 piece · Blue ink","image":"https://topperskit.com/cdn/shop/files/347.jpg?v=1711713157&width=823"},{"name":"Pentonic B-RT Ball Pen","price":20,"cat":"Pens","pack":"1 piece · Blue ink","image":"https://static-01.daraz.com.np/p/59c271f9aa5e64397d50a145d1b92303.jpg"},{"name":"Pentonic CLR Transparent Ball Pen","price":20,"cat":"Pens","pack":"1 piece · Transparent body","image":"https://buypenandpaper.com/cdn/shop/files/ChatGPT_Image_Jun_5_2026_11_47_32_AM.png?v=1780640276"},{"name":"Cello Butterflow Simply Gel Pen","price":95,"cat":"Pens","pack":"10 pieces · Blue & black","image":"https://web.truewholesale.in/storage/product-images/17319122400.jpg"},{"name":"Reynolds Racer Gel Pen","price":150,"cat":"Pens","pack":"10 pieces · Blue ink","image":"https://instamart-media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto/NI_CATALOG/IMAGES/CIW/2026/4/6/5cf0caf7-31a2-4f1d-9fdc-7210e3be07c8_835698.jpg"},{"name":"Flair Glass Gel Pen","price":30,"cat":"Pens","pack":"3 pieces · Blue, black & red","image":"https://gifthubmart.com/cdn/shop/files/61FsSXgcTeL._SL1500.jpg?v=1718966135&width=1946"},{"name":"Hauser XO Ball Pen","price":100,"cat":"Pens","pack":"10 pieces · Blue ink","image":"https://cdn.quicksell.co/-OPUG_3Bqu_8BZ310_PN/products/-OTqdOq7lWJqY4g4qw_1.jpg"},{"name":"Elkos Fun GL Direct Fill Pen","price":35,"cat":"Pens","pack":"5 pieces · Assorted colours","image":"https://www.elkospens.com/image/product/Fun-GL-pen-all-thumbnailsl2.jpg"},{"name":"Classmate Octane Neon Gel Pen","price":50,"cat":"Pens","pack":"5 pieces · Assorted colours","image":"https://topperskit.com/cdn/shop/files/191_570472f5-2a13-45fd-89ce-b26c431a4b0e.jpg?v=1706021070"}];
 if (window.applyMadhavProductImages) window.applyMadhavProductImages(products);
 const grid=document.getElementById('productGrid'),search=document.getElementById('productSearch'),filters=document.getElementById('catalogFilters');
 let activeFilter='All',cart={},wishlist=[];
-try{wishlist=(JSON.parse(localStorage.getItem('madhavBookWishlist')||'[]')||[]).map(id=>Number(id)>=100&&Number(id)<110?Number(id)-100:Number(id)).filter(id=>Number.isInteger(id)&&id>=0&&id<10)}catch(e){wishlist=[]}
+try{wishlist=(JSON.parse(localStorage.getItem('madhavBookWishlist')||'[]')||[]).map(id=>Number(id)>=100&&Number(id)<110?Number(id)-100:Number(id)).filter(id=>Number.isInteger(id)&&id>=0&&id<1000)}catch(e){wishlist=[]}
 try{
  cart=JSON.parse(localStorage.getItem('madhavBookCart')||'{}')||{};
  if(localStorage.getItem('madhavBookCartVersion')==='2'){
   const migrated={};Object.entries(cart).forEach(([id,q])=>{const n=Number(id);if(n>=100&&n<110)migrated[String(n-100)]=q;else if(n>=0&&n<10)migrated[String(n)]=q});cart=migrated;
  }else{
-  cart=Object.fromEntries(Object.entries(cart).filter(([id,q])=>Number(id)>=0&&Number(id)<10&&q>0));
+  cart=Object.fromEntries(Object.entries(cart).filter(([id,q])=>Number(id)>=0&&Number(id)<1000&&q>0));
  }
  localStorage.setItem('madhavBookCart',JSON.stringify(cart));localStorage.setItem('madhavBookCartVersion','3');
 }catch(e){cart={}}
@@ -1181,7 +1181,7 @@ document.getElementById('detailBuyNow').addEventListener('click',openBuyNowCheck
 
 function renderFeaturedSlider(){
  const track=document.getElementById('featuredSliderTrack');if(!track)return;
- const cards=products.map((p,i)=>'<article class="featured-item" data-featured-product="'+i+'" tabindex="0" role="button" aria-label="View '+p.name.replace(/"/g,'&quot;')+'"><div class="featured-item-image"><img src="'+(p.image||'')+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"></div><div class="featured-item-copy"><small>'+p.cat+'</small><h3>'+p.name+'</h3><strong>'+rupee(p.price)+'</strong></div></article>').join('');
+ const cards=products.filter(p=>p.active!==false).map((p,i)=>'<article class="featured-item" data-featured-product="'+i+'" tabindex="0" role="button" aria-label="View '+p.name.replace(/"/g,'&quot;')+'"><div class="featured-item-image"><img src="'+(p.image||'')+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"></div><div class="featured-item-copy"><small>'+p.cat+'</small><h3>'+p.name+'</h3><strong>'+rupee(p.price)+'</strong></div></article>').join('');
  track.innerHTML=cards+cards;
  track.addEventListener('click',e=>{const card=e.target.closest('[data-featured-product]');if(card)openProductDetail(Number(card.dataset.featuredProduct))});
  track.addEventListener('keydown',e=>{const card=e.target.closest('[data-featured-product]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openProductDetail(Number(card.dataset.featuredProduct))}});
@@ -1190,8 +1190,8 @@ renderFeaturedSlider();
 
 function renderHeroStationery(){
  const track=document.getElementById('heroStationeryTrack');if(!track)return;
- const picks=products.filter(p=>p.image&&['Pens','Notebook','Notebooks','Stationery'].includes(p.cat)).slice(0,5);
- const chosen=picks.length>=4?picks:products.filter(p=>p.image).slice(0,5);
+ const picks=products.filter(p=>p.active!==false&&p.image&&['Pens','Notebook','Notebooks','Stationery'].includes(p.cat)).slice(0,5);
+ const chosen=picks.length>=4?picks:products.filter(p=>p.active!==false&&p.image).slice(0,5);
  const cards=chosen.map(p=>'<article class="hero-stationery-card"><img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"><b>'+p.name+'</b></article>').join('');
  track.innerHTML=cards+cards;
 }
@@ -1213,7 +1213,7 @@ renderHeroStationery();
 
 function renderProducts(){
  const q=search.value.trim().toLowerCase();
- const list=products.map((p,i)=>({...p,id:i,number:i+1})).filter(p=>(activeFilter==='All'||p.cat===activeFilter)&&(!q||(p.name+' '+p.cat).toLowerCase().includes(q))).sort((a,b)=>(b.image?1:0)-(a.image?1:0));
+ const list=products.map((p,i)=>({...p,id:i,number:i+1})).filter(p=>p&&p.active!==false&&(activeFilter==='All'||p.cat===activeFilter)&&(!q||(p.name+' '+p.cat).toLowerCase().includes(q))).sort((a,b)=>(b.image?1:0)-(a.image?1:0));
  grid.innerHTML=list.map(p=>p.image?'<article class="product-card with-image" data-product-detail="'+p.id+'"><div class="product-image"><img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"><span class="product-category">'+p.cat+'</span></div><div class="product-info"><h3>'+p.name+'</h3><div class="product-sub">'+(p.pack||'Everyday '+p.cat.toLowerCase()+' essential')+'</div><div class="product-buy"><strong class="product-price">'+rupee(p.price)+'</strong><button class="wish-toggle" data-wish="'+p.id+'" aria-label="Save to wishlist">♡</button><button class="add-cart" data-add="'+p.id+'"><span>＋</span> Add to cart</button></div></div></article>' :'<article class="menu-style-row" data-product-detail="'+p.id+'"><span class="menu-style-number">'+String(p.number).padStart(3,'0')+'</span><span class="menu-style-name">'+p.name+'</span><div class="menu-style-action"><strong class="menu-style-price">'+rupee(p.price)+'</strong><button class="wish-toggle" data-wish="'+p.id+'" aria-label="Save to wishlist">♡</button><button class="menu-style-add" data-add="'+p.id+'">＋ Add</button></div></article>').join('');
  grid.querySelectorAll('[data-wish]').forEach(b=>{const saved=wishlist.includes(Number(b.dataset.wish));b.classList.toggle('saved',saved);b.textContent=saved?'♥':'♡'});
  document.getElementById('resultCount').textContent='Showing '+list.length+' of '+products.length+' products';
@@ -1221,13 +1221,13 @@ function renderProducts(){
 }
 function saveCart(){try{localStorage.setItem('madhavBookCart',JSON.stringify(cart))}catch(e){}renderCart()}
 function renderCart(){
- const entries=Object.entries(cart).filter(([id,q])=>q>0);
+ const entries=Object.entries(cart).filter(([id,q])=>q>0&&products[Number(id)]);
  const count=entries.reduce((s,[id,q])=>s+q,0),total=entries.reduce((s,[id,q])=>s+products[Number(id)].price*q,0);
  document.getElementById('cartCount').textContent=count;document.getElementById('headerCartCount').textContent=count;document.getElementById('bottomCartCount').textContent=count;document.getElementById('drawerCount').textContent='('+count+')';document.getElementById('cartTotal').textContent=rupee(total);
  document.getElementById('cartItems').innerHTML=entries.length?entries.map(([id,q])=>{const p=products[Number(id)];return '<div class="cart-line">'+(p.image?'<img src="'+p.image+'" alt="">':'<span class="cart-text-icon">'+String(Number(id)+1).padStart(3,'0')+'</span>')+'<div><h4>'+p.name+'</h4><small>'+rupee(p.price)+' each</small><div class="qty-controls"><button data-qty="'+id+'" data-step="-1" aria-label="Decrease quantity">−</button><span>'+q+'</span><button data-qty="'+id+'" data-step="1" aria-label="Increase quantity">+</button></div></div><strong>'+rupee(p.price*q)+'</strong></div>'}).join(''):'<div class="cart-empty">Your cart is waiting for something lovely.</div>';
 }
 function renderWishlist(){
- const list=wishlist.filter(id=>products[id]).map(id=>({p:products[id],id}));
+ const list=wishlist.filter(id=>products[id]&&products[id].active!==false).map(id=>({p:products[id],id}));
  document.getElementById('wishlistCount').textContent='('+list.length+')';
  document.getElementById('bottomWishlistCount').textContent=list.length;
  document.getElementById('wishlistItems').innerHTML=list.length?list.map(({p,id})=>'<div class="wishlist-line"><div><strong>'+p.name+'</strong><small>'+rupee(p.price)+'</small></div><button data-remove-wish="'+id+'">Remove</button></div>').join(''):'<div class="cart-empty">Your wishlist is empty. Save products with the heart icon.</div>';
@@ -1336,6 +1336,7 @@ document.getElementById('utrForm').addEventListener('submit',e=>{
 
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWishlist();if(checkoutHistoryOpen||detailHistoryOpen)history.back();else closeCheckout()}});
+window.addEventListener("madhav-products-updated",e=>{const rows=e.detail||[];if(!rows.length)return;const highest=Math.max(...rows.map(r=>Number(r.sortOrder)||0));const next=new Array(highest+1);rows.forEach(r=>{const i=Math.max(0,Number(r.sortOrder)||0);next[i]=r;});products=next;renderProducts();renderFeaturedSlider();renderHeroStationery();renderCart();renderWishlist();});
 renderProducts();renderCart();renderWishlist();
 </script>
 
@@ -1347,5 +1348,10 @@ renderProducts();renderCart();renderWishlist();
 </button>
 <script id="madhav-back-to-top-script">
 (()=>{const b=document.getElementById('madhavBackToTop');if(!b||b.dataset.ready)return;b.dataset.ready='1';let ticking=false;const check=()=>{b.classList.toggle('is-visible',(window.scrollY||document.documentElement.scrollTop)>320);ticking=false};window.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(check);ticking=true}},{passive:true});check();b.addEventListener('click',()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));})();
+</script>
+<script type="module">
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+try{const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);const db=getFirestore(app);const snap=await getDocs(collection(db,"products"));if(!snap.empty){const rows=snap.docs.map(d=>({id:d.id,...d.data()}));window.dispatchEvent(new CustomEvent("madhav-products-updated",{detail:rows}));}}catch(e){console.warn("Using built-in Madhav products until the catalogue is available.",e);}
 </script>
 </body></html>
