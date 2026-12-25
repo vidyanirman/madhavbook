@@ -1,4 +1,4 @@
-/* Madhav Book Depo — centralized product image map
+/* Madhav Book Dipo — centralized product image map
    Supported values: GitHub paths such as "images/products/item.webp"
    or direct HTTPS image URLs. Use the exact product name as the key.
 */
