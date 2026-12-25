@@ -105,6 +105,14 @@ input:focus,textarea:focus{border-color:#6b8a75;box-shadow:0 0 0 2px #6b8a751c}
  <p class="disclaimer">Submitting an UTR does not itself confirm payment. The store must verify the transaction in its UPI/bank account before accepting or dispatching the order.</p>
 </section>
 </main></div>
+<script src="admin/config.js"></script>
+<script type="module">
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getFirestore,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);
+const orderDb=getFirestore(app);
+window.madhavPersistOrder=async payload=>{const saved=await addDoc(collection(orderDb,"orders"),{...payload,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});return saved.id;};
+</script>
 <script>
 const draftKey='madhavBookOrderDraft';
 let draft=null,total=0,count=0;
@@ -139,14 +147,24 @@ document.getElementById('paymentBack').addEventListener('click',backToDelivery);
 document.getElementById('topBack').addEventListener('click',()=>{if(paymentStep.classList.contains('active'))backToDelivery();else location.href='index.html'});
 window.addEventListener('popstate',()=>{if(paymentStep.classList.contains('active'))backToDelivery()});
 try{const saved=JSON.parse(localStorage.getItem('madhavBookDelivery')||'null');if(saved)Object.entries(saved).forEach(([k,v])=>{const el=document.querySelector('[name="'+k+'"]');if(el)el.value=v})}catch(e){}
-document.getElementById('utrForm').addEventListener('submit',e=>{
+document.getElementById('utrForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!e.currentTarget.reportValidity())return;
- const delivery=Object.fromEntries(new FormData(document.getElementById('deliveryForm')).entries());
- const utr=e.currentTarget.elements.utr.value.trim();
- const lines=draft.items.map(x=>x.name+' x '+x.quantity+' = '+money(x.price*x.quantity));
- const message=['MADHAV BOOK DIPO - ORDER REQUEST','','Customer: '+delivery.customerName,'Mobile: '+delivery.mobile,'State: '+delivery.state,'District: '+delivery.district,'Village: '+delivery.village,'Address: '+delivery.address,'','ORDER ITEMS:',...lines,'','Total: '+money(total),'UPI ID: mspa7080@ybl','Customer-submitted UTR: '+utr,'','Please verify payment in the merchant bank/UPI account before accepting or dispatching this order. UTR entry is not proof of payment.'].join('\n');
- document.getElementById('paymentFeedback').textContent='Opening WhatsApp to send your order for payment verification.';
- location.href='https://wa.me/917080114548?text='+encodeURIComponent(message);
+ const submitButton=e.currentTarget.querySelector('button[type="submit"]');if(submitButton.disabled)return;submitButton.disabled=true;
+ const feedback=document.getElementById('paymentFeedback');feedback.textContent='Saving your order securely…';
+ try{
+  if(typeof window.madhavPersistOrder!=='function')throw new Error('Order service is still loading. Please wait a moment and try again.');
+  const delivery=Object.fromEntries(new FormData(document.getElementById('deliveryForm')).entries());
+  const utr=e.currentTarget.elements.utr.value.trim();
+  const orderNumber='MBD-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const items=draft.items.map(x=>({name:String(x.name),price:Number(x.price),quantity:Number(x.quantity)}));
+  const orderPayload={orderNumber,customerName:delivery.customerName,phone:delivery.mobile,state:delivery.state,district:delivery.district,village:delivery.village,address:delivery.address,items,total:Number(total.toFixed(2)),paymentMethod:'UPI QR',paymentStatus:'submitted_for_verification',utr,status:'pending',source:'website'};
+  const savedId=await window.madhavPersistOrder(orderPayload);
+  const lines=items.map(x=>x.name+' x '+x.quantity+' = '+money(x.price*x.quantity));
+  const message=['MADHAV BOOK DIPO - NEW ORDER','Order ID: '+orderNumber,'','Customer: '+delivery.customerName,'Mobile: '+delivery.mobile,'State: '+delivery.state,'District: '+delivery.district,'Village: '+delivery.village,'Address: '+delivery.address,'','ORDER ITEMS:',...lines,'','Total: '+money(total),'UPI ID: mspa7080@ybl','Customer-submitted UTR: '+utr,'Firestore reference: '+savedId,'','Payment status: Submitted for verification. Please verify payment in the merchant bank/UPI account before accepting or dispatching.'].join('\\n');
+  feedback.textContent='Order saved successfully. Opening WhatsApp…';
+  try{localStorage.setItem('madhavBookLastOrder',JSON.stringify({orderNumber,savedId,total,createdAt:Date.now()}));localStorage.removeItem(draftKey);}catch(storageError){}
+  location.href='https://wa.me/917080114548?text='+encodeURIComponent(message);
+ }catch(err){console.error('Madhav order save failed:',err);feedback.textContent='Order could not be saved: '+(err.message||'Please try again.');submitButton.disabled=false;}
 });
 </script>
 <button id="madhavBackToTop" type="button" aria-label="Back to top" title="Back to top">
