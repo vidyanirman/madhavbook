@@ -1346,7 +1346,7 @@ document.getElementById('utrForm').addEventListener('submit',e=>{
 
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeWishlist();if(checkoutHistoryOpen||detailHistoryOpen)history.back();else closeCheckout()}});
-window.addEventListener("madhav-products-updated",e=>{const rows=e.detail||[];if(!rows.length)return;const hasCompleteOrder=rows.every(r=>r.sortOrder!==undefined&&r.sortOrder!==null&&Number.isFinite(Number(r.sortOrder)));const ordered=rows.map((r,index)=>({...r,_originalIndex:index})).sort((a,b)=>hasCompleteOrder?(Number(a.sortOrder)-Number(b.sortOrder)):(a._originalIndex-b._originalIndex));const names=new Set(ordered.map(r=>String(r.name||"").trim().toLowerCase()).filter(Boolean));const next=ordered.map((r,index)=>({...r,sortOrder:index}));(window.MADHAV_DEFAULT_PRODUCTS||[]).forEach(p=>{const key=String(p.name||"").trim().toLowerCase();if(key&&!names.has(key)){next.push({...p,sortOrder:next.length});names.add(key);}});products=next;renderProducts();renderFeaturedSlider();renderHeroStationery();renderCart();renderWishlist();});
+window.addEventListener("madhav-products-updated",e=>{const rows=Array.isArray(e.detail)?e.detail:[];const hasCompleteOrder=rows.length>0&&rows.every(r=>r.sortOrder!==undefined&&r.sortOrder!==null&&Number.isFinite(Number(r.sortOrder)));const ordered=rows.map((r,index)=>({...r,_originalIndex:index})).sort((a,b)=>hasCompleteOrder?(Number(a.sortOrder)-Number(b.sortOrder)):(a._originalIndex-b._originalIndex));const names=new Set(ordered.map(r=>String(r.name||"").trim().toLowerCase()).filter(Boolean));const next=ordered.map((r,index)=>({...r,sortOrder:index}));(window.MADHAV_DEFAULT_PRODUCTS||[]).forEach(p=>{const key=String(p.name||"").trim().toLowerCase();if(key&&!names.has(key)){next.push({...p,sortOrder:next.length});names.add(key);}});products=next;renderProducts();renderFeaturedSlider();renderHeroStationery();renderCart();renderWishlist();});
 renderProducts();renderCart();renderWishlist();
 </script>
 
@@ -1362,7 +1362,7 @@ renderProducts();renderCart();renderWishlist();
 <script type="module">
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-try{const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);const db=getFirestore(app);onSnapshot(collection(db,"products"),snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()}));if(rows.length)window.dispatchEvent(new CustomEvent("madhav-products-updated",{detail:rows}));},e=>console.warn("Madhav live product sync failed; showing the built-in catalogue.",e));}catch(e){console.warn("Using built-in Madhav products until the catalogue is available.",e);}
+try{const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);const db=getFirestore(app);onSnapshot(collection(db,"products"),snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()}));window.dispatchEvent(new CustomEvent("madhav-products-updated",{detail:rows}));},e=>console.warn("Madhav live product sync failed; showing the built-in catalogue.",e));}catch(e){console.warn("Using built-in Madhav products until the catalogue is available.",e);}
 </script>
 <script id="customer-pwa-registration">
 if("serviceWorker" in navigator){
