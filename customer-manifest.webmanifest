@@ -1,0 +1,23 @@
+{
+  "id": "/madhavbook/",
+  "name": "Madhav Book Dipo",
+  "short_name": "Madhav Dipo",
+  "description": "Browse books, stationery, notebooks and other products from Madhav Book Dipo, Haldi, Ballia.",
+  "start_url": "/madhavbook/?source=android-app",
+  "scope": "/madhavbook/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f5f2e9",
+  "theme_color": "#142b26",
+  "categories": ["shopping", "education"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/madhavbook/logo.png?v=20261225-customer-app",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
