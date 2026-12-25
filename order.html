@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#142b26"><title>Checkout | Madhav Book Depo</title>
+<meta name="theme-color" content="#142b26"><title>Checkout | Madhav Book Dipo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -70,7 +70,7 @@ input:focus,textarea:focus{border-color:#6b8a75;box-shadow:0 0 0 2px #6b8a751c}
 </head>
 <body>
 <div class="page">
-<header class="top"><button class="back" id="topBack" aria-label="Go back">←</button><div class="brand">MADHAV BOOK DEPO<small>HALDI, BALLIA</small></div></header>
+<header class="top"><button class="back" id="topBack" aria-label="Go back">←</button><div class="brand">MADHAV BOOK DIPO<small>HALDI, BALLIA</small></div></header>
 <main>
 <section class="step active" id="deliveryStep">
  <div class="kicker">SECURE CHECKOUT · DELIVERY</div><h1>Delivery information</h1><p class="sub">Enter the details where your order should be delivered.</p>
@@ -125,7 +125,7 @@ function showPayment(){
  if(!document.getElementById('deliveryForm').reportValidity())return;
  const form=new FormData(document.getElementById('deliveryForm'));
  try{localStorage.setItem('madhavBookDelivery',JSON.stringify(Object.fromEntries(form.entries())))}catch(e){}
- const uri='upi://pay?pa=mspa7080%40ybl&pn=Madhav%20Book%20Depo&am='+total.toFixed(2)+'&cu=INR&tn=Madhav%20Book%20Depo%20order';
+ const uri='upi://pay?pa=mspa7080%40ybl&pn=Madhav%20Book%20Dipo&am='+total.toFixed(2)+'&cu=INR&tn=Madhav%20Book%20Dipo%20order';
  document.getElementById('paymentQr').src='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data='+encodeURIComponent(uri);
  document.getElementById('upiLaunch').href=uri;
  deliveryStep.classList.remove('active');paymentStep.classList.add('active');
@@ -142,7 +142,7 @@ document.getElementById('utrForm').addEventListener('submit',e=>{
  const delivery=Object.fromEntries(new FormData(document.getElementById('deliveryForm')).entries());
  const utr=e.currentTarget.elements.utr.value.trim();
  const lines=draft.items.map(x=>x.name+' x '+x.quantity+' = '+money(x.price*x.quantity));
- const message=['MADHAV BOOK DEPO - ORDER REQUEST','','Customer: '+delivery.customerName,'Mobile: '+delivery.mobile,'State: '+delivery.state,'District: '+delivery.district,'Village: '+delivery.village,'Address: '+delivery.address,'','ORDER ITEMS:',...lines,'','Total: '+money(total),'UPI ID: mspa7080@ybl','Customer-submitted UTR: '+utr,'','Please verify payment in the merchant bank/UPI account before accepting or dispatching this order. UTR entry is not proof of payment.'].join('\n');
+ const message=['MADHAV BOOK DIPO - ORDER REQUEST','','Customer: '+delivery.customerName,'Mobile: '+delivery.mobile,'State: '+delivery.state,'District: '+delivery.district,'Village: '+delivery.village,'Address: '+delivery.address,'','ORDER ITEMS:',...lines,'','Total: '+money(total),'UPI ID: mspa7080@ybl','Customer-submitted UTR: '+utr,'','Please verify payment in the merchant bank/UPI account before accepting or dispatching this order. UTR entry is not proof of payment.'].join('\n');
  document.getElementById('paymentFeedback').textContent='Opening WhatsApp to send your order for payment verification.';
  location.href='https://wa.me/917080114548?text='+encodeURIComponent(message);
 });
