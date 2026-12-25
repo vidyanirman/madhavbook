@@ -159,6 +159,7 @@ function renderOrders(rows){if(!rows.length){tableWrap.innerHTML='<div class="em
 function openEditor(record={}){
  const meta=sections[activeSection];
  editor.hidden=false;
+ if(record.id){requestAnimationFrame(()=>{editor.scrollIntoView({behavior:"smooth",block:"start"});});}
  editor.innerHTML='<form id="recordForm" class="record-form"><div class="form-grid">'+meta.fields.map(([key,label,type,required])=>{
   const value=record[key];
   if(type==="checkbox")return '<label class="check-field"><input name="'+key+'" type="checkbox" '+(value===undefined?(key==="active"?"checked":""):(value?"checked":""))+'> '+label+'</label>';
