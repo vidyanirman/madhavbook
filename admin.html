@@ -152,6 +152,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
+// Capture the native install event as early as possible.
+let deferredInstallPrompt=null;
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;});
+window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;const label=document.querySelector("#installPanelButton span");if(label)label.textContent="Installed";});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("PWA service worker registration failed:",error));}
+
 const app=initializeApp(window.MADHAV_FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app),OWNER_UID=window.MADHAV_OWNER_UID,$=s=>document.querySelector(s);
 const SUPABASE_URL="https://avnhjciuglpowftarimc.supabase.co",SUPABASE_PUBLISHABLE_KEY="sb_publishable_1KsiSG6d8LH_h24-CfT0BA_3whBEEuF",SUPABASE_BUCKET="madhavbook-photos";
 function storageObjectUrl(path){return SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/");}
@@ -225,20 +231,16 @@ async function handleAuthUser(user){
   onAuthStateChanged(auth,user=>{handleAuthUser(user).catch(e=>{console.error("Madhav admin auth state error:",e);showLogin();message("Dashboard error: "+(e.message||"Unknown error"),true);});});
  }catch(e){console.error("Madhav admin initialization error:",e);showLogin();setupStatus.textContent="Secure login could not start: "+e.message;setupStatus.className="notice notice-error";}
 })();
-let deferredInstallPrompt=null;
-window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;});
-window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;const label=$("#installPanelButton span");if(label)label.textContent="Installed";});
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("PWA service worker registration failed:",error)));}
+
 $("#installPanelButton").addEventListener("click",async()=>{
- if(window.matchMedia("(display-mode: standalone)").matches){notify("Madhav Admin is already installed.");return;}
+ if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true){notify("Madhav Admin is already installed.");return;}
  if(deferredInstallPrompt){
   const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
-  promptEvent.prompt();
-  const choice=await promptEvent.userChoice;
-  if(choice?.outcome==="accepted"){$("#installPanelButton span").textContent="Installed";notify("Madhav Admin installed successfully.");}
+  try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==="accepted"){ $("#installPanelButton span").textContent="Installed";notify("Madhav Admin installed successfully.");}else{notify("Installation was cancelled. Tap Install Panel whenever you are ready.");}}catch(error){console.error("Native PWA install prompt failed:",error);notify("The browser could not open its install prompt. Refresh the admin page and try again.",true);}
   return;
  }
- notify("Install option is not ready yet. Check your internet connection, refresh this page once, then tap Install Panel again.",true);
+ if("serviceWorker" in navigator){try{await navigator.serviceWorker.register("./sw.js",{scope:"./"});await navigator.serviceWorker.ready;}catch(error){console.warn("Service worker is not ready:",error);}}
+ notify("Your browser has not provided the app-install prompt yet. Refresh this page once; then tap Install Panel again.",true);
 });
 document.querySelector("#togglePassword").addEventListener("click",()=>{const field=$("#password"),button=$("#togglePassword"),hide=field.type==="text";field.type=hide?"password":"text";button.setAttribute("aria-pressed",String(hide));button.setAttribute("aria-label",hide?"Show password":"Hide password");button.innerHTML=hide?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';});
 loginForm.addEventListener("submit",async e=>{e.preventDefault();loginButton.disabled=true;message("Checking owner credentials…");try{const result=await signInWithEmailAndPassword(auth,$("#email").value.trim(),$("#password").value);if(!ownerAllowed(result.user)){await signOut(auth);throw new Error("This Gmail is not the authorized Madhav Book owner.");}await handleAuthUser(result.user);}catch(err){console.error("Madhav owner sign-in error:",err);message(err.code?err.code+": "+err.message:(err.message||"Sign-in failed."),true);}finally{loginButton.disabled=false;}});
