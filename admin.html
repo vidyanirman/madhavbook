@@ -373,14 +373,15 @@ function openEditor(record={}){
   }finally{fileInput.disabled=false;}
  }));
  $("#recordForm").addEventListener("submit",async e=>{
-  e.preventDefault();const data={};
+  e.preventDefault();const form=e.currentTarget,saveButton=form.querySelector('[type="submit"]');if(saveButton.disabled)return;saveButton.disabled=true;saveButton.textContent="Saving…";const data={};
   for(const [key,label,type] of meta.fields){const el=e.currentTarget.elements[key];data[key]=type==="checkbox"?el.checked:type==="number"?Number(el.value):el.value.trim();}
   data.updatedAt=serverTimestamp();
   try{
+   const currentUser=auth.currentUser;if(!currentUser||!ownerAllowed(currentUser)||currentUser.uid!==verifiedUid)throw new Error("Owner session expired. Sign out and sign in again.");
    if(record.id)await updateDoc(doc(db,activeSection,record.id),data);
    else{data.createdAt=serverTimestamp();if(activeSection==="products"||activeSection==="books"){data.sortOrder=Date.now();}await addDoc(collection(db,activeSection),data);}
    editor.hidden=true;notify("Saved successfully.");loadSection(activeSection);
-  }catch(err){notify("Save failed: "+err.message,true);}
+  }catch(err){console.error("Madhav catalogue save failed:",{code:err.code,message:err.message,section:activeSection,data});notify("Save failed"+(err.code?" ["+err.code+"]":"")+": "+(err.message||"Unknown error"),true);}finally{saveButton.disabled=false;saveButton.textContent="Save changes";}
  });
 }
 async function toggleRecord(id,isActive){try{await updateDoc(doc(db,activeSection,id),{active:!isActive,updatedAt:serverTimestamp()});notify(isActive?"Item disabled from storefront.":"Item enabled on storefront.");loadSection(activeSection);}catch(e){notify("Status update failed: "+e.message,true);}}
