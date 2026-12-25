@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="./logo.png"><link rel="apple-touch-icon" href="./logo.png"><meta name="theme-color" content="#f7faf8">
+<link rel="manifest" href="./manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Madhav Book · Owner Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
@@ -137,10 +138,12 @@ button:focus-visible{
 }
 
 /* Compact install shortcut in the owner header */
-.install-panel-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #b78a4b;border-radius:10px;background:#fffdf7;color:#263b2b;font-size:11px;font-weight:800;white-space:nowrap}
-.install-panel-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 auto}
+.install-panel-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 8px;border:1px solid #b78a4b;border-radius:9px;background:#fffdf7;color:#263b2b;font-size:9px;font-weight:800;white-space:nowrap;line-height:1}
+.install-panel-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .install-panel-btn:active{background:#f5efdf}
-@media(max-width:420px){.install-panel-btn{padding:7px 8px;font-size:10px;gap:4px}.install-panel-btn svg{width:14px;height:14px}}
+@media(max-width:420px){.header-actions{gap:5px}.install-panel-btn{padding:6px 7px;font-size:8px;gap:3px}.install-panel-btn svg{width:12px;height:12px}.owner-pill{padding:6px 7px;gap:4px;font-size:8px;letter-spacing:.5px}.owner-pill i{width:6px;height:6px}}
+@media(max-width:360px){.brand{gap:7px}.brand-logo{width:34px;height:34px}.brand b{font-size:11px;letter-spacing:1px}.brand small{font-size:7px;letter-spacing:1px}.install-panel-btn span{font-size:8px}}
 
 </style>
 <script src="admin/config.js"></script><script src="default-catalog.js"></script>
@@ -225,16 +228,17 @@ async function handleAuthUser(user){
 let deferredInstallPrompt=null;
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;});
 window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;const label=$("#installPanelButton span");if(label)label.textContent="Installed";});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("PWA service worker registration failed:",error)));}
 $("#installPanelButton").addEventListener("click",async()=>{
+ if(window.matchMedia("(display-mode: standalone)").matches){notify("Madhav Admin is already installed.");return;}
  if(deferredInstallPrompt){
-  deferredInstallPrompt.prompt();
-  const choice=await deferredInstallPrompt.userChoice;
-  if(choice?.outcome==="accepted"){$("#installPanelButton span").textContent="Installed";}
-  deferredInstallPrompt=null;
+  const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+  promptEvent.prompt();
+  const choice=await promptEvent.userChoice;
+  if(choice?.outcome==="accepted"){$("#installPanelButton span").textContent="Installed";notify("Madhav Admin installed successfully.");}
   return;
  }
- if(window.matchMedia("(display-mode: standalone)").matches){alert("Madhav Admin is already installed on this device.");return;}
- alert("Madhav Admin install: Chrome ke top-right 3 dots (⋮) par tap karein, phir 'Add to Home screen' ya 'Install app' select karein.");
+ notify("Install option is not ready yet. Check your internet connection, refresh this page once, then tap Install Panel again.",true);
 });
 document.querySelector("#togglePassword").addEventListener("click",()=>{const field=$("#password"),button=$("#togglePassword"),hide=field.type==="text";field.type=hide?"password":"text";button.setAttribute("aria-pressed",String(hide));button.setAttribute("aria-label",hide?"Show password":"Hide password");button.innerHTML=hide?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';});
 loginForm.addEventListener("submit",async e=>{e.preventDefault();loginButton.disabled=true;message("Checking owner credentials…");try{const result=await signInWithEmailAndPassword(auth,$("#email").value.trim(),$("#password").value);if(!ownerAllowed(result.user)){await signOut(auth);throw new Error("This Gmail is not the authorized Madhav Book owner.");}await handleAuthUser(result.user);}catch(err){console.error("Madhav owner sign-in error:",err);message(err.code?err.code+": "+err.message:(err.message||"Sign-in failed."),true);}finally{loginButton.disabled=false;}});
@@ -350,7 +354,7 @@ async function removeRecord(id){if(!confirm("Delete this record permanently?"))r
 </script>
 </head>
 <body><main class="shell">
-<header class="topbar"><a class="brand" href="./"><img class="brand-logo" src="logo.png" alt="Madhav Book logo"><span><b>MADHAV BOOK</b><small>OWNER CONTROL CENTER</small></span></a><button id="installPanelButton" class="install-panel-btn" type="button" aria-label="Install Madhav Admin Panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Install Panel</span></button><span class="owner-pill"><i></i> OWNER ONLY</span></header>
+<header class="topbar"><a class="brand" href="./"><img class="brand-logo" src="logo.png" alt="Madhav Book logo"><span><b>MADHAV BOOK</b><small>OWNER CONTROL CENTER</small></span></a><div class="header-actions"><button id="installPanelButton" class="install-panel-btn" type="button" aria-label="Install Madhav Admin Panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Install Panel</span></button></div><span class="owner-pill"><i></i> OWNER ONLY</span></header>
 <section id="loginView" class="login-wrap"><div class="panel login-panel"><div class="eyebrow">MADHAV BOOK · OWNER ACCESS</div><h1>Welcome back.</h1><p class="muted">Sign in with the authorized website owner's Gmail account.</p>
 <div id="setupStatus" class="notice">Connecting to Firebase…</div>
 <form id="loginForm"><label for="email">Owner Gmail</label><input id="email" type="email" autocomplete="username" placeholder="owner@gmail.com" required><label for="password">Password</label><div class="password-wrap"><input id="password" type="text" autocomplete="current-password" placeholder="Your password" required><button id="togglePassword" class="password-toggle" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button id="loginButton" class="primary login-submit" type="submit">Sign in securely <span aria-hidden="true">→</span></button></form>
