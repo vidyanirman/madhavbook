@@ -5,6 +5,12 @@
 <meta name="description" content="Madhav Book Dipo, Haldi, Ballia — books, notebooks, pens and playing items for school, study and creativity.">
 <meta name="keywords" content="Madhav Book Dipo, stationery shop, books, notebooks, pens, playing items, Haldi, Ballia">
 <meta name="theme-color" content="#142b26">
+<link rel="manifest" href="./customer-manifest.webmanifest">
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="apple-touch-icon" href="./logo.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Madhav Dipo">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Madhav Book Dipo | Haldi, Ballia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1358,5 +1364,12 @@ renderProducts();renderCart();renderWishlist();
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 try{const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);const db=getFirestore(app);const snap=await getDocs(collection(db,"products"));if(!snap.empty){const rows=snap.docs.map(d=>({id:d.id,...d.data()}));window.dispatchEvent(new CustomEvent("madhav-products-updated",{detail:rows}));}}catch(e){console.warn("Using built-in Madhav products until the catalogue is available.",e);}
+</script>
+<script id="customer-pwa-registration">
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("Madhav customer app service worker registration failed:",error));
+ });
+}
 </script>
 </body></html>
