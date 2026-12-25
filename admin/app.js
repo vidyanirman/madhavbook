@@ -3,7 +3,7 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendP
 import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const app=initializeApp(window.MADHAV_FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app),OWNER_UID=window.MADHAV_OWNER_UID,$=s=>document.querySelector(s);
 const loginView=$("#loginView"),adminView=$("#adminView"),loginForm=$("#loginForm"),loginButton=$("#loginButton"),loginMessage=$("#loginMessage"),setupStatus=$("#setupStatus"),tableWrap=$("#tableWrap"),editor=$("#editor");
-let activeSection="products", verifiedUid=null;
+let activeSection="products", verifiedUid=null, verificationPromise=null;
 const sections={
  products:{title:"Products",desc:"Manage books and stationery catalog entries.",add:"Add product",fields:[["name","Product name","text",true],["category","Category","text",true],["price","Price (₹)","number",true],["imageUrl","Cover image URL","url",false],["description","Description","textarea",false],["active","Visible on storefront","checkbox",false]]},
  categories:{title:"Categories",desc:"Organize products into catalog categories.",add:"Add category",fields:[["name","Category name","text",true],["slug","URL slug","text",true],["sortOrder","Display order","number",false],["active","Active","checkbox",false]]},
@@ -15,9 +15,33 @@ const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"
 function message(t,error=false){loginMessage.textContent=t;loginMessage.className="message"+(error?" error":"");}
 function notify(t,error=false){const el=$("#globalMessage");el.textContent=t;el.hidden=false;el.className="notice"+(error?" notice-error":"");}
 function ownerAllowed(user){return !!user&&user.uid===OWNER_UID;}
-async function verifyUser(user){if(!ownerAllowed(user)){verifiedUid=null;await signOut(auth);loginView.hidden=false;adminView.hidden=true;setupStatus.textContent="Access denied. This Gmail is not the authorized Madhav Book owner.";setupStatus.className="notice notice-error";return;}if(verifiedUid===user.uid)return;verifiedUid=user.uid;setupStatus.textContent="Owner verified. Opening dashboard…";setupStatus.className="notice notice-ok";$("#ownerEmail").textContent=user.email||"Authorized owner";loginView.hidden=true;adminView.hidden=false;await loadSection(activeSection);}
-(async function initializeOwnerLogin(){try{await setPersistence(auth,inMemoryPersistence);if(auth.currentUser)await signOut(auth);onAuthStateChanged(auth,user=>{if(user)verifyUser(user).catch(e=>{loginView.hidden=false;adminView.hidden=true;message(e.message,true);});else{verifiedUid=null;loginView.hidden=false;adminView.hidden=true;setupStatus.textContent="Sign in with the owner Gmail and password to continue.";setupStatus.className="notice";}});}catch(e){setupStatus.textContent="Secure login could not start: "+e.message;setupStatus.className="notice notice-error";}})();
-loginForm.addEventListener("submit",async e=>{e.preventDefault();loginButton.disabled=true;message("Verifying owner account…");try{const result=await signInWithEmailAndPassword(auth,$("#email").value.trim(),$("#password").value);if(!ownerAllowed(result.user)){await signOut(auth);throw new Error("This account is not authorized as the Madhav Book owner.");}await verifyUser(result.user);}catch(err){message(err.message||"Sign-in failed.",true);}finally{loginButton.disabled=false;}});
+function showLogin(){loginView.hidden=false;loginView.style.display="grid";adminView.hidden=true;adminView.style.display="none";verifiedUid=null;}
+async function showDashboard(user){
+ if(!ownerAllowed(user)){await signOut(auth);showLogin();setupStatus.textContent="Access denied. This Gmail is not the authorized Madhav Book owner.";setupStatus.className="notice notice-error";return;}
+ loginView.hidden=true;loginView.style.display="none";
+ adminView.hidden=false;adminView.style.display="block";
+ $("#ownerEmail").textContent=user.email||"Authorized owner";
+ verifiedUid=user.uid;
+ setupStatus.textContent="Owner verified. Dashboard is opening.";
+ try{await loadSection(activeSection);notify("Dashboard ready.");}
+ catch(e){notify("Dashboard opened, but data could not load: "+e.message,true);}
+}
+async function handleAuthUser(user){
+ if(!user){showLogin();setupStatus.textContent="Sign in with the owner Gmail and password to continue.";setupStatus.className="notice";return;}
+ if(verifiedUid===user.uid&&adminView.hidden===false)return;
+ if(verificationPromise)return verificationPromise;
+ verificationPromise=showDashboard(user).finally(()=>{verificationPromise=null;});
+ return verificationPromise;
+}
+(async function initializeOwnerLogin(){
+ try{
+  await setPersistence(auth,inMemoryPersistence);
+  await signOut(auth).catch(()=>{});
+  showLogin();
+  onAuthStateChanged(auth,user=>{handleAuthUser(user).catch(e=>{console.error("Madhav admin auth state error:",e);showLogin();message("Dashboard error: "+(e.message||"Unknown error"),true);});});
+ }catch(e){console.error("Madhav admin initialization error:",e);showLogin();setupStatus.textContent="Secure login could not start: "+e.message;setupStatus.className="notice notice-error";}
+})();
+loginForm.addEventListener("submit",async e=>{e.preventDefault();loginButton.disabled=true;message("Checking owner credentials…");try{const result=await signInWithEmailAndPassword(auth,$("#email").value.trim(),$("#password").value);if(!ownerAllowed(result.user)){await signOut(auth);throw new Error("This Gmail is not the authorized Madhav Book owner.");}await handleAuthUser(result.user);}catch(err){console.error("Madhav owner sign-in error:",err);message(err.code?err.code+": "+err.message:(err.message||"Sign-in failed."),true);}finally{loginButton.disabled=false;}});
 $("#resetButton").addEventListener("click",async()=>{const email=$("#email").value.trim();if(!email){message("Enter your owner Gmail first.");return;}try{await sendPasswordResetEmail(auth,email);message("Password reset email sent if this address is registered.");}catch(e){message(e.message,true);}});
 $("#signOutButton").addEventListener("click",()=>signOut(auth));
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));loadSection(b.dataset.section);}));
