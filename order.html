@@ -82,6 +82,7 @@ input:focus,textarea:focus{border-color:#6b8a75;box-shadow:0 0 0 2px #6b8a751c}
   <div class="fields">
    <label>Full name<input name="customerName" autocomplete="name" placeholder="Your full name" maxlength="80" required></label>
    <label>Mobile number<input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit number" pattern="[6-9][0-9]{9}" maxlength="10" required></label>
+   <label>Email address<input name="email" type="email" autocomplete="email" placeholder="Google account email" maxlength="120" required></label>
    <label>State<input name="state" autocomplete="address-level1" placeholder="State" value="Uttar Pradesh" maxlength="60" required></label>
    <label>District<input name="district" autocomplete="address-level2" placeholder="District" value="Ballia" maxlength="60" required></label>
    <label class="full">Village / locality<input name="village" autocomplete="address-level3" placeholder="Village or locality" maxlength="80" required></label>
@@ -157,7 +158,7 @@ document.getElementById('utrForm').addEventListener('submit',async e=>{
   const utr=e.currentTarget.elements.utr.value.trim();
   const orderNumber='MBD-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
   const items=draft.items.map(x=>({name:String(x.name),price:Number(x.price),quantity:Number(x.quantity)}));
-  const orderPayload={orderNumber,customerName:delivery.customerName,phone:delivery.mobile,state:delivery.state,district:delivery.district,village:delivery.village,address:delivery.address,items,total:Number(total.toFixed(2)),paymentMethod:'UPI QR',paymentStatus:'submitted_for_verification',utr,status:'pending',source:'website'};
+  const orderPayload={orderNumber,customerName:delivery.customerName,phone:delivery.mobile,email:delivery.email.trim().toLowerCase(),state:delivery.state,district:delivery.district,village:delivery.village,address:delivery.address,items,total:Number(total.toFixed(2)),paymentMethod:'UPI QR',paymentStatus:'submitted_for_verification',utr,status:'pending',source:'website'};
   const savedId=await window.madhavPersistOrder(orderPayload);
   const lines=items.map(x=>'• '+x.name+'  × '+x.quantity+'  =  '+money(x.price*x.quantity));
   const message=[
