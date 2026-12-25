@@ -274,14 +274,21 @@ async function loadSection(section){
   const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
   rows.sort((a,b)=>(Number(a.sortOrder??9999)-Number(b.sortOrder??9999)));
   renderRecords(rows,meta);
-  // Preserve first-run catalogue setup, but only seed after the server confirms
-  // the collection is truly empty (never seed from an empty offline cache).
-  if(!snap.metadata.fromCache&&!rows.length&&(section==="products"||section==="books")&&!seededCollections.has(section)){
+  // Reconcile the built-in catalogue after a confirmed server snapshot.
+  // This keeps every homepage default manageable in the Admin Panel without
+  // duplicating products already present in Firestore or overwriting edits/status.
+  if(!snap.metadata.fromCache&&(section==="products"||section==="books")&&!seededCollections.has(section)){
    seededCollections.add(section);
    const defaults=section==="products"?(window.MADHAV_DEFAULT_PRODUCTS||[]):(window.MADHAV_DEFAULT_BOOKS||[]);
-   if(defaults.length){
-    try{await Promise.all(defaults.map((item,index)=>addDoc(collection(db,section),{...item,active:true,sortOrder:index,createdAt:serverTimestamp()})));}
-    catch(e){seededCollections.delete(section);if(activeSection===section)notify("Default catalogue setup failed: "+e.message,true);}
+   const key=item=>String(item.name||item.title||"").trim().toLocaleLowerCase();
+   const existing=new Set(rows.map(key));
+   const missing=defaults.filter(item=>key(item)&&!existing.has(key(item)));
+   if(missing.length){
+    try{
+     let nextOrder=rows.reduce((max,item)=>Math.max(max,Number.isFinite(Number(item.sortOrder))?Number(item.sortOrder):-1),-1)+1;
+     await Promise.all(missing.map((item,index)=>addDoc(collection(db,section),{...item,active:true,sortOrder:nextOrder+index,createdAt:serverTimestamp()})));
+     if(activeSection===section)notify(missing.length+" missing default "+(section==="products"?"product(s)":"book(s)")+" added to Admin Panel.");
+    }catch(e){seededCollections.delete(section);if(activeSection===section)notify("Default catalogue sync failed: "+e.message,true);}
    }
   }
  },e=>{if(activeSection===section)tableWrap.innerHTML='<div class="empty error-text">Could not load data: '+safe(e.message)+'</div>';});
