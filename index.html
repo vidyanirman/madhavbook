@@ -974,6 +974,26 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 .smart-search-option .smart-search-price{font-size:11px;font-weight:800;white-space:nowrap;color:#244b3f}
 @media(max-width:600px){.market-search .smart-search-suggestions{left:-8px;right:-8px}.catalog-search .smart-search-suggestions{left:-2px;right:-2px}.smart-search-suggestions{max-height:290px}}
 </style>
+<style id="madhav-no-blue-tap-flash">
+/* Remove the browser's blue rectangular tap flash without changing click behavior. */
+html, body, * { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"], [tabindex], input, select, textarea {
+  -webkit-tap-highlight-color: transparent !important;
+}
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* Keep a subtle, non-blue focus indicator for keyboard navigation. */
+a:focus-visible, button:focus-visible,
+[role="button"]:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid #b88a57 !important;
+  outline-offset: 2px;
+}
+</style>
 </head>
 <body>
 <div class="topline">YOUR NEIGHBOURHOOD STATIONERY DESTINATION <span>✦</span></div>
