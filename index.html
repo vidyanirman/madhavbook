@@ -1222,7 +1222,7 @@ document.getElementById('detailBuyNow').addEventListener('click',openBuyNowCheck
 
 function renderFeaturedSlider(){
  const track=document.getElementById('featuredSliderTrack');if(!track)return;
- const cards=products.map((p,i)=>({...p,_index:i})).filter(p=>p.active!==false).map(p=>'<article class="featured-item" data-featured-product="'+p._index+'" tabindex="0" role="button" aria-label="View '+p.name.replace(/"/g,'&quot;')+'"><div class="featured-item-image"><img src="'+(p.image||'')+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"></div><div class="featured-item-copy"><small>'+p.cat+'</small><h3>'+p.name+'</h3><strong>'+rupee(p.price)+'</strong></div></article>').join('');
+ const cards=products.map((p,i)=>({...p,_index:i})).filter(p=>p.active!==false).map(p=>'<article class="featured-item" data-featured-product="'+p._index+'" tabindex="0" role="button" aria-label="View '+p.name.replace(/"/g,'&quot;')+'"><div class="featured-item-image"><img src="'+(p.image||'')+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"></div><div class="featured-item-copy"><h3>'+p.name+'</h3><strong>'+rupee(p.price)+'</strong></div></article>').join('');
  track.innerHTML=cards+cards;
  track.addEventListener('click',e=>{const card=e.target.closest('[data-featured-product]');if(card)openProductDetail(Number(card.dataset.featuredProduct))});
  track.addEventListener('keydown',e=>{const card=e.target.closest('[data-featured-product]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openProductDetail(Number(card.dataset.featuredProduct))}});
