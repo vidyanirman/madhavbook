@@ -424,6 +424,26 @@ async function toggleRecord(id,isActive){try{await updateDoc(doc(db,activeSectio
 async function removeRecord(id){if(!confirm("Delete this record permanently?"))return;try{await deleteDoc(doc(db,activeSection,id));notify("Record deleted.");loadSection(activeSection);}catch(e){notify(e.message,true);}}
 
 </script>
+<style id="madhav-no-blue-tap-flash">
+/* Remove the browser's blue rectangular tap flash without changing click behavior. */
+html, body, * { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"], [tabindex], input, select, textarea {
+  -webkit-tap-highlight-color: transparent !important;
+}
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* Keep a subtle, non-blue focus indicator for keyboard navigation. */
+a:focus-visible, button:focus-visible,
+[role="button"]:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid #b88a57 !important;
+  outline-offset: 2px;
+}
+</style>
 </head>
 <body><main class="shell">
 <header class="topbar"><a class="brand" href="./"><img class="brand-logo" src="logo.png" alt="Madhav Book logo"><span><b>MADHAV BOOK</b><small>OWNER CONTROL CENTER</small></span></a><div class="header-actions"><button id="installPanelButton" class="install-panel-btn" type="button" aria-label="Install Madhav Admin Panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Install Panel</span></button></div><span class="owner-pill"><i></i> OWNER ONLY</span></header>
