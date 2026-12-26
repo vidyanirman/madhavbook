@@ -960,6 +960,20 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 }
 </style>
 
+
+<style id="madhav-smart-search-styles">
+.market-search,.catalog-search{position:relative}
+.smart-search-suggestions{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:1500;display:none;max-height:340px;overflow:auto;background:#fffdf7;border:1px solid #e5dfd1;border-radius:9px;box-shadow:0 18px 42px rgba(23,43,38,.18);padding:6px}
+.smart-search-suggestions.is-open{display:block}
+.smart-search-option{width:100%;display:flex;align-items:center;gap:11px;padding:10px;border:0;border-radius:6px;background:transparent;text-align:left;color:#203b30;cursor:pointer}
+.smart-search-option:hover,.smart-search-option[aria-selected="true"]{background:#f0eee5}
+.smart-search-option .smart-search-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:7px;background:#e9eee5;color:#426b59;font-size:17px}
+.smart-search-option .smart-search-copy{min-width:0;flex:1}
+.smart-search-option strong{display:block;font-size:11px;line-height:1.4;white-space:normal}
+.smart-search-option small{display:block;margin-top:3px;color:#858d83;font-size:9px;line-height:1.4}
+.smart-search-option .smart-search-price{font-size:11px;font-weight:800;white-space:nowrap;color:#244b3f}
+@media(max-width:600px){.market-search .smart-search-suggestions{left:-8px;right:-8px}.catalog-search .smart-search-suggestions{left:-2px;right:-2px}.smart-search-suggestions{max-height:290px}}
+</style>
 </head>
 <body>
 <div class="topline">YOUR NEIGHBOURHOOD STATIONERY DESTINATION <span>✦</span></div>
@@ -1426,5 +1440,79 @@ if("serviceWorker" in navigator){
   navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("Madhav customer app service worker registration failed:",error));
  });
 }
+</script>
+
+<script id="madhav-smart-product-search">
+(()=>{
+ const inputs=[document.getElementById('topProductSearch'),document.getElementById('productSearch')].filter(Boolean);
+ if(!inputs.length||inputs.some(el=>el.dataset.smartSearchReady))return;
+ const clean=v=>String(v??'').trim();
+ const escapeHtml=v=>clean(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fields=p=>[
+  p.name,p.brand,p.manufacturer,p.author,p.cat,p.category,p.pack,p.class,p.className,p.grade,p.standard,p.subject,p.board,p.description,p.sku
+ ].map(clean).filter(Boolean);
+ const meta=p=>[p.brand||p.manufacturer,p.class||p.className||p.grade||p.standard,p.cat||p.category,p.pack].map(clean).filter(Boolean).join(' · ');
+ const panels=new Map();
+ inputs.forEach(input=>{
+  const host=input.closest('.market-search,.catalog-search')||input.parentElement;
+  const panel=document.createElement('div');
+  panel.className='smart-search-suggestions';
+  panel.setAttribute('role','listbox');
+  panel.setAttribute('aria-label','Product suggestions');
+  host.appendChild(panel);
+  panels.set(input,panel);
+  input.setAttribute('autocomplete','off');
+  input.setAttribute('aria-autocomplete','list');
+  input.dataset.smartSearchReady='1';
+ });
+ let active=-1,current=[];
+ function closeAll(){panels.forEach(panel=>{panel.classList.remove('is-open');panel.innerHTML=''});active=-1;current=[];}
+ function selectProduct(p){
+  const term=clean(p.name);
+  const top=document.getElementById('topProductSearch'),catalog=document.getElementById('productSearch');
+  if(top)top.value=term;if(catalog)catalog.value=term;
+  if(typeof activeFilter!=='undefined')activeFilter='All';
+  const filterBox=document.getElementById('catalogFilters');
+  if(filterBox)filterBox.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter==='All'));
+  if(typeof renderProducts==='function')renderProducts();
+  closeAll();
+  document.getElementById('productCatalog')?.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function draw(input,query){
+  const panel=panels.get(input);if(!panel)return;
+  const q=clean(query).toLocaleLowerCase();
+  if(q.length<1){panel.classList.remove('is-open');panel.innerHTML='';return;}
+  const matches=(Array.isArray(products)?products:[]).map((p,index)=>({p,index,hay:fields(p).join(' ').toLocaleLowerCase()}))
+   .filter(x=>x.p&&x.p.active!==false&&x.hay.includes(q)).slice(0,7);
+  current=matches;active=-1;
+  if(!matches.length){panel.innerHTML='<div class="smart-search-option" aria-disabled="true"><span class="smart-search-icon">⌕</span><span class="smart-search-copy"><strong>No matching products</strong><small>Try a product name, brand, class or category.</small></span></div>';panel.classList.add('is-open');return;}
+  panel.innerHTML=matches.map((x,i)=>'<button type="button" class="smart-search-option" role="option" aria-selected="false" data-smart-index="'+i+'"><span class="smart-search-icon">⌕</span><span class="smart-search-copy"><strong>'+escapeHtml(x.p.name||'Product')+'</strong><small>'+escapeHtml(meta(x.p)||'Madhav Book Dipo product')+'</small></span><span class="smart-search-price">'+escapeHtml(typeof rupee==='function'?rupee(x.p.price):'')+'</span></button>').join('');
+  panel.classList.add('is-open');
+ }
+ function setActive(input,next){
+  const panel=panels.get(input);if(!panel)return;
+  const options=[...panel.querySelectorAll('[data-smart-index]')];if(!options.length)return;
+  active=(next+options.length)%options.length;
+  options.forEach((el,i)=>el.setAttribute('aria-selected',String(i===active)));
+  options[active].scrollIntoView({block:'nearest'});
+ }
+ inputs.forEach(input=>{
+  input.addEventListener('input',()=>draw(input,input.value));
+  input.addEventListener('focus',()=>{if(input.value.trim())draw(input,input.value)});
+  input.addEventListener('keydown',e=>{
+   const panel=panels.get(input);if(!panel?.classList.contains('is-open'))return;
+   if(e.key==='ArrowDown'){e.preventDefault();setActive(input,active+1);}
+   else if(e.key==='ArrowUp'){e.preventDefault();setActive(input,active<0?current.length-1:active-1);}
+   else if(e.key==='Enter'&&active>=0&&current[active]){e.preventDefault();e.stopImmediatePropagation();selectProduct(current[active].p);}
+   else if(e.key==='Escape'){closeAll();}
+  });
+  panels.get(input).addEventListener('click',e=>{
+   const option=e.target.closest('[data-smart-index]');if(!option)return;
+   const match=current[Number(option.dataset.smartIndex)];if(match)selectProduct(match.p);
+  });
+ });
+ document.addEventListener('click',e=>{if(!inputs.some(input=>input.closest('.market-search,.catalog-search')?.contains(e.target)))closeAll();});
+ window.addEventListener('madhav-products-updated',()=>{inputs.forEach(input=>{const panel=panels.get(input);if(panel?.classList.contains('is-open'))draw(input,input.value);});});
+})();
 </script>
 </body></html>
