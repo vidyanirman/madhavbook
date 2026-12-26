@@ -59,7 +59,27 @@ body.detail-open{overflow:hidden}
 @media(max-width:600px){#madhavBackToTop{right:15px;bottom:calc(84px + env(safe-area-inset-bottom));width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){#madhavBackToTop{transition:none}html{scroll-behavior:auto}}
 </style>
-<link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png"></head>
+<link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png"><style id="madhav-no-blue-tap-flash">
+/* Remove the browser's blue rectangular tap flash without changing click behavior. */
+html, body, * { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"], [tabindex], input, select, textarea {
+  -webkit-tap-highlight-color: transparent !important;
+}
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* Keep a subtle, non-blue focus indicator for keyboard navigation. */
+a:focus-visible, button:focus-visible,
+[role="button"]:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid #b88a57 !important;
+  outline-offset: 2px;
+}
+</style>
+</head>
 <body>
 <header class="header">
  <a class="brand" href="index.html"><img class="mark" src="logo.png" alt="Madhav Book Dipo logo" width="46" height="46"><span><b>MADHAV BOOK DIPO</b><small>BOOK COLLECTION</small></span></a>
