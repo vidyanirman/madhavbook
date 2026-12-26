@@ -1028,7 +1028,7 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 <section class="catalog-section" id="productCatalog">
  <div class="catalog-wrap">
   <div class="catalog-heading"><div><div class="eyebrow"><i></i> THE MADHAV STORE EDIT</div><h2>Shop your <em>essentials.</em></h2><p>Thoughtfully picked stationery for school, study and creative days.</p></div></div>
-  <div class="catalog-toolbar"><label class="catalog-search"><span>⌕</span><input id="productSearch" type="search" placeholder="Search pens, notebooks, art supplies..." aria-label="Search products"></label><div class="catalog-filters" id="catalogFilters"><button class="filter-chip active" data-filter="All">All items</button><button class="filter-chip" data-filter="Pens">Pens</button><button class="filter-chip" data-filter="Pencils">Pencils</button><button class="filter-chip" data-filter="Notebooks">Notebooks</button><button class="filter-chip" data-filter="Stationery">Stationery</button></div><button class="cart-open" id="openCart" aria-label="Open shopping cart">🛒 <span>Cart</span><b id="cartCount">0</b></button></div>
+  <div class="catalog-toolbar"><label class="catalog-search"><span>⌕</span><input id="productSearch" type="search" placeholder="Search pens, notebooks, art supplies..." aria-label="Search products"></label><button class="cart-open" id="openCart" aria-label="Open shopping cart">🛒 <span>Cart</span><b id="cartCount">0</b></button></div>
   <div class="catalog-meta"><span id="resultCount">Showing 100 products</span><span>Prices in INR · Retail prices are indicative</span></div>
   <div class="product-grid" id="productGrid"></div>
   <div class="catalog-empty" id="catalogEmpty" hidden>No products found. Try another search.</div>
@@ -1165,9 +1165,9 @@ function openProductDetail(id){
   detailBodyStyles={position:document.body.style.position,top:document.body.style.top,left:document.body.style.left,right:document.body.style.right,width:document.body.style.width,overflow:document.body.style.overflow};
   document.body.style.position='fixed';document.body.style.top=(-detailReturnScrollY)+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';document.body.style.overflow='hidden';
  }
- document.getElementById('detailProductCategory').textContent=p.cat.toUpperCase();
+ document.getElementById('detailProductCategory').textContent="";
  document.getElementById('detailProductName').textContent=p.name;
- document.getElementById('detailProductPack').textContent=p.pack||'Everyday '+p.cat.toLowerCase()+' essential';
+ document.getElementById('detailProductPack').textContent=p.pack||'Everyday stationery essential';
  document.getElementById('detailProductPrice').textContent=rupee(p.price);
  document.getElementById('detailProductImage').innerHTML=p.image?'<img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'">':'<span class="product-detail-placeholder">M</span>';
  detailOverlay.classList.add('open');detailOverlay.setAttribute('aria-hidden','false');syncOrderModalLock();
@@ -1254,8 +1254,8 @@ renderHeroStationery();
 
 function renderProducts(){
  const q=search.value.trim().toLowerCase();
- const list=products.map((p,i)=>({...p,id:i,number:i+1})).filter(p=>p&&p.active!==false&&(activeFilter==='All'||p.cat===activeFilter)&&(!q||[p.name,p.brand,p.manufacturer,p.author,p.cat,p.category,p.pack,p.class,p.className,p.grade,p.standard,p.subject,p.board,p.description,p.sku].filter(Boolean).join(' ').toLowerCase().includes(q)));
- grid.innerHTML=list.map(p=>'<article class="product-card with-image" data-product-detail="'+p.id+'"><div class="product-image">'+(p.image?'<img src="'+p.image+'" alt="'+String(p.name||'Product').replace(/"/g,'&quot;')+'" loading="lazy">':'<div class="product-placeholder" aria-label="No product photo"><span>✦</span><small>MADHAV BOOK</small><b>'+String(p.cat||'PRODUCT').replace(/[&<>"']/g,'')+'</b></div>')+'<span class="product-category">'+String(p.cat||'Product')+'</span></div><div class="product-info"><h3>'+String(p.name||'Untitled product')+'</h3><div class="product-sub">'+(p.pack||'Everyday '+String(p.cat||'store').toLowerCase()+' essential')+'</div><div class="product-buy"><strong class="product-price">'+rupee(p.price)+'</strong><button class="wish-toggle" data-wish="'+p.id+'" aria-label="Save to wishlist">♡</button><button class="add-cart" data-add="'+p.id+'"><span>＋</span> Add to cart</button></div></div></article>').join('');
+ const list=products.map((p,i)=>({...p,id:i,number:i+1})).filter(p=>p&&p.active!==false&&(!q||[p.name,p.brand,p.manufacturer,p.author,p.cat,p.category,p.pack,p.class,p.className,p.grade,p.standard,p.subject,p.board,p.description,p.sku].filter(Boolean).join(' ').toLowerCase().includes(q)));
+ grid.innerHTML=list.map(p=>'<article class="product-card with-image" data-product-detail="'+p.id+'"><div class="product-image">'+(p.image?'<img src="'+p.image+'" alt="'+String(p.name||'Product').replace(/"/g,'&quot;')+'" loading="lazy">':'<div class="product-placeholder" aria-label="No product photo"><span>✦</span><small>MADHAV BOOK</small><b>PRODUCT</b></div>')+'</div><div class="product-info"><h3>'+String(p.name||'Untitled product')+'</h3><div class="product-sub">'+(p.pack||'Everyday stationery essential')+'</div><div class="product-buy"><strong class="product-price">'+rupee(p.price)+'</strong><button class="wish-toggle" data-wish="'+p.id+'" aria-label="Save to wishlist">♡</button><button class="add-cart" data-add="'+p.id+'"><span>＋</span> Add to cart</button></div></div></article>').join('');
  grid.querySelectorAll('[data-wish]').forEach(b=>{const saved=wishlist.includes(Number(b.dataset.wish));b.classList.toggle('saved',saved);b.textContent=saved?'♥':'♡'});
  document.getElementById('resultCount').textContent='Showing '+list.length+' of '+products.length+' products';
  document.getElementById('catalogEmpty').hidden=list.length!==0;
@@ -1285,7 +1285,7 @@ function openCart(){document.getElementById('cartDrawer').classList.add('open');
 function closeCart(){document.getElementById('cartDrawer').classList.remove('open');document.getElementById('cartOverlay').classList.remove('open');document.getElementById('cartDrawer').setAttribute('aria-hidden','true');document.body.style.overflow=''}
 grid.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const id=b.dataset.add;cart[id]=(cart[id]||0)+1;saveCart();const old=b.innerHTML;b.innerHTML='✓ Added';b.style.background='#d77c4d';setTimeout(()=>{b.innerHTML=old;b.style.background=''},850)});
 document.getElementById('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(!b)return;const id=b.dataset.qty;cart[id]=(cart[id]||0)+Number(b.dataset.step);if(cart[id]<=0)delete cart[id];saveCart()});
-filters.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;filters.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});
+// Category filters removed: the catalogue always shows every active product.
 search.addEventListener('input',renderProducts);
 const topSearch=document.getElementById('topProductSearch');
 topSearch.addEventListener('input',()=>{search.value=topSearch.value;renderProducts()});
@@ -1516,3 +1516,19 @@ if("serviceWorker" in navigator){
 })();
 </script>
 </body></html>
+
+/* Keep full product photos visible without opening product details */
+#productCatalog .product-card.with-image .product-image{
+ height:220px!important;min-height:220px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:10px!important;background:#f7f4eb!important;overflow:hidden!important;
+}
+#productCatalog .product-card.with-image .product-image img{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;object-position:center!important;transform:none!important;
+}
+#productCatalog .product-card.with-image:hover .product-image img{transform:none!important}
+#productCatalog .product-category{display:none!important}
+.product-detail-category{display:none!important}
+@media(max-width:480px){#productCatalog .product-card.with-image .product-image{height:190px!important;min-height:190px!important;padding:8px!important}}
