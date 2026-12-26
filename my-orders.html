@@ -12,6 +12,26 @@
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif}.top{height:72px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1080px)/2))}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:1.3px;font-size:12px}.brand img{width:42px;height:42px;object-fit:contain}.brand small{display:block;font-size:8px;letter-spacing:1.8px;color:var(--muted);margin-top:3px}.back{color:var(--green);text-decoration:none;font-size:11px;font-weight:700}.wrap{width:min(900px,calc(100% - 32px));margin:34px auto 70px}.hero{background:var(--green);color:#f7f1e4;border-radius:12px;padding:30px 32px;position:relative;overflow:hidden}.eyebrow{font-size:9px;letter-spacing:2px;color:#e7bd91;font-weight:800}.hero h1{font:700 clamp(30px,5vw,46px)/1.08 'Playfair Display',serif;margin:12px 0 8px}.hero p{font-size:12px;line-height:1.7;color:#e0e7dd;margin:0;max-width:540px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:18px;box-shadow:0 12px 35px #263c2b0b}.panel h2{font:700 23px 'Playfair Display',serif;margin:0 0 7px}.muted{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 18px}.field{display:flex;flex-direction:column;gap:7px;max-width:420px;margin:12px 0}.field label{font-size:10px;font-weight:800;color:#45594c}.field input{height:45px;border:1px solid #dfe2d8;border-radius:7px;padding:0 13px;font:500 13px 'DM Sans',sans-serif;background:white;color:var(--ink);outline:none}.field input:focus{border-color:#78917d;box-shadow:0 0 0 3px #78917d20}.btn{border:0;border-radius:7px;background:var(--ink);color:white;padding:13px 18px;font:800 11px 'DM Sans',sans-serif;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.feedback{font-size:11px;line-height:1.6;color:#9a5238;min-height:18px;margin:12px 0 0}.orders-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.orders-head h2{margin:0}.order{border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;background:#fffefa}.order-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.order-id{font-size:12px;font-weight:800;color:var(--green)}.order-date{font-size:9px;color:var(--muted);margin-top:4px}.status{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;padding:7px 9px;border-radius:30px;background:#f1eee2;color:#725e32;white-space:nowrap}.status.delivered{background:#e5f1e7;color:#28633d}.status.cancelled{background:#f8e9e4;color:#9a4c39}.status.shipped,.status.packed{background:#e8eef3;color:#385b78}.track{display:flex;gap:5px;margin:17px 0 12px}.track span{height:5px;border-radius:5px;background:#e6e7df;flex:1}.track span.done{background:#547d61}.items{font-size:11px;line-height:1.8;color:#536258;border-top:1px solid var(--line);padding-top:10px}.order-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:10px;color:var(--muted)}.order-bottom strong{font-size:15px;color:var(--ink)}.empty{padding:30px 15px;text-align:center;color:var(--muted);font-size:12px;background:#faf9f3;border-radius:8px}.hidden{display:none!important}#recaptcha-container{margin:10px 0}.foot{text-align:center;font-size:9px;color:#8b938a;margin:22px 0}
 @media(max-width:560px){.top{height:62px}.wrap{margin:18px auto 50px}.hero{padding:24px 21px}.panel{padding:19px 16px}.orders-head{align-items:flex-start;flex-direction:column}.order-top{align-items:flex-start}.order-bottom{align-items:flex-end}}
 </style>
+<style id="madhav-no-blue-tap-flash">
+/* Remove the browser's blue rectangular tap flash without changing click behavior. */
+html, body, * { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"], [tabindex], input, select, textarea {
+  -webkit-tap-highlight-color: transparent !important;
+}
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* Keep a subtle, non-blue focus indicator for keyboard navigation. */
+a:focus-visible, button:focus-visible,
+[role="button"]:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid #b88a57 !important;
+  outline-offset: 2px;
+}
+</style>
 </head>
 <body>
 <header class="top"><a class="brand" href="index.html"><img src="logo.png" alt="Madhav Book Dipo"><span>MADHAV BOOK DIPO<small>HALDI, BALLIA</small></span></a><a class="back" href="index.html">← Back to Store</a></header>
