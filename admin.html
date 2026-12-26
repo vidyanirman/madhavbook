@@ -179,7 +179,7 @@ async function uploadSupabaseImage(file,path,onRetry=()=>{}){
   }catch(error){
    lastError=error;
    const message=String(error?.message||error);
-   const temporary=/\\b(408|429|500|502|503|504|520|521|522|523|524)\\b|failed to fetch|networkerror|load failed/i.test(message);
+   const temporary=/\b(408|429|500|502|503|504|520|521|522|523|524)\b|failed to fetch|networkerror|load failed/i.test(message);
    if(!temporary||attempt===3)throw error;
    const wait=700*Math.pow(2,attempt);
    onRetry(attempt+1,4,Math.ceil(wait/1000));
