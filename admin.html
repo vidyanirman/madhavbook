@@ -105,6 +105,10 @@ th,td{border-bottom-color:#eee5d6}
 .upload-status{display:block;margin-top:7px;color:#777568;font-size:11px;line-height:1.5}
 .upload-preview{display:block;width:88px;height:88px;object-fit:contain;background:#fff;border:1px solid #e9dfcf;border-radius:10px;padding:5px;margin-top:10px}
 .upload-preview[hidden]{display:none}
+.upload-status{overflow-wrap:anywhere}
+.image-file-input:focus-visible{outline:2px solid #b78a4b;outline-offset:2px}
+.upload-preview{max-width:100%;transition:opacity .2s}
+.upload-preview:not([hidden]){box-shadow:0 4px 16px #263b2b12}
 
 
 /* Gold-outline navigation: transparent by default, cream only on selection */
@@ -165,7 +169,25 @@ const app=initializeApp(window.MADHAV_FIREBASE_CONFIG),auth=getAuth(app),db=getF
 const SUPABASE_URL="https://avnhjciuglpowftarimc.supabase.co",SUPABASE_PUBLISHABLE_KEY="sb_publishable_1KsiSG6d8LH_h24-CfT0BA_3whBEEuF",SUPABASE_BUCKET="madhavbook-photos";
 function storageObjectUrl(path){return SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/");}
 async function supabaseStorageRequest(path,options={}){const user=auth.currentUser;if(!user||!ownerAllowed(user))throw new Error("Please sign in with the authorized owner account again.");const token=await user.getIdToken();const response=await fetch(storageObjectUrl(path),{...options,headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,...(options.headers||{})}});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}return response;}
-async function uploadSupabaseImage(file,path){await supabaseStorageRequest(path,{method:"POST",headers:{"Content-Type":file.type,"x-upsert":"false","cache-control":"public, max-age=31536000"},body:file});return SUPABASE_URL+"/storage/v1/object/public/"+SUPABASE_BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/");}
+async function uploadSupabaseImage(file,path,onRetry=()=>{}){
+ const publicUrl=SUPABASE_URL+"/storage/v1/object/public/"+SUPABASE_BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/");
+ let lastError;
+ for(let attempt=0;attempt<4;attempt++){
+  try{
+   await supabaseStorageRequest(path,{method:"POST",headers:{"Content-Type":file.type,"x-upsert":"true","cache-control":"public, max-age=31536000"},body:file});
+   return publicUrl;
+  }catch(error){
+   lastError=error;
+   const message=String(error?.message||error);
+   const temporary=/\\b(408|429|500|502|503|504|520|521|522|523|524)\\b|failed to fetch|networkerror|load failed/i.test(message);
+   if(!temporary||attempt===3)throw error;
+   const wait=700*Math.pow(2,attempt);
+   onRetry(attempt+1,4,Math.ceil(wait/1000));
+   await new Promise(resolve=>setTimeout(resolve,wait));
+  }
+ }
+ throw lastError||new Error("Image upload could not be completed.");
+}
 
 async function optimizeImageForUpload(file){
  if(file.size<350*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))return file;
@@ -186,6 +208,7 @@ async function optimizeImageForUpload(file){
 async function deleteSupabaseImage(path){const user=auth.currentUser;if(!user||!ownerAllowed(user))throw new Error("Please sign in with the authorized owner account again.");const token=await user.getIdToken();const response=await fetch(SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET,{method:"DELETE",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({prefixes:[path]})});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}}
 const loginView=$("#loginView"),adminView=$("#adminView"),loginForm=$("#loginForm"),loginButton=$("#loginButton"),loginMessage=$("#loginMessage"),setupStatus=$("#setupStatus"),tableWrap=$("#tableWrap"),editor=$("#editor");
 let activeSection="orders", verifiedUid=null, verificationPromise=null, ordersUnsubscribe=null, recordsUnsubscribe=null, seededCollections=new Set();
+const pendingImageUploads=new Set();
 const permanentlyRemovedProductNames=new Set(["pentonic g-rt retractable gel pen","pentonic clr transparent ball pen","linc pentonic ball pen"]);
 const sections={
  products:{title:"Products",desc:"Manage the existing homepage product catalogue and new items.",add:"Add product",fields:[["name","Product name","text",true],["cat","Category (Pens / Pencils / Notebooks / Stationery)","text",true],["price","Price (₹)","number",true],["pack","Pack / product details","text",false],["image","Product image","url",false],["active","Visible on storefront","checkbox",false]]},
@@ -351,14 +374,21 @@ function openEditor(record={}){
   if(file.size>5*1024*1024){status.textContent="Image is larger than 5 MB. Choose a smaller image.";return;}
   const user=auth.currentUser;
   if(!user||!ownerAllowed(user)){status.textContent="Owner login verification is missing. Sign in again.";return;}
-  fileInput.disabled=true;status.textContent="Uploading image securely…";
+  const uploadKey=activeSection+":"+key;
+  if(pendingImageUploads.has(uploadKey))return;
+  pendingImageUploads.add(uploadKey);
+  const saveButton=editor.querySelector('#recordForm [type="submit"]');
+  fileInput.disabled=true;if(saveButton)saveButton.disabled=true;
+  status.textContent="Preparing secure image upload…";
   try{
    const cleanName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,"-").slice(-90)||"image";
    const path="catalog/"+user.uid+"/"+activeSection+"-"+Date.now()+"-"+cleanName;
    status.textContent="Optimizing image for faster upload…";
    const uploadFile=await optimizeImageForUpload(file);
-   status.textContent="Uploading image…";
-   const downloadUrl=await uploadSupabaseImage(uploadFile,path);
+   status.textContent="Uploading image securely…";
+   const downloadUrl=await uploadSupabaseImage(uploadFile,path,(retry,total,seconds)=>{
+    status.textContent="Temporary storage response. Retrying upload ("+retry+"/"+(total-1)+") in "+seconds+"s…";
+   });
    urlInput.value=downloadUrl;
    urlInput.dataset.supabasePath=path;
    preview.src=downloadUrl;preview.hidden=false;
@@ -370,10 +400,16 @@ function openEditor(record={}){
   }catch(err){
    console.error("Madhav image upload failed:",err);
    status.textContent="Upload failed: "+(err.code||err.message||"Check Supabase Firebase third-party auth and Storage policies.");
-  }finally{fileInput.disabled=false;}
+  }finally{
+   pendingImageUploads.delete(uploadKey);
+   fileInput.disabled=false;
+   if(saveButton&&saveButton.isConnected)saveButton.disabled=false;
+  }
  }));
  $("#recordForm").addEventListener("submit",async e=>{
-  e.preventDefault();const form=e.currentTarget,saveButton=form.querySelector('[type="submit"]');if(saveButton.disabled)return;saveButton.disabled=true;saveButton.textContent="Saving…";const data={};
+  e.preventDefault();
+  if(pendingImageUploads.size){notify("Image upload is still running. Please wait for the preview confirmation before saving.",true);return;}
+  const form=e.currentTarget,saveButton=form.querySelector('[type="submit"]');if(saveButton.disabled)return;saveButton.disabled=true;saveButton.textContent="Saving…";const data={};
   for(const [key,label,type] of meta.fields){const el=e.currentTarget.elements[key];data[key]=type==="checkbox"?el.checked:type==="number"?Number(el.value):el.value.trim();}
   data.updatedAt=serverTimestamp();
   try{
