@@ -409,6 +409,46 @@ function openEditor(record={}){
  }
 
  $("#cancelEdit").addEventListener("click",()=>editor.hidden=true);
+ editor.querySelectorAll("[data-upload-preview]").forEach(preview=>{
+  const key=preview.dataset.uploadPreview;
+  const cropButton=document.createElement("button");
+  cropButton.type="button";cropButton.className="row-btn";cropButton.textContent="Crop photo";cropButton.dataset.cropSingle=key;
+  preview.insertAdjacentElement("afterend",cropButton);
+  cropButton.addEventListener("click",async()=>{
+   const source=preview.src;
+   if(!source||preview.hidden)return;
+   const user=auth.currentUser;
+   if(!user||!ownerAllowed(user)){editor.querySelector('[data-upload-status="'+key+'"]').textContent="Owner verification missing. Sign in again.";return;}
+   const modal=document.createElement("div");modal.className="image-crop-modal";
+   modal.innerHTML='<section class="image-crop-panel" role="dialog" aria-modal="true" aria-label="Crop product photo"><header><strong>Advanced photo crop</strong><button type="button" data-crop-close aria-label="Close crop editor">×</button></header><p>Adjust zoom and position. The final photo is square.</p><canvas width="360" height="360"></canvas><label>Zoom <input type="range" min="1" max="3" step=".05" value="1" data-crop-zoom></label><label>Horizontal <input type="range" min="0" max="1" step=".01" value=".5" data-crop-x></label><label>Vertical <input type="range" min="0" max="1" step=".01" value=".5" data-crop-y></label><footer><button type="button" data-crop-cancel>Cancel</button><button type="button" data-crop-save>Crop & Save</button></footer><small data-crop-status>Preparing image…</small></section>';
+   manager.appendChild(modal);
+   const canvas=modal.querySelector("canvas"),ctx=canvas.getContext("2d"),zoom=modal.querySelector("[data-crop-zoom]"),xpos=modal.querySelector("[data-crop-x]"),ypos=modal.querySelector("[data-crop-y]"),save=modal.querySelector("[data-crop-save]"),cropStatus=modal.querySelector("[data-crop-status]"),img=new Image();
+   img.crossOrigin="anonymous";let ready=false;const close=()=>modal.remove();
+   modal.querySelector("[data-crop-close]").onclick=close;modal.querySelector("[data-crop-cancel]").onclick=close;
+   const draw=()=>{if(!ready)return;const side=Math.min(img.naturalWidth,img.naturalHeight)/Number(zoom.value),left=(img.naturalWidth-side)*Number(xpos.value),top=(img.naturalHeight-side)*Number(ypos.value);ctx.clearRect(0,0,360,360);ctx.drawImage(img,left,top,side,side,0,0,360,360);};
+   img.onload=()=>{ready=true;cropStatus.textContent="Adjust the crop, then save.";draw();};
+   img.onerror=()=>{cropStatus.textContent="Could not load this photo for cropping. Check storage access.";save.disabled=true;};
+   img.src=source;[zoom,xpos,ypos].forEach(input=>input.addEventListener("input",draw));
+   save.onclick=async()=>{
+    if(!ready||save.disabled)return;save.disabled=true;cropStatus.textContent="Rendering cropped image…";
+    try{
+     const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Could not create cropped image.")),"image/webp",.88));
+     const path="catalog/"+user.uid+"/cropped-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+".webp";
+     cropStatus.textContent="Uploading cropped photo…";
+     const url=await uploadSupabaseImage(blob,path,()=>{cropStatus.textContent="Retrying crop upload…";},pct=>{cropStatus.textContent="Uploading cropped photo · "+pct+"%";});
+     const urlInput=$("#recordForm").elements[key];urlInput.value=url;urlInput.dataset.supabasePath=path;preview.src=url;preview.hidden=false;
+     if(activeSection==="products"){
+      const galleryField=$("#recordForm").elements.images;
+      if(galleryField){let gallery=[];try{gallery=JSON.parse(galleryField.value||"[]");}catch{}gallery=[url,...gallery.filter(x=>x!==source&&x!==url)];galleryField.value=JSON.stringify(gallery.slice(0,8));}
+     }
+     const status=editor.querySelector('[data-upload-status="'+key+'"]');status.textContent="Cropped photo uploaded and selected for the website. Click Save changes to publish it.";
+     const removeButton=editor.querySelector('[data-remove-upload="'+key+'"]');
+     if(removeButton){removeButton.onclick=async()=>{if(!confirm("Delete this uploaded image from Supabase Storage?"))return;removeButton.disabled=true;try{await deleteSupabaseImage(path);urlInput.value="";delete urlInput.dataset.supabasePath;preview.removeAttribute("src");preview.hidden=true;removeButton.hidden=true;status.textContent="Image deleted from Supabase. Save changes to update this record.";}catch(err){status.textContent="Delete failed: "+err.message;}finally{removeButton.disabled=false;}};}
+     close();
+    }catch(err){cropStatus.textContent="Crop failed: "+err.message;save.disabled=false;}
+   };
+  });
+ });
  editor.querySelectorAll("[data-upload-for]").forEach(fileInput=>fileInput.addEventListener("change",async()=>{
   const key=fileInput.dataset.uploadFor,file=fileInput.files?.[0];
   if(!file)return;
