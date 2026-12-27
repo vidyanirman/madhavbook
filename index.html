@@ -933,6 +933,21 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
  .hero-typing-line{font-size:10px;min-height:22px}
 }
 @media(prefers-reduced-motion:reduce){.hero-stationery-track,.hero-typing-line i{animation:none}}
+/* Keep full product photos visible without opening product details */
+#productCatalog .product-card.with-image .product-image{
+ height:220px!important;min-height:220px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:10px!important;background:#f7f4eb!important;overflow:hidden!important;
+}
+#productCatalog .product-card.with-image .product-image img{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;object-position:center!important;transform:none!important;
+}
+#productCatalog .product-card.with-image:hover .product-image img{transform:none!important}
+#productCatalog .product-category{display:none!important}
+.product-detail-category{display:none!important}
+@media(max-width:480px){#productCatalog .product-card.with-image .product-image{height:190px!important;min-height:190px!important;padding:8px!important}}
 </style>
 
 <style id="madhav-back-to-top-style">
@@ -1528,19 +1543,3 @@ if("serviceWorker" in navigator){
 })();
 </script>
 </body></html>
-
-/* Keep full product photos visible without opening product details */
-#productCatalog .product-card.with-image .product-image{
- height:220px!important;min-height:220px!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- padding:10px!important;background:#f7f4eb!important;overflow:hidden!important;
-}
-#productCatalog .product-card.with-image .product-image img{
- display:block!important;width:100%!important;height:100%!important;
- max-width:100%!important;max-height:100%!important;
- object-fit:contain!important;object-position:center!important;transform:none!important;
-}
-#productCatalog .product-card.with-image:hover .product-image img{transform:none!important}
-#productCatalog .product-category{display:none!important}
-.product-detail-category{display:none!important}
-@media(max-width:480px){#productCatalog .product-card.with-image .product-image{height:190px!important;min-height:190px!important;padding:8px!important}}
