@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
+.auth-divider{display:flex;align-items:center;gap:12px;max-width:420px;margin:17px 0;color:var(--muted);font-size:10px;font-weight:700}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:var(--line);flex:1}.auth-actions{display:flex;gap:9px;flex-wrap:wrap;max-width:420px}.auth-actions .btn{flex:1;min-width:130px}.secondary-btn{background:#eee9dc;color:var(--ink)}
 :root{--ink:#172b26;--green:#244b3f;--cream:#f5f2e9;--paper:#fffdf7;--muted:#78817a;--line:#e6e5dc;--orange:#d77c4d}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif}.top{height:72px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1080px)/2))}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:1.3px;font-size:12px}.brand img{width:42px;height:42px;object-fit:contain}.brand small{display:block;font-size:8px;letter-spacing:1.8px;color:var(--muted);margin-top:3px}.back{color:var(--green);text-decoration:none;font-size:11px;font-weight:700}.wrap{width:min(900px,calc(100% - 32px));margin:34px auto 70px}.hero{background:var(--green);color:#f7f1e4;border-radius:12px;padding:30px 32px;position:relative;overflow:hidden}.eyebrow{font-size:9px;letter-spacing:2px;color:#e7bd91;font-weight:800}.hero h1{font:700 clamp(30px,5vw,46px)/1.08 'Playfair Display',serif;margin:12px 0 8px}.hero p{font-size:12px;line-height:1.7;color:#e0e7dd;margin:0;max-width:540px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:18px;box-shadow:0 12px 35px #263c2b0b}.panel h2{font:700 23px 'Playfair Display',serif;margin:0 0 7px}.muted{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 18px}.field{display:flex;flex-direction:column;gap:7px;max-width:420px;margin:12px 0}.field label{font-size:10px;font-weight:800;color:#45594c}.field input{height:45px;border:1px solid #dfe2d8;border-radius:7px;padding:0 13px;font:500 13px 'DM Sans',sans-serif;background:white;color:var(--ink);outline:none}.field input:focus{border-color:#78917d;box-shadow:0 0 0 3px #78917d20}.btn{border:0;border-radius:7px;background:var(--ink);color:white;padding:13px 18px;font:800 11px 'DM Sans',sans-serif;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.feedback{font-size:11px;line-height:1.6;color:#9a5238;min-height:18px;margin:12px 0 0}.orders-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.orders-head h2{margin:0}.order{border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;background:#fffefa}.order-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.order-id{font-size:12px;font-weight:800;color:var(--green)}.order-date{font-size:9px;color:var(--muted);margin-top:4px}.status{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;padding:7px 9px;border-radius:30px;background:#f1eee2;color:#725e32;white-space:nowrap}.status.delivered{background:#e5f1e7;color:#28633d}.status.cancelled{background:#f8e9e4;color:#9a4c39}.status.shipped,.status.packed{background:#e8eef3;color:#385b78}.track{display:flex;gap:5px;margin:17px 0 12px}.track span{height:5px;border-radius:5px;background:#e6e7df;flex:1}.track span.done{background:#547d61}.items{font-size:11px;line-height:1.8;color:#536258;border-top:1px solid var(--line);padding-top:10px}.order-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:10px;color:var(--muted)}.order-bottom strong{font-size:15px;color:var(--ink)}.empty{padding:30px 15px;text-align:center;color:var(--muted);font-size:12px;background:#faf9f3;border-radius:8px}.hidden{display:none!important}#recaptcha-container{margin:10px 0}.foot{text-align:center;font-size:9px;color:#8b938a;margin:22px 0}
 @media(max-width:560px){.top{height:62px}.wrap{margin:18px auto 50px}.hero{padding:24px 21px}.panel{padding:19px 16px}.orders-head{align-items:flex-start;flex-direction:column}.order-top{align-items:flex-start}.order-bottom{align-items:flex-end}}
@@ -38,8 +39,15 @@ a:focus-visible, button:focus-visible,
 <main class="wrap">
 <section class="hero"><div class="eyebrow">YOUR PURCHASES · YOUR UPDATES</div><h1>My Orders</h1><p>Sign in with the same Google account used at checkout, then enter your order ID to view its live status.</p></section>
 <section class="panel" id="loginPanel">
- <h2>Access your orders</h2><p class="muted">Sign in with Google using the email address entered at checkout.</p>
+ <h2>Access your orders</h2><p class="muted">Use the same email address entered at checkout. Continue with Google or sign in using your email and password.</p>
  <button class="btn" id="googleSignIn" type="button">Continue with Google →</button>
+ <div class="auth-divider" id="authDivider">OR SIGN IN WITH EMAIL</div>
+ <div id="emailAuth">
+  <div class="field"><label for="authEmail">EMAIL ADDRESS</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+  <div class="field"><label for="authPassword">PASSWORD</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password"></div>
+  <div class="auth-actions"><button class="btn" id="emailSignIn" type="button">Sign In</button><button class="btn secondary-btn" id="createAccount" type="button">Create Account</button></div>
+  <button class="back" id="resetPassword" type="button" style="border:0;background:none;padding:12px 0;cursor:pointer">Forgot password?</button>
+ </div>
  <div id="orderLookup" class="hidden">
   <div class="field"><label for="orderId">Order ID</label><input id="orderId" type="text" autocomplete="off" maxlength="48" placeholder="e.g. MBD-..."></div>
   <button class="btn" id="findOrder" type="button">Find my order →</button>
@@ -55,7 +63,7 @@ a:focus-visible, button:focus-visible,
 <script src="admin/config.js"></script>
 <script type="module">
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {getFirestore,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);
 const auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
@@ -71,6 +79,11 @@ $("googleSignIn").addEventListener("click",async()=>{
  catch(error){feedback(error.message||"Google sign-in failed.");}
  finally{$("googleSignIn").disabled=false;}
 });
+function emailCredentials(){const email=$("authEmail").value.trim().toLowerCase(),password=$("authPassword").value;if(!email||!/^\S+@\S+\.\S+$/.test(email)){feedback("Enter a valid email address.");return null;}if(!password){feedback("Enter your password.");return null;}return {email,password};}
+function setEmailBusy(busy){["emailSignIn","createAccount","resetPassword"].forEach(id=>$(id).disabled=busy);}
+$("emailSignIn").addEventListener("click",async()=>{const credentials=emailCredentials();if(!credentials)return;setEmailBusy(true);feedback("Signing in…",false);try{await signInWithEmailAndPassword(auth,credentials.email,credentials.password);feedback("Signed in successfully.",false);}catch(error){const messages={"auth/invalid-credential":"Email or password is incorrect. Try again or use Forgot password.","auth/user-not-found":"No account found. Choose Create Account first.","auth/wrong-password":"Incorrect password. Use Forgot password if needed.","auth/too-many-requests":"Too many attempts. Please try again later.","auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase Authentication yet."};feedback(messages[error.code]||error.message||"Sign-in failed.");}finally{setEmailBusy(false);}});
+$("createAccount").addEventListener("click",async()=>{const credentials=emailCredentials();if(!credentials)return;if(credentials.password.length<6){feedback("Password must be at least 6 characters.");return;}setEmailBusy(true);feedback("Creating your account…",false);try{await createUserWithEmailAndPassword(auth,credentials.email,credentials.password);feedback("Account created and signed in successfully.",false);}catch(error){const messages={"auth/email-already-in-use":"An account already exists with this email. Please Sign In.","auth/weak-password":"Choose a stronger password with at least 6 characters.","auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase Authentication yet."};feedback(messages[error.code]||error.message||"Could not create account.");}finally{setEmailBusy(false);}});
+$("resetPassword").addEventListener("click",async()=>{const email=$("authEmail").value.trim().toLowerCase();if(!email||!/^\S+@\S+\.\S+$/.test(email)){feedback("Enter your email address first, then tap Forgot password.");return;}setEmailBusy(true);try{await sendPasswordResetEmail(auth,email);feedback("Password reset link sent. Check your email inbox.",false);}catch(error){feedback(error.message||"Could not send password reset email.");}finally{setEmailBusy(false);}});
 $("findOrder").addEventListener("click",()=>{
  const user=auth.currentUser,orderId=$("orderId").value.trim();
  if(!user||!user.email){feedback("Please sign in with Google first.");return;}
@@ -94,12 +107,12 @@ $("findOrder").addEventListener("click",()=>{
 $("signOut").addEventListener("click",async()=>{if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}await signOut(auth);});
 onAuthStateChanged(auth,user=>{
  if(user&&user.email){
-  $("loginPanel").classList.remove("hidden");$("googleSignIn").classList.add("hidden");$("orderLookup").classList.remove("hidden");
+  $("loginPanel").classList.remove("hidden");$("googleSignIn").classList.add("hidden");$("authDivider").classList.add("hidden");$("emailAuth").classList.add("hidden");$("orderLookup").classList.remove("hidden");
   feedback("Signed in as "+user.email+". Enter your Order ID.",false);
  }else{
   if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
   $("ordersPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");
-  $("googleSignIn").classList.remove("hidden");$("orderLookup").classList.add("hidden");
+  $("googleSignIn").classList.remove("hidden");$("authDivider").classList.remove("hidden");$("emailAuth").classList.remove("hidden");$("orderLookup").classList.add("hidden");
   feedback("",false);
  }
 });
