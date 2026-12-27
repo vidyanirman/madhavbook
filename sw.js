@@ -1,4 +1,4 @@
-const CACHE_NAME="madhav-admin-pwa-v10";
+const CACHE_NAME="madhav-admin-pwa-v11";
 const BASE="/madhavbook/";
 const APP_SHELL=[
  BASE+"index.html",
