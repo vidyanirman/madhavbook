@@ -90,7 +90,27 @@ service cloud.firestore {
     }
     match /reviews/{id} {
       allow read: if isOwner() || resource.data.approved == true;
-      allow create, update, delete: if isOwner();
+      allow create: if request.resource.data.keys().hasOnly([
+        "productId", "productName", "customerName", "rating", "reviewText", "approved", "createdAt"
+      ])
+        && request.resource.data.productId is string
+        && request.resource.data.productId.size() >= 1
+        && request.resource.data.productId.size() <= 160
+        && request.resource.data.productName is string
+        && request.resource.data.productName.size() >= 1
+        && request.resource.data.productName.size() <= 160
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() >= 2
+        && request.resource.data.customerName.size() <= 50
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.reviewText is string
+        && request.resource.data.reviewText.size() >= 5
+        && request.resource.data.reviewText.size() <= 500
+        && request.resource.data.approved == false
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isOwner();
     }
     match /site_settings/{id} {
       allow read, write: if isOwner();
