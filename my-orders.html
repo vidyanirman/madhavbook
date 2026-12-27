@@ -41,21 +41,14 @@ a:focus-visible, button:focus-visible,
 <section class="panel" id="loginPanel">
  <h2>Access your orders</h2><p class="muted">Use the same email address entered at checkout. Continue with Google or sign in using your email and password.</p>
  <button class="btn" id="googleSignIn" type="button">Continue with Google →</button>
- <div class="auth-divider" id="authDivider">OR SIGN IN WITH EMAIL</div>
- <div id="emailAuth">
-  <div class="field"><label for="authEmail">EMAIL ADDRESS</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-  <div class="field"><label for="authPassword">PASSWORD</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password"></div>
-  <div class="auth-actions"><button class="btn" id="emailSignIn" type="button">Sign In</button><button class="btn secondary-btn" id="createAccount" type="button">Create Account</button></div>
-  <button class="back" id="resetPassword" type="button" style="border:0;background:none;padding:12px 0;cursor:pointer">Forgot password?</button>
- </div>
  <div id="orderLookup" class="hidden">
   <div class="field"><label for="orderId">Order ID</label><input id="orderId" type="text" autocomplete="off" maxlength="48" placeholder="e.g. MBD-..."></div>
-  <button class="btn" id="findOrder" type="button">Find my order →</button>
+  <div class="auth-actions"><button class="btn" id="findOrder" type="button">Find my order →</button><button class="btn secondary-btn" id="signOut" type="button">Sign Out</button></div>
  </div>
  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
 </section>
 <section class="panel hidden" id="ordersPanel">
- <div class="orders-head"><div><h2>Your orders</h2><p class="muted" id="signedPhone" style="margin:5px 0 0"></p></div><button class="btn" id="signOut" type="button">Sign out</button></div>
+ <div class="orders-head"><div><h2>Your orders</h2><p class="muted" id="signedPhone" style="margin:5px 0 0"></p></div></div>
  <div id="ordersList"><div class="empty">Loading your orders…</div></div>
 </section>
 <p class="foot">Secure order access · Madhav Book Dipo</p>
@@ -63,7 +56,7 @@ a:focus-visible, button:focus-visible,
 <script src="admin/config.js"></script>
 <script type="module">
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {getFirestore,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);
 const auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
@@ -79,11 +72,6 @@ $("googleSignIn").addEventListener("click",async()=>{
  catch(error){feedback(error.message||"Google sign-in failed.");}
  finally{$("googleSignIn").disabled=false;}
 });
-function emailCredentials(){const email=$("authEmail").value.trim().toLowerCase(),password=$("authPassword").value;if(!email||!/^\S+@\S+\.\S+$/.test(email)){feedback("Enter a valid email address.");return null;}if(!password){feedback("Enter your password.");return null;}return {email,password};}
-function setEmailBusy(busy){["emailSignIn","createAccount","resetPassword"].forEach(id=>$(id).disabled=busy);}
-$("emailSignIn").addEventListener("click",async()=>{const credentials=emailCredentials();if(!credentials)return;setEmailBusy(true);feedback("Signing in…",false);try{await signInWithEmailAndPassword(auth,credentials.email,credentials.password);feedback("Signed in successfully.",false);}catch(error){const messages={"auth/invalid-credential":"Email or password is incorrect. Try again or use Forgot password.","auth/user-not-found":"No account found. Choose Create Account first.","auth/wrong-password":"Incorrect password. Use Forgot password if needed.","auth/too-many-requests":"Too many attempts. Please try again later.","auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase Authentication yet."};feedback(messages[error.code]||error.message||"Sign-in failed.");}finally{setEmailBusy(false);}});
-$("createAccount").addEventListener("click",async()=>{const credentials=emailCredentials();if(!credentials)return;if(credentials.password.length<6){feedback("Password must be at least 6 characters.");return;}setEmailBusy(true);feedback("Creating your account…",false);try{await createUserWithEmailAndPassword(auth,credentials.email,credentials.password);feedback("Account created and signed in successfully.",false);}catch(error){const messages={"auth/email-already-in-use":"An account already exists with this email. Please Sign In.","auth/weak-password":"Choose a stronger password with at least 6 characters.","auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase Authentication yet."};feedback(messages[error.code]||error.message||"Could not create account.");}finally{setEmailBusy(false);}});
-$("resetPassword").addEventListener("click",async()=>{const email=$("authEmail").value.trim().toLowerCase();if(!email||!/^\S+@\S+\.\S+$/.test(email)){feedback("Enter your email address first, then tap Forgot password.");return;}setEmailBusy(true);try{await sendPasswordResetEmail(auth,email);feedback("Password reset link sent. Check your email inbox.",false);}catch(error){feedback(error.message||"Could not send password reset email.");}finally{setEmailBusy(false);}});
 $("findOrder").addEventListener("click",()=>{
  const user=auth.currentUser,orderId=$("orderId").value.trim();
  if(!user||!user.email){feedback("Please sign in with Google first.");return;}
@@ -107,12 +95,12 @@ $("findOrder").addEventListener("click",()=>{
 $("signOut").addEventListener("click",async()=>{if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}await signOut(auth);});
 onAuthStateChanged(auth,user=>{
  if(user&&user.email){
-  $("loginPanel").classList.remove("hidden");$("googleSignIn").classList.add("hidden");$("authDivider").classList.add("hidden");$("emailAuth").classList.add("hidden");$("orderLookup").classList.remove("hidden");
+  $("loginPanel").classList.remove("hidden");$("googleSignIn").classList.add("hidden");$("orderLookup").classList.remove("hidden");
   feedback("Signed in as "+user.email+". Enter your Order ID.",false);
  }else{
   if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
   $("ordersPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");
-  $("googleSignIn").classList.remove("hidden");$("authDivider").classList.remove("hidden");$("emailAuth").classList.remove("hidden");$("orderLookup").classList.add("hidden");
+  $("googleSignIn").classList.remove("hidden");$("orderLookup").classList.add("hidden");
   feedback("",false);
  }
 });
