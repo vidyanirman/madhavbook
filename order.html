@@ -130,10 +130,10 @@ a:focus-visible, button:focus-visible,
  <div class="success-card">
   <div class="success-check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m11 25 8 8 18-19"/></svg></div>
   <div class="kicker">MADHAV BOOK DIPO · ORDER UPDATE</div>
-  <h1>Your Order Request Is Ready!</h1>
-  <p>Thank you. You have returned from WhatsApp. If you sent the order message, the store can now review your request.</p>
+  <h1>Your Order Request Is Confirmed!</h1>
+  <p>Your order details have been saved successfully. WhatsApp was opened with your order information, and you are now back at Madhav Book Dipo.</p>
   <div class="success-order" id="successOrderNumber"></div>
-  <p class="success-note">Store confirmation is still pending. Your payment/UTR must be verified by the store before the order is accepted or dispatched.</p>
+  <p class="success-note">Your order request is saved. The store will verify the UPI payment/UTR and update the final order status before dispatch.</p>
   <a class="success-home" href="index.html">Continue Shopping →</a>
  </div>
 </section>
@@ -221,17 +221,26 @@ document.getElementById('utrForm').addEventListener('submit',async e=>{
    'Please verify the payment before confirming the order.'
   ].join('\n')
   feedback.textContent='Order saved successfully. Opening WhatsApp…';
-  try{localStorage.setItem('madhavBookLastOrder',JSON.stringify({orderNumber,savedId,total,createdAt:Date.now()}));localStorage.removeItem(draftKey);}catch(storageError){}
-  try{sessionStorage.setItem('madhavWhatsAppReturn',JSON.stringify({orderNumber,total:Number(total.toFixed(2)),savedId}));}catch(storageError){}
+  const returnInfo={orderNumber,total:Number(total.toFixed(2)),savedId,createdAt:Date.now()};
+  try{localStorage.setItem('madhavBookLastOrder',JSON.stringify({...returnInfo}));localStorage.setItem('madhavWhatsAppReturn',JSON.stringify(returnInfo));localStorage.removeItem(draftKey);}catch(storageError){}
+  try{sessionStorage.setItem('madhavWhatsAppReturn',JSON.stringify(returnInfo));}catch(storageError){}
   location.href='https://wa.me/917080114548?text='+encodeURIComponent(message);
  }catch(err){console.error('Madhav order save failed:',err);feedback.textContent='Order could not be saved: '+(err.message||'Please try again.');submitButton.disabled=false;}
 });
-window.addEventListener('pageshow',()=>{
+function showWhatsAppReturn(){
+ if(document.hidden)return;
  try{
-  const raw=sessionStorage.getItem('madhavWhatsAppReturn');
+  const raw=sessionStorage.getItem('madhavWhatsAppReturn')||localStorage.getItem('madhavWhatsAppReturn');
   if(!raw)return;
   const info=JSON.parse(raw);
+  const createdAt=Number(info.createdAt||0);
+  if(createdAt&&Date.now()-createdAt>24*60*60*1000){
+   sessionStorage.removeItem('madhavWhatsAppReturn');
+   localStorage.removeItem('madhavWhatsAppReturn');
+   return;
+  }
   sessionStorage.removeItem('madhavWhatsAppReturn');
+  localStorage.removeItem('madhavWhatsAppReturn');
   document.getElementById('deliveryStep')?.classList.remove('active');
   document.getElementById('paymentStep')?.classList.remove('active');
   const success=document.getElementById('successStep');
@@ -240,7 +249,10 @@ window.addEventListener('pageshow',()=>{
    success.classList.add('show');
   }
  }catch(error){console.warn('Could not display WhatsApp return screen.',error);}
-});
+}
+window.addEventListener('pageshow',showWhatsAppReturn);
+window.addEventListener('focus',showWhatsAppReturn);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)showWhatsAppReturn();});
 </script>
 <button id="madhavBackToTop" type="button" aria-label="Back to top" title="Back to top">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
