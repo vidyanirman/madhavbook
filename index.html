@@ -948,6 +948,7 @@ header.nav .header-cart b{background:#d9bd83;color:#18382d}
 #productCatalog .product-category{display:none!important}
 .product-detail-category{display:none!important}
 @media(max-width:480px){#productCatalog .product-card.with-image .product-image{height:190px!important;min-height:190px!important;padding:8px!important}}
+.detail-photo-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.detail-photo-thumbs button{width:58px;height:58px;padding:4px;border:1px solid #e5dccd;border-radius:8px;background:#fff;cursor:pointer}.detail-photo-thumbs button img{width:100%;height:100%;object-fit:contain}
 </style>
 
 <style id="madhav-back-to-top-style">
@@ -1200,7 +1201,7 @@ function openProductDetail(id){
  document.getElementById('detailProductName').textContent=p.name;
  document.getElementById('detailProductPack').textContent=p.pack||'Everyday stationery essential';
  document.getElementById('detailProductPrice').textContent=rupee(p.price);
- document.getElementById('detailProductImage').innerHTML=p.image?'<img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'">':'<span class="product-detail-placeholder">M</span>';
+ const productPhotos=Array.isArray(p.images)&&p.images.length?p.images.filter(Boolean):(p.image?[p.image]:[]);const mainPhoto=productPhotos[0]||p.image;document.getElementById("detailProductImage").innerHTML=mainPhoto?'<img src="'+mainPhoto+'" alt="'+p.name.replace(/"/g,'&quot;')+'">':'<span class="product-detail-placeholder">M</span>';document.querySelector(".detail-photo-thumbs")?.remove();if(productPhotos.length>1){const gallery=document.createElement("div");gallery.className="detail-photo-thumbs";gallery.innerHTML=productPhotos.map((url,i)=>'<button type="button" data-detail-photo="'+i+'" aria-label="View product photo '+(i+1)+'"><img src="'+url+'" alt=""></button>').join("");document.getElementById("detailProductImage").insertAdjacentElement("afterend",gallery);gallery.addEventListener("click",e=>{const b=e.target.closest("[data-detail-photo]");if(!b)return;document.getElementById("detailProductImage").innerHTML='<img src="'+productPhotos[Number(b.dataset.detailPhoto)]+'" alt="'+p.name.replace(/"/g,'&quot;')+'">';});}
  detailOverlay.classList.add('open');detailOverlay.setAttribute('aria-hidden','false');syncOrderModalLock();
  if(!detailHistoryOpen){history.pushState({madhavView:'detail'},'','#product-detail');detailHistoryOpen=true;}
 }
@@ -1253,7 +1254,7 @@ document.getElementById('detailBuyNow').addEventListener('click',openBuyNowCheck
 
 function renderFeaturedSlider(){
  const track=document.getElementById('featuredSliderTrack');if(!track)return;
- const cards=products.map((p,i)=>({...p,_index:i})).filter(p=>p.active!==false).map(p=>'<article class="featured-item" data-featured-product="'+p._index+'" tabindex="0" role="button" aria-label="View '+p.name.replace(/"/g,'&quot;')+'"><div class="featured-item-image"><img src="'+(p.image||'')+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"></div><div class="featured-item-copy"><h3>'+p.name+'</h3><strong>'+rupee(p.price)+'</strong></div></article>').join('');
+ const cards=products.map((p,i)=>({...p,_index:i})).filter(p=>p.active!==false).map(p=>'<article class="featured-item" data-featured-product="'+p._index+'" tabindex="0" role="button" aria-label="View '+p.name.replace(/"/g,'&quot;')+'"><div class="featured-item-image"><img src="'+((p.images&&p.images.length?p.images[0]:p.image)||'')+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"></div><div class="featured-item-copy"><h3>'+p.name+'</h3><strong>'+rupee(p.price)+'</strong></div></article>').join('');
  track.innerHTML=cards+cards;
  track.addEventListener('click',e=>{const card=e.target.closest('[data-featured-product]');if(card)openProductDetail(Number(card.dataset.featuredProduct))});
  track.addEventListener('keydown',e=>{const card=e.target.closest('[data-featured-product]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openProductDetail(Number(card.dataset.featuredProduct))}});
@@ -1262,9 +1263,9 @@ renderFeaturedSlider();
 
 function renderHeroStationery(){
  const track=document.getElementById('heroStationeryTrack');if(!track)return;
- const picks=products.filter(p=>p.active!==false&&p.image&&['Pens','Notebook','Notebooks','Stationery'].includes(p.cat)).slice(0,5);
- const chosen=picks.length>=4?picks:products.filter(p=>p.active!==false&&p.image).slice(0,5);
- const cards=chosen.map(p=>'<article class="hero-stationery-card"><img src="'+p.image+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"><b>'+p.name+'</b></article>').join('');
+ const picks=products.filter(p=>p.active!==false&&(p.image||(p.images&&p.images.length))&&['Pens','Notebook','Notebooks','Stationery'].includes(p.cat)).slice(0,5);
+ const chosen=picks.length>=4?picks:products.filter(p=>p.active!==false&&(p.image||(p.images&&p.images.length))).slice(0,5);
+ const cards=chosen.map(p=>'<article class="hero-stationery-card"><img src="'+((p.images&&p.images.length?p.images[0]:p.image)||'')+'" alt="'+p.name.replace(/"/g,'&quot;')+'" loading="lazy"><b>'+p.name+'</b></article>').join('');
  track.innerHTML=cards+cards;
 }
 renderHeroStationery();
@@ -1286,7 +1287,7 @@ renderHeroStationery();
 function renderProducts(){
  const q=search.value.trim().toLowerCase();
  const list=products.map((p,i)=>({...p,id:i,number:i+1})).filter(p=>p&&p.active!==false&&(!q||[p.name,p.brand,p.manufacturer,p.author,p.cat,p.category,p.pack,p.class,p.className,p.grade,p.standard,p.subject,p.board,p.description,p.sku].filter(Boolean).join(' ').toLowerCase().includes(q)));
- grid.innerHTML=list.map(p=>'<article class="product-card with-image" data-product-detail="'+p.id+'"><div class="product-image">'+(p.image?'<img src="'+p.image+'" alt="'+String(p.name||'Product').replace(/"/g,'&quot;')+'" loading="lazy">':'<div class="product-placeholder" aria-label="No product photo"><span>✦</span><small>MADHAV BOOK</small><b>PRODUCT</b></div>')+'</div><div class="product-info"><h3>'+String(p.name||'Untitled product')+'</h3><div class="product-sub">'+(p.pack||'Everyday stationery essential')+'</div><div class="product-buy"><strong class="product-price">'+rupee(p.price)+'</strong><button class="wish-toggle" data-wish="'+p.id+'" aria-label="Save to wishlist">♡</button><button class="add-cart" data-add="'+p.id+'"><span>＋</span> Add to cart</button></div></div></article>').join('');
+ grid.innerHTML=list.map(p=>'<article class="product-card with-image" data-product-detail="'+p.id+'"><div class="product-image">'+((p.images&&p.images.length?p.images[0]:p.image)?'<img src="'+(p.images&&p.images.length?p.images[0]:p.image)+'" alt="'+String(p.name||'Product').replace(/"/g,'&quot;')+'" loading="lazy">':'<div class="product-placeholder" aria-label="No product photo"><span>✦</span><small>MADHAV BOOK</small><b>PRODUCT</b></div>')+'</div><div class="product-info"><h3>'+String(p.name||'Untitled product')+'</h3><div class="product-sub">'+(p.pack||'Everyday stationery essential')+'</div><div class="product-buy"><strong class="product-price">'+rupee(p.price)+'</strong><button class="wish-toggle" data-wish="'+p.id+'" aria-label="Save to wishlist">♡</button><button class="add-cart" data-add="'+p.id+'"><span>＋</span> Add to cart</button></div></div></article>').join('');
  grid.querySelectorAll('[data-wish]').forEach(b=>{const saved=wishlist.includes(Number(b.dataset.wish));b.classList.toggle('saved',saved);b.textContent=saved?'♥':'♡'});
  document.getElementById('resultCount').textContent='Showing '+list.length+' of '+products.length+' products';
  document.getElementById('catalogEmpty').hidden=list.length!==0;
@@ -1296,7 +1297,7 @@ function renderCart(){
  const entries=Object.entries(cart).filter(([id,q])=>q>0&&products[Number(id)]);
  const count=entries.reduce((s,[id,q])=>s+q,0),total=entries.reduce((s,[id,q])=>s+products[Number(id)].price*q,0);
  const cartCountNode=document.getElementById('cartCount');if(cartCountNode)cartCountNode.textContent=count;const headerCartCountNode=document.getElementById('headerCartCount');if(headerCartCountNode)headerCartCountNode.textContent=count;
- const cartItemsNode=document.getElementById('cartItems');if(cartItemsNode)cartItemsNode.innerHTML=entries.length?entries.map(([id,q])=>{const p=products[Number(id)];return '<div class="cart-line">'+(p.image?'<img src="'+p.image+'" alt="">':'<span class="cart-text-icon">'+String(Number(id)+1).padStart(3,'0')+'</span>')+'<div><h4>'+p.name+'</h4><small>'+rupee(p.price)+' each</small><div class="qty-controls"><button data-qty="'+id+'" data-step="-1" aria-label="Decrease quantity">−</button><span>'+q+'</span><button data-qty="'+id+'" data-step="1" aria-label="Increase quantity">+</button></div></div><strong>'+rupee(p.price*q)+'</strong></div>'}).join(''):'<div class="cart-empty">Your cart is waiting for something lovely.</div>';
+ const cartItemsNode=document.getElementById('cartItems');if(cartItemsNode)cartItemsNode.innerHTML=entries.length?entries.map(([id,q])=>{const p=products[Number(id)];return '<div class="cart-line">'+((p.images&&p.images.length?p.images[0]:p.image)?'<img src="'+(p.images&&p.images.length?p.images[0]:p.image)+'" alt="">':'<span class="cart-text-icon">'+String(Number(id)+1).padStart(3,'0')+'</span>')+'<div><h4>'+p.name+'</h4><small>'+rupee(p.price)+' each</small><div class="qty-controls"><button data-qty="'+id+'" data-step="-1" aria-label="Decrease quantity">−</button><span>'+q+'</span><button data-qty="'+id+'" data-step="1" aria-label="Increase quantity">+</button></div></div><strong>'+rupee(p.price*q)+'</strong></div>'}).join(''):'<div class="cart-empty">Your cart is waiting for something lovely.</div>';
 }
 function renderWishlist(){
  const list=wishlist.filter(id=>products[id]&&products[id].active!==false).map(id=>({p:products[id],id}));
