@@ -1280,7 +1280,7 @@ function saveCart(){try{localStorage.setItem('madhavBookCart',JSON.stringify(car
 function renderCart(){
  const entries=Object.entries(cart).filter(([id,q])=>q>0&&products[Number(id)]);
  const count=entries.reduce((s,[id,q])=>s+q,0),total=entries.reduce((s,[id,q])=>s+products[Number(id)].price*q,0);
- document.getElementById('cartCount')&&(document.getElementById('cartCount').textContent=count);document.getElementById('headerCartCount').textContent=count;
+ const cartCountNode=document.getElementById('cartCount');if(cartCountNode)cartCountNode.textContent=count;const headerCartCountNode=document.getElementById('headerCartCount');if(headerCartCountNode)headerCartCountNode.textContent=count;
  const cartItemsNode=document.getElementById('cartItems');if(cartItemsNode)cartItemsNode.innerHTML=entries.length?entries.map(([id,q])=>{const p=products[Number(id)];return '<div class="cart-line">'+(p.image?'<img src="'+p.image+'" alt="">':'<span class="cart-text-icon">'+String(Number(id)+1).padStart(3,'0')+'</span>')+'<div><h4>'+p.name+'</h4><small>'+rupee(p.price)+' each</small><div class="qty-controls"><button data-qty="'+id+'" data-step="-1" aria-label="Decrease quantity">−</button><span>'+q+'</span><button data-qty="'+id+'" data-step="1" aria-label="Increase quantity">+</button></div></div><strong>'+rupee(p.price*q)+'</strong></div>'}).join(''):'<div class="cart-empty">Your cart is waiting for something lovely.</div>';
 }
 function renderWishlist(){
@@ -1296,7 +1296,7 @@ document.getElementById('bottomSearch').addEventListener('click',()=>{document.g
 
 
 grid.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const id=b.dataset.add;cart[id]=(cart[id]||0)+1;saveCart();const old=b.innerHTML;b.innerHTML='✓ Added';b.style.background='#d77c4d';setTimeout(()=>{b.innerHTML=old;b.style.background=''},850)});
-document.getElementById('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(!b)return;const id=b.dataset.qty;cart[id]=(cart[id]||0)+Number(b.dataset.step);if(cart[id]<=0)delete cart[id];saveCart()});
+/* Cart quantity controls now live on cart.html; no drawer DOM is required on the homepage. */
 // Category filters removed: the catalogue always shows every active product.
 search.addEventListener('input',renderProducts);
 const topSearch=document.getElementById('topProductSearch');
