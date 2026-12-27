@@ -58,6 +58,7 @@ input:focus,textarea:focus{border-color:#6b8a75;box-shadow:0 0 0 2px #6b8a751c}
 }
 @media(min-width:700px){.page{max-width:900px;margin:0 auto;height:100dvh;box-shadow:0 0 50px #203c3012}.top{height:60px;flex-basis:60px}}
 
+.order-success{display:none;flex:1;min-height:0;align-items:center;justify-content:center;text-align:center;padding:24px 12px}.order-success.show{display:flex}.success-card{width:min(440px,100%);margin:auto}.success-check{width:86px;height:86px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;background:#e4f5e9;border:1px solid #b8e3c4;color:#16833d;box-shadow:0 10px 28px rgba(22,131,61,.12)}.success-check svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.success-card h1{font-size:clamp(27px,4vh,36px);margin:8px 0 10px;color:#176b36}.success-card p{font-size:12px;line-height:1.7;color:#68776d;margin:8px auto;max-width:360px}.success-order{display:inline-block;margin:12px auto;padding:9px 13px;border-radius:7px;background:#f0f5ee;border:1px solid #dce8d9;color:#365b43;font-size:11px;font-weight:700}.success-note{margin-top:18px!important;padding:12px;border-radius:8px;background:#fff8e9;border:1px solid #f0e3c4;color:#78643c!important}.success-home{display:inline-flex;align-items:center;justify-content:center;margin-top:14px;padding:12px 18px;border-radius:7px;background:#172b26;color:#fff;text-decoration:none;font-size:11px;font-weight:700}
 .checkout-logo{width:38px;height:38px;flex:0 0 38px;object-fit:contain;display:block;border-radius:0;background:transparent;}
 </style>
 <style id="madhav-back-to-top-style">
@@ -124,6 +125,17 @@ a:focus-visible, button:focus-visible,
   <button class="primary" type="submit">Send order on WhatsApp <span>→</span></button><p class="feedback" id="paymentFeedback" aria-live="polite"></p>
  </form>
  <p class="disclaimer">Submitting an UTR does not itself confirm payment. The store must verify the transaction in its UPI/bank account before accepting or dispatching the order.</p>
+</section>
+<section class="order-success" id="successStep" aria-live="polite">
+ <div class="success-card">
+  <div class="success-check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m11 25 8 8 18-19"/></svg></div>
+  <div class="kicker">MADHAV BOOK DIPO · ORDER UPDATE</div>
+  <h1>Your Order Request Is Ready!</h1>
+  <p>Thank you. You have returned from WhatsApp. If you sent the order message, the store can now review your request.</p>
+  <div class="success-order" id="successOrderNumber"></div>
+  <p class="success-note">Store confirmation is still pending. Your payment/UTR must be verified by the store before the order is accepted or dispatched.</p>
+  <a class="success-home" href="index.html">Continue Shopping →</a>
+ </div>
 </section>
 </main></div>
 <script src="admin/config.js"></script>
@@ -210,8 +222,24 @@ document.getElementById('utrForm').addEventListener('submit',async e=>{
   ].join('\n')
   feedback.textContent='Order saved successfully. Opening WhatsApp…';
   try{localStorage.setItem('madhavBookLastOrder',JSON.stringify({orderNumber,savedId,total,createdAt:Date.now()}));localStorage.removeItem(draftKey);}catch(storageError){}
+  try{sessionStorage.setItem('madhavWhatsAppReturn',JSON.stringify({orderNumber,total:Number(total.toFixed(2)),savedId}));}catch(storageError){}
   location.href='https://wa.me/917080114548?text='+encodeURIComponent(message);
  }catch(err){console.error('Madhav order save failed:',err);feedback.textContent='Order could not be saved: '+(err.message||'Please try again.');submitButton.disabled=false;}
+});
+window.addEventListener('pageshow',()=>{
+ try{
+  const raw=sessionStorage.getItem('madhavWhatsAppReturn');
+  if(!raw)return;
+  const info=JSON.parse(raw);
+  sessionStorage.removeItem('madhavWhatsAppReturn');
+  document.getElementById('deliveryStep')?.classList.remove('active');
+  document.getElementById('paymentStep')?.classList.remove('active');
+  const success=document.getElementById('successStep');
+  if(success){
+   document.getElementById('successOrderNumber').textContent='Order ID: '+String(info.orderNumber||'Saved');
+   success.classList.add('show');
+  }
+ }catch(error){console.warn('Could not display WhatsApp return screen.',error);}
 });
 </script>
 <button id="madhavBackToTop" type="button" aria-label="Back to top" title="Back to top">
