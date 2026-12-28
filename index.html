@@ -1201,6 +1201,45 @@ main > .welcome-banner .welcome-button{
 }
 </style>
 
+
+<style id="madhav-hero-about-owner-contact-style">
+/* Owner and contact details enrich the existing photo hero without replacing its content */
+main > .welcome-banner .welcome-glass{
+  max-width:760px!important;
+  padding:clamp(22px,3vw,34px)!important;
+  background:linear-gradient(135deg,rgba(12,34,27,.48),rgba(12,34,27,.20))!important;
+  border-color:rgba(255,255,255,.32)!important;
+}
+.madhav-hero-about-link{
+  display:inline-flex;align-items:center;gap:13px;margin-bottom:13px;
+  color:#f3d8a8!important;text-decoration:none;font:800 10px 'DM Sans',Arial,sans-serif;
+  letter-spacing:2px;border-bottom:1px solid rgba(243,216,168,.6);padding-bottom:6px;
+}
+.madhav-hero-about-link span{font-size:14px}
+.madhav-hero-owner-contact{
+  display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px;margin:0 0 18px;
+}
+.madhav-hero-owner,.madhav-hero-phone{
+  display:inline-flex;align-items:center;gap:8px;color:#fff!important;
+  font:500 12px 'DM Sans',Arial,sans-serif;letter-spacing:.2px;
+}
+.madhav-hero-owner{color:rgba(255,255,255,.76)!important}
+.madhav-hero-owner strong,.madhav-hero-phone strong{color:#fff!important;font-size:14px;font-weight:700}
+.madhav-hero-phone{text-decoration:none;padding:7px 11px;border:1px solid rgba(255,255,255,.36);border-radius:4px;background:rgba(255,255,255,.10)}
+.madhav-hero-phone:hover{background:rgba(255,255,255,.2)}
+main > .welcome-banner .welcome-glass h2{margin-top:12px!important}
+main > .welcome-banner .welcome-glass p{max-width:540px!important}
+main > .welcome-banner .welcome-decoration{right:7%!important;letter-spacing:4px!important;font-size:clamp(22px,3vw,34px)!important}
+@media(max-width:600px){
+ main > .welcome-banner{align-items:center!important}
+ main > .welcome-banner .welcome-glass{padding:21px 19px!important;max-width:100%!important}
+ .madhav-hero-owner-contact{gap:9px;flex-direction:column;align-items:flex-start;margin-bottom:14px}
+ .madhav-hero-owner,.madhav-hero-phone{font-size:11px}
+ .madhav-hero-owner strong,.madhav-hero-phone strong{font-size:13px}
+ main > .welcome-banner .welcome-glass h2{margin-top:10px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="topline">YOUR NEIGHBOURHOOD STATIONERY DESTINATION <span>✦</span></div>
@@ -1214,6 +1253,11 @@ main > .welcome-banner .welcome-button{
 <main>
 <section class="welcome-banner wrap" aria-label="Welcome to Madhav Book Dipo">
   <div class="welcome-glass">
+    <a class="madhav-hero-about-link" href="#about-us">ABOUT US <span>↗</span></a>
+    <div class="madhav-hero-owner-contact" id="madhav-hero-about-owner-contact">
+      <span class="madhav-hero-owner">OWNER <strong>Sanjay Pandey</strong></span>
+      <a class="madhav-hero-phone" href="tel:7080114548">☎ <strong>70801 14548</strong></a>
+    </div>
     <div class="welcome-kicker"><span></span> HALDI, BALLIA · YOUR EVERYDAY LEARNING STORE</div>
     <div class="welcome-quote" aria-live="polite">
       <h2 id="welcomeQuoteTitle">Welcome to <em>Madhav Book Dipo.</em></h2>
