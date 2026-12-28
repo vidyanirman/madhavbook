@@ -1081,6 +1081,88 @@ main > .welcome-banner .welcome-orb{border-color:rgba(255,255,255,.22)!important
 }
 @media(prefers-reduced-motion:reduce){main > .welcome-banner .welcome-button{transition:none!important}}
 </style>
+
+<style id="madhav-hero-aspect-ratio-fadein">
+/* Responsive homepage welcome hero: 9:16 portrait on phones, 16:9 landscape on desktop */
+main > .welcome-banner{
+  width:100%!important;
+  max-width:none!important;
+  aspect-ratio:16 / 9!important;
+  min-height:0!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+  padding:clamp(28px,5vw,76px) max(22px,calc((100% - 1160px)/2))!important;
+  margin:0 0 28px!important;
+  border-radius:0!important;
+  background-size:cover!important;
+  background-position:center 52%!important;
+  animation:madhavHeroFadeIn .9s ease-out both!important;
+}
+main > .welcome-banner .welcome-glass{
+  max-width:min(720px,78%)!important;
+  animation:madhavHeroContentIn 1s .12s ease-out both!important;
+}
+main > .welcome-banner .welcome-button{
+  font-size:clamp(12px,1.2vw,15px)!important;
+  padding:14px 21px!important;
+}
+@keyframes madhavHeroFadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes madhavHeroContentIn{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:600px){
+  main > .welcome-banner{
+    width:100%!important;
+    aspect-ratio:9 / 16!important;
+    min-height:0!important;
+    height:auto!important;
+    padding:28px 22px!important;
+    margin:0 0 20px!important;
+    background-position:58% center!important;
+    background-size:cover!important;
+  }
+  main > .welcome-banner .welcome-glass{
+    width:100%!important;
+    max-width:100%!important;
+    padding:0!important;
+  }
+  main > .welcome-banner .welcome-glass h2{
+    font-size:clamp(37px,10vw,52px)!important;
+    line-height:1.03!important;
+    margin:16px 0 12px!important;
+  }
+  main > .welcome-banner .welcome-glass p{
+    max-width:320px!important;
+    font-size:13px!important;
+    line-height:1.7!important;
+  }
+  main > .welcome-banner .welcome-kicker{
+    font-size:8px!important;
+    letter-spacing:1.3px!important;
+  }
+  main > .welcome-banner .welcome-button{
+    margin-top:5px!important;
+    padding:13px 17px!important;
+    font-size:12px!important;
+  }
+  main > .welcome-banner .welcome-decoration{display:none!important}
+}
+@media(min-width:601px) and (max-width:900px){
+  main > .welcome-banner .welcome-glass{max-width:78%!important}
+  main > .welcome-banner .welcome-glass h2{font-size:clamp(42px,6vw,62px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  main > .welcome-banner,
+  main > .welcome-banner .welcome-glass{
+    animation:none!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <div class="topline">YOUR NEIGHBOURHOOD STATIONERY DESTINATION <span>✦</span></div>
@@ -1099,7 +1181,7 @@ main > .welcome-banner .welcome-orb{border-color:rgba(255,255,255,.22)!important
       <h2 id="welcomeQuoteTitle">Welcome to <em>Madhav Book Dipo.</em></h2>
       <p id="welcomeQuoteText">Books, stationery and little things that make big ideas happen.</p>
     </div>
-    <a href="#collections" class="welcome-button">Explore the collections <b>↗</b></a>
+    <a href="#collections" class="welcome-button">Explore Now <b>↗</b></a>
   </div>
   <div class="welcome-orb orb-a"></div><div class="welcome-orb orb-b"></div>
   <div class="welcome-decoration">LEARN<br>CREATE<br>GROW<span>✳</span></div>
