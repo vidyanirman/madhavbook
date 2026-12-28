@@ -1296,6 +1296,23 @@ main > .welcome-banner .madhav-hero-phone:hover{background:transparent!important
 }
 </style>
 
+
+<style id="madhav-five-hero-slides">
+/* Five-image hero carousel: keeps the existing banner content and layout intact. */
+main > .welcome-banner{
+ --welcome-slide-image:url('https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1800&q=85');
+ background-image:linear-gradient(115deg,rgba(16,43,34,.88),rgba(35,76,61,.48)),var(--welcome-slide-image)!important;
+ background-position:center!important;background-size:cover!important;transition:background-image .35s ease;
+}
+.madhav-hero-slider-controls{position:absolute;z-index:5;right:22px;bottom:17px;display:flex;align-items:center;gap:12px}
+.madhav-hero-slide-arrow{width:34px;height:34px;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(16,43,34,.38);color:#fff;font-size:25px;line-height:1;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px);transition:background .2s,transform .2s}
+.madhav-hero-slide-arrow:hover{background:#f4ead7;color:#244b3f;transform:scale(1.08)}
+.madhav-hero-slide-dots{display:flex;align-items:center;gap:7px}
+.madhav-hero-slide-dots button{width:7px;height:7px;padding:0;border:0;border-radius:20px;background:rgba(255,255,255,.6);cursor:pointer;transition:width .25s,background .25s}
+.madhav-hero-slide-dots button[aria-current="true"]{width:23px;background:#f4c49b}
+@media(max-width:600px){.madhav-hero-slider-controls{right:13px;bottom:12px;gap:8px}.madhav-hero-slide-arrow{width:30px;height:30px;font-size:22px}.madhav-hero-slide-dots{gap:6px}}
+@media(prefers-reduced-motion:reduce){.madhav-hero-slide-arrow,.madhav-hero-slide-dots button{transition:none}}
+</style>
 </head>
 <body>
 <div class="topline">YOUR NEIGHBOURHOOD STATIONERY DESTINATION <span>✦</span></div>
@@ -1323,6 +1340,17 @@ main > .welcome-banner .madhav-hero-phone:hover{background:transparent!important
   </div>
   <div class="welcome-orb orb-a"></div><div class="welcome-orb orb-b"></div>
   <div class="welcome-decoration">LEARN<br>CREATE<br>GROW<span>✳</span></div>
+  <div class="madhav-hero-slider-controls" aria-label="Hero image slides">
+    <button type="button" class="madhav-hero-slide-arrow" data-hero-prev aria-label="Previous banner">‹</button>
+    <div class="madhav-hero-slide-dots" role="group" aria-label="Choose banner slide">
+      <button type="button" data-hero-slide="0" aria-label="Slide 1" aria-current="true"></button>
+      <button type="button" data-hero-slide="1" aria-label="Slide 2"></button>
+      <button type="button" data-hero-slide="2" aria-label="Slide 3"></button>
+      <button type="button" data-hero-slide="3" aria-label="Slide 4"></button>
+      <button type="button" data-hero-slide="4" aria-label="Slide 5"></button>
+    </div>
+    <button type="button" class="madhav-hero-slide-arrow" data-hero-next aria-label="Next banner">›</button>
+  </div>
 </section>
 <section class="hero wrap" id="home">
 <div class="hero-copy"><div class="eyebrow"><i></i> LEARN · CREATE · PLAY</div>
@@ -1848,4 +1876,25 @@ if("serviceWorker" in navigator){
 
 
 
+
+<script id="madhav-five-hero-slides-script">
+(()=>{
+ const hero=document.querySelector('main > .welcome-banner');if(!hero||hero.dataset.heroSliderReady)return;hero.dataset.heroSliderReady='1';
+ const photos=[
+  'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1800&q=85'
+ ];
+ const dots=[...hero.querySelectorAll('[data-hero-slide]')];let current=0,startX=0,startY=0;
+ const show=index=>{current=(index+photos.length)%photos.length;hero.style.setProperty('--welcome-slide-image',\x60url("\x24{photos[current]}")\x60);dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===current)));};
+ hero.querySelector('[data-hero-prev]')?.addEventListener('click',()=>show(current-1));
+ hero.querySelector('[data-hero-next]')?.addEventListener('click',()=>show(current+1));
+ dots.forEach((dot,i)=>dot.addEventListener('click',()=>show(i)));
+ hero.addEventListener('touchstart',e=>{const t=e.changedTouches[0];startX=t.clientX;startY=t.clientY;},{passive:true});
+ hero.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-startX,dy=t.clientY-startY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)show(current+(dx<0?1:-1));},{passive:true});
+ show(0);
+})();
+</script>
 </body></html>
