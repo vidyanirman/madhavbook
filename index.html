@@ -2000,10 +2000,10 @@ if("serviceWorker" in navigator){
  const hero=document.querySelector('main > .welcome-banner');if(!hero||hero.dataset.heroSliderReady)return;hero.dataset.heroSliderReady='1';
  const photos=[
   'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1800&q=85',
-  'https://images.unsplash.com/photo-1718670014130-ee9ee053598d?auto=format&fit=crop&w=1800&q=85',
-  'https://images.unsplash.com/photo-1675453987881-003500b1d65e?auto=format&fit=crop&w=1800&q=85',
-  'https://images.unsplash.com/photo-1533327325824-76bc4e62d560?auto=format&fit=crop&w=1800&q=85',
-  'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1800&q=85'
+  'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1800&q=85'
  ];
  const dots=[...hero.querySelectorAll('[data-hero-slide]')];let current=0,startX=0,startY=0;
  const show=index=>{current=(index+photos.length)%photos.length;hero.style.setProperty('--welcome-slide-image','url("'+photos[current]+'")');dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===current)));};
