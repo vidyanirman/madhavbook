@@ -1624,4 +1624,47 @@ main > .welcome-banner .welcome-orb{border-color:rgba(255,255,255,.22)!important
 @media(prefers-reduced-motion:reduce){main > .welcome-banner .welcome-button{transition:none!important}}
 </style>
 
+
+<style id="madhav-responsive-portrait-landscape-banner">
+/* Same stationery photo: tall portrait hero on phones, wide landscape hero on larger screens */
+main > .welcome-banner{
+  min-height:clamp(500px,52vw,740px)!important;
+  background-size:cover!important;
+  background-position:center 52%!important;
+  margin-bottom:28px!important;
+}
+@media(max-width:600px){
+  main > .welcome-banner{
+    width:100%!important;
+    min-height:calc(100svh - 205px)!important;
+    height:calc(100svh - 205px)!important;
+    max-height:820px!important;
+    margin:0 0 20px!important;
+    padding:34px 22px!important;
+    background-size:cover!important;
+    background-position:58% center!important;
+  }
+  main > .welcome-banner .welcome-glass{
+    width:100%!important;
+    max-width:100%!important;
+  }
+  main > .welcome-banner .welcome-glass h2{
+    font-size:clamp(39px,10vw,53px)!important;
+    line-height:1.02!important;
+  }
+  main > .welcome-banner .welcome-glass p{
+    max-width:310px!important;
+    font-size:12px!important;
+  }
+  main > .welcome-banner .welcome-decoration{display:none!important}
+}
+@media(min-width:601px){
+  main > .welcome-banner{
+    min-height:clamp(500px,53vw,760px)!important;
+    height:auto!important;
+    background-position:center center!important;
+  }
+}
+</style>
+
 </body></html>
