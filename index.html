@@ -1313,6 +1313,69 @@ main > .welcome-banner{
 @media(max-width:600px){.madhav-hero-slider-controls{right:13px;bottom:12px;gap:8px}.madhav-hero-slide-arrow{width:30px;height:30px;font-size:22px}.madhav-hero-slide-dots{gap:6px}}
 @media(prefers-reduced-motion:reduce){.madhav-hero-slide-arrow,.madhav-hero-slide-dots button{transition:none}}
 </style>
+
+<style id="madhav-premium-product-detail-fonts">
+/* Match the full-screen product detail view to the premium homepage catalogue font. */
+#productDetailOverlay .product-detail-copy,
+#productDetailOverlay .product-detail-copy *,
+#productDetailOverlay .product-reviews,
+#productDetailOverlay .product-reviews *{
+  font-family:'Plus Jakarta Sans',sans-serif!important;
+}
+#productDetailOverlay .product-detail-category{
+  font-size:10px!important;font-weight:800!important;letter-spacing:1.45px!important;
+  color:#9a7655!important;line-height:1.5!important;
+}
+#productDetailOverlay .product-detail-copy h2{
+  font-size:clamp(27px,3.4vw,43px)!important;font-weight:800!important;
+  line-height:1.2!important;letter-spacing:-1.15px!important;color:#1c2e27!important;
+  margin:15px 0 9px!important;
+}
+#productDetailOverlay .product-detail-pack{
+  font-size:13px!important;font-weight:500!important;line-height:1.75!important;
+  letter-spacing:.05px!important;color:#778078!important;
+}
+#productDetailOverlay .product-detail-price{
+  font-size:clamp(27px,2.8vw,36px)!important;font-weight:800!important;
+  letter-spacing:-.8px!important;color:#183b2e!important;
+  font-variant-numeric:tabular-nums;margin:18px 0!important;
+}
+#productDetailOverlay .product-detail-stock{
+  font-size:11px!important;font-weight:600!important;letter-spacing:.05px!important;
+  line-height:1.6!important;color:#52735b!important;
+}
+#productDetailOverlay .product-detail-actions button{
+  font-size:12px!important;font-weight:800!important;letter-spacing:.1px!important;
+}
+#productDetailOverlay .product-reviews h3{
+  font-size:21px!important;font-weight:800!important;letter-spacing:-.45px!important;
+  line-height:1.3!important;color:#1c2e27!important;
+}
+#productDetailOverlay .reviews-summary,
+#productDetailOverlay .review-card p,
+#productDetailOverlay .review-empty{
+  font-size:12px!important;font-weight:500!important;line-height:1.7!important;
+  color:#778078!important;
+}
+#productDetailOverlay .review-card strong,
+#productDetailOverlay .review-submit,
+#productDetailOverlay .product-review-form label{
+  font-size:11px!important;font-weight:800!important;letter-spacing:.05px!important;
+}
+#productDetailOverlay .product-review-form input,
+#productDetailOverlay .product-review-form textarea,
+#productDetailOverlay .product-review-form select{
+  font-family:'Plus Jakarta Sans',sans-serif!important;font-size:12px!important;
+  font-weight:500!important;line-height:1.5!important;
+}
+@media(max-width:650px){
+ #productDetailOverlay .product-detail-copy h2{font-size:24px!important;letter-spacing:-.55px!important}
+ #productDetailOverlay .product-detail-pack{font-size:11px!important}
+ #productDetailOverlay .product-detail-price{font-size:25px!important}
+ #productDetailOverlay .product-detail-stock{font-size:10px!important}
+ #productDetailOverlay .product-reviews h3{font-size:19px!important}
+}
+</style>
 </head>
 <body>
 <div class="topline">YOUR NEIGHBOURHOOD STATIONERY DESTINATION <span>✦</span></div>
