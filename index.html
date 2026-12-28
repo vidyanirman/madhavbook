@@ -1376,6 +1376,32 @@ main > .welcome-banner{
  #productDetailOverlay .product-reviews h3{font-size:19px!important}
 }
 </style>
+
+<style id="madhav-hero-smooth-crossfade-and-content">
+main > .welcome-banner{background:none!important;position:relative;isolation:isolate}
+main > .welcome-banner:before{display:none!important}
+.madhav-hero-bg-layer{position:absolute;inset:0;z-index:0;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .9s cubic-bezier(.22,.61,.36,1)}
+.madhav-hero-bg-layer.is-active{opacity:1}
+.welcome-glass{z-index:2!important;max-width:660px!important;width:min(660px,100%);padding:20px 26px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.madhav-hero-about-link{display:inline-block;margin-bottom:7px}
+.madhav-hero-owner-contact{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:0 0 13px}
+.welcome-kicker{margin-bottom:7px}
+.welcome-quote h2{margin:8px 0 7px!important}
+.welcome-quote p{margin:0 0 8px!important}
+.madhav-hero-intro{max-width:550px;margin:8px 0 17px;color:#fff8e9;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:500;line-height:1.75;letter-spacing:.08px;text-shadow:0 1px 8px rgba(0,0,0,.18)}
+.welcome-button{margin-top:1px}
+.madhav-hero-slider-controls{z-index:6!important}
+@media(max-width:600px){
+ .welcome-glass{padding:14px 13px!important;width:100%}
+ .madhav-hero-owner-contact{gap:6px 13px;margin-bottom:10px}
+ .madhav-hero-intro{font-size:10px;line-height:1.65;max-width:100%;margin:7px 0 13px}
+ .welcome-quote h2{font-size:30px!important;line-height:1.13!important;margin:7px 0 6px!important}
+ .welcome-quote p{font-size:10px!important;line-height:1.55!important}
+ .welcome-banner{min-height:340px!important}
+}
+@media(prefers-reduced-motion:reduce){.madhav-hero-bg-layer{transition:none}}
+</style>
+
 </head>
 <body>
 <div class="topline">YOUR NEIGHBOURHOOD STATIONERY DESTINATION <span>✦</span></div>
@@ -1399,6 +1425,7 @@ main > .welcome-banner{
       <h2 id="welcomeQuoteTitle">Welcome to <em>Madhav Book Dipo.</em></h2>
       <p id="welcomeQuoteText">Books, stationery and little things that make big ideas happen.</p>
     </div>
+    <div class="madhav-hero-intro">Madhav Book Dipo brings books, notebooks and everyday stationery together in one convenient place. From school essentials to creative supplies, find the little things that make learning easier and ideas come alive — right here in Haldi, Ballia.</div>
     <a href="#collections" class="welcome-button">Explore Now <b>↗</b></a>
   </div>
   <div class="welcome-orb orb-a"></div><div class="welcome-orb orb-b"></div>
@@ -1960,4 +1987,38 @@ if("serviceWorker" in navigator){
  show(0);
 })();
 </script>
+
+<script id="madhav-hero-smooth-crossfade-script">
+(()=>{
+ const hero=document.querySelector('main > .welcome-banner');if(!hero||hero.dataset.heroCrossfadeReady)return;hero.dataset.heroCrossfadeReady='1';
+ const photos=[
+  'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1800&q=85'
+ ];
+ const layers=[document.createElement('div'),document.createElement('div')];
+ layers.forEach((layer,i)=>{layer.className='madhav-hero-bg-layer'+(i===0?' is-active':'');hero.insertBefore(layer,hero.firstChild);});
+ let current=0,active=0;
+ const paint=(layer,url)=>{layer.style.backgroundImage='linear-gradient(115deg,rgba(16,43,34,.78),rgba(35,76,61,.32)),url("'+url+'")';};
+ paint(layers[0],photos[0]);paint(layers[1],photos[1]);
+ const show=index=>{
+  const next=(index+photos.length)%photos.length;if(next===current)return;
+  const incoming=1-active;paint(layers[incoming],photos[next]);
+  layers[incoming].classList.add('is-active');layers[active].classList.remove('is-active');
+  active=incoming;current=next;
+ };
+ const dots=[...hero.querySelectorAll('[data-hero-slide]')];
+ const sync=()=>dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===current)));
+ hero.querySelector('[data-hero-prev]')?.addEventListener('click',()=>{show(current-1);sync();});
+ hero.querySelector('[data-hero-next]')?.addEventListener('click',()=>{show(current+1);sync();});
+ dots.forEach((dot,i)=>dot.addEventListener('click',()=>{show(i);sync();}));
+ let startX=0,startY=0;
+ hero.addEventListener('touchstart',e=>{const t=e.changedTouches[0];startX=t.clientX;startY=t.clientY;},{passive:true});
+ hero.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-startX,dy=t.clientY-startY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25){show(current+(dx<0?1:-1));sync();}},{passive:true});
+ sync();
+})();
+</script>
+
 </body></html>
