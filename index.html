@@ -2000,10 +2000,10 @@ if("serviceWorker" in navigator){
  const hero=document.querySelector('main > .welcome-banner');if(!hero||hero.dataset.heroSliderReady)return;hero.dataset.heroSliderReady='1';
  const photos=[
   'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1800&q=85',
-  'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1800&q=85',
-  'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1800&q=85',
+  'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?auto=format&fit=crop&w=1800&q=85',
   'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1800&q=85',
-  'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1800&q=85'
+  'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=1800&q=85'
  ];
  const dots=[...hero.querySelectorAll('[data-hero-slide]')];let current=0,startX=0,startY=0;
  const show=index=>{current=(index+photos.length)%photos.length;hero.style.setProperty('--welcome-slide-image','url("'+photos[current]+'")');dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===current)));};
@@ -2029,7 +2029,7 @@ if("serviceWorker" in navigator){
  const layers=[document.createElement('div'),document.createElement('div')];
  layers.forEach((layer,i)=>{layer.className='madhav-hero-bg-layer'+(i===0?' is-active':'');hero.insertBefore(layer,hero.firstChild);});
  let current=0,active=0;
- const paint=(layer,url)=>{const image=new Image();image.onload=()=>{layer.style.backgroundImage='linear-gradient(115deg,rgba(16,43,34,.78),rgba(35,76,61,.32)),url("'+url+'")';};image.onerror=()=>{layer.style.backgroundImage='linear-gradient(115deg,rgba(16,43,34,.88),rgba(35,76,61,.55)),url("'+photos[0]+'")';};image.src=url;};
+ const paint=(layer,url)=>{layer.style.backgroundImage='linear-gradient(115deg,rgba(12,31,25,.72),rgba(27,58,47,.28)),url("'+url+'")';};
  paint(layers[0],photos[0]);paint(layers[1],photos[1]);
  const show=index=>{
   const next=(index+photos.length)%photos.length;if(next===current)return;
