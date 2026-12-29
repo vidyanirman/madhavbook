@@ -168,7 +168,7 @@ button:focus-visible{
 <script src="admin/config.js"></script><script src="default-catalog.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { initializeAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 // Capture the native install event as early as possible.
@@ -177,7 +177,7 @@ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();def
 window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;const label=document.querySelector("#installPanelButton span");if(label)label.textContent="Installed";});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("PWA service worker registration failed:",error));}
 
-const app=initializeApp(window.MADHAV_FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app),OWNER_UID=window.MADHAV_OWNER_UID,$=s=>document.querySelector(s);
+const app=initializeApp(window.MADHAV_FIREBASE_CONFIG),auth=initializeAuth(app,{persistence:inMemoryPersistence}),db=getFirestore(app),OWNER_UID=window.MADHAV_OWNER_UID,$=s=>document.querySelector(s);
 const SUPABASE_URL="https://avnhjciuglpowftarimc.supabase.co",SUPABASE_PUBLISHABLE_KEY="sb_publishable_1KsiSG6d8LH_h24-CfT0BA_3whBEEuF",SUPABASE_BUCKET="madhavbook-photos";
 function storageObjectUrl(path){return SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/");}
 async function supabaseStorageRequest(path,options={}){const user=auth.currentUser;if(!user||!ownerAllowed(user))throw new Error("Please sign in with the authorized owner account again.");const token=await user.getIdToken();const response=await fetch(storageObjectUrl(path),{...options,headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,...(options.headers||{})}});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}return response;}
