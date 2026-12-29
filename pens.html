@@ -104,7 +104,6 @@ try{
  // Firestore listener immediately returns the current saved collection and then live changes.
  onSnapshot(pensRef,snap=>{
   pens=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.active!==false).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
-  clearTimeout(loadingTimer);
   renderCategories();render();renderCart();
  },error=>{
   const message=error.code==="permission-denied"?"Firestore read permission denied. Check the published /pens rules and Firebase project.":error.code==="unavailable"?"Firebase is unavailable or the internet connection is offline.":error.message;
