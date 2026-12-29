@@ -290,19 +290,42 @@ async function handleAuthUser(user){
  verificationPromise=showDashboard(user).finally(()=>{verificationPromise=null;});
  return verificationPromise;
 }
-(async function initializeOwnerLogin(){
+(function initializeOwnerLogin(){
  loginButton.disabled=true;
- setupStatus.textContent="Connecting to Firebase…";
+ setupStatus.textContent="Checking Firebase session…";
+ showLogin();
  try{
-  await setPersistence(auth,inMemoryPersistence);
-  await signOut(auth).catch(()=>{});
-  showLogin();
+  // Do not force sign-out or wait for a persistence/network operation on every page load.
+  // The auth observer immediately reports the current session and keeps the panel in sync.
   onAuthStateChanged(auth,async user=>{
-   try{await handleAuthUser(user);}
-   catch(e){console.error("Madhav admin auth state error:",e);showLogin();message("Dashboard error: "+(e.message||"Unknown error"),true);}
-   finally{if(!authInitialized){authInitialized=true;loginButton.disabled=false;if(!user){setupStatus.textContent="Firebase connected. Sign in with the authorized owner account.";setupStatus.className="notice";}}}
+   try{
+    await handleAuthUser(user);
+    if(!user){setupStatus.textContent="Firebase connected. Sign in with the authorized owner account.";setupStatus.className="notice";}
+   }catch(e){
+    console.error("Madhav admin auth state error:",e);
+    showLogin();
+    setupStatus.textContent="Firebase account check failed: "+(e.message||"Please refresh and try again.");
+    setupStatus.className="notice notice-error";
+    message("Dashboard error: "+(e.message||"Unknown error"),true);
+   }finally{
+    if(!authInitialized){authInitialized=true;loginButton.disabled=false;}
+   }
+  },error=>{
+   console.error("Madhav Firebase auth listener error:",error);
+   showLogin();
+   setupStatus.textContent="Firebase connection failed: "+(error.message||"Please refresh and try again.");
+   setupStatus.className="notice notice-error";
+   authInitialized=true;
+   loginButton.disabled=false;
   });
- }catch(e){console.error("Madhav admin initialization error:",e);showLogin();setupStatus.textContent="Firebase connection failed: "+(e.message||"Please refresh and try again.");setupStatus.className="notice notice-error";loginButton.disabled=false;}
+ }catch(e){
+  console.error("Madhav admin initialization error:",e);
+  showLogin();
+  setupStatus.textContent="Firebase connection failed: "+(e.message||"Please refresh and try again.");
+  setupStatus.className="notice notice-error";
+  authInitialized=true;
+  loginButton.disabled=false;
+ }
 })();
 
 $("#installPanelButton").addEventListener("click",async()=>{
