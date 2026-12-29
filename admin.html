@@ -381,7 +381,7 @@ function renderRecords(rows,meta){
  tableWrap.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEditor(rows.find(r=>r.id===b.dataset.edit))));tableWrap.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeRecord(b.dataset.delete)));tableWrap.querySelectorAll("[data-toggle]").forEach(b=>b.addEventListener("click",()=>toggleRecord(b.dataset.toggle,b.dataset.active==="true")));
 }
 function renderOrders(rows){
- const pageSize=30,visibleCount=Math.min(pageSize===30?visibleOrderCount:30,rows.length);
+ const pageSize=30,visibleCount=Math.min(visibleOrderCount,rows.length);
  if(!rows.length){tableWrap.innerHTML='<div class="empty">No orders yet. New website orders will appear here automatically and in real time.</div>';return;}
  tableWrap.innerHTML='<table><thead><tr><th>Order / date</th><th>Customer</th><th>Items & delivery</th><th>Total</th><th>Payment</th><th>Order status</th><th>Save status</th><th>Remove</th><th>Print invoice</th></tr></thead><tbody>'+
  rows.slice(0,visibleCount).map(r=>{
