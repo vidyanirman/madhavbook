@@ -133,7 +133,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
         model: GROQ_MODEL,
         messages,
         temperature: 0.25,
-        max_tokens: 450
+        max_completion_tokens: 1200
       }),
       signal: AbortSignal.timeout(25000)
     });
@@ -147,7 +147,10 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
     const rawReply = data.choices?.[0]?.message?.content?.trim();
     const cleanedReply = rawReply ? rawReply.replace(/\*{1,3}/g, "").trim() : "";
     const reply = cleanedReply || rawReply || "";
-    if (!reply) return res.status(502).json({ error: "AI returned an empty response. Please try again." });
+    if (!reply) {
+      console.error("Groq returned no message content. Finish reason:", data.choices?.[0]?.finish_reason || "unknown", "Message fields:", Object.keys(data.choices?.[0]?.message || {}));
+      return res.status(502).json({ error: "AI could not generate a reply. Please try again shortly." });
+    }
     return res.json({ reply });
   } catch (error) {
     console.error("Madhav AI request failed:", error.message);
