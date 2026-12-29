@@ -19,6 +19,28 @@ main{width:min(1220px,calc(100% - 40px));margin:34px auto 70px}.intro{display:fl
 .overlay{position:fixed;inset:0;background:#101d28a6;z-index:20;opacity:0;visibility:hidden;transition:.2s}.overlay.open{opacity:1;visibility:visible}.drawer{position:fixed;right:0;top:0;height:100dvh;width:min(420px,100%);background:#fff;z-index:21;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;padding:20px}.drawer.open{transform:translateX(0)}.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}.drawer-head h2{font:700 25px 'Playfair Display';margin:0}.close{border:0;background:#f0f3f5;width:35px;height:35px;border-radius:50%;font-size:22px;cursor:pointer;color:var(--ink)}.cart-lines{flex:1;overflow:auto;padding:8px 0}.cart-line{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #edf0f2}.cart-line img{width:52px;height:62px;object-fit:contain;background:#f2f4f6;border-radius:5px}.cart-line b{display:block;font-size:11px;line-height:1.4}.cart-line small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.qty{display:flex;align-items:center;gap:7px;margin-top:7px}.qty button{width:23px;height:23px;border:1px solid var(--line);background:#fff;border-radius:5px;cursor:pointer}.cart-line strong{font-size:11px;white-space:nowrap}.cart-empty{text-align:center;padding:50px 10px;color:var(--muted);font-size:12px}.drawer-foot{border-top:1px solid var(--line);padding-top:16px}.total{display:flex;justify-content:space-between;font-weight:800;margin-bottom:13px}.checkout{width:100%;border:0;border-radius:9px;background:#1c3b32;color:#fff;padding:14px;font-weight:800;cursor:pointer}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.photo{height:175px}.intro{align-items:start;flex-direction:column}.count{display:none}}@media(max-width:520px){.header{height:66px;padding:0 13px}.brand img{width:36px;height:36px}.brand b{font-size:11px;letter-spacing:1px}.brand small{font-size:8px}.home-link{display:none}.cart-button{padding:10px 11px;font-size:11px}main{width:calc(100% - 24px);margin:25px auto 45px}.intro h1{font-size:39px}.intro p{font-size:12px}.toolbar{padding:8px;gap:7px}.search{height:42px;padding:0 10px}.filter{height:42px;max-width:105px;padding:0 7px;font-size:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:165px;padding:10px}.info{padding:10px}.info h3{font-size:12px;min-height:34px}.desc{font-size:9px}.price{font-size:15px}.actions button{font-size:9px;padding:9px 3px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style id="madhav-no-blue-tap-flash">
+/* Match books.html: remove blue tap flashes and retain a subtle gold keyboard focus. */
+html, body, * { -webkit-tap-highlight-color: transparent; }
+a, button, [role="button"], [tabindex], input, select, textarea {
+  -webkit-tap-highlight-color: transparent !important;
+}
+a:focus:not(:focus-visible), button:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible), [tabindex]:focus:not(:focus-visible) {
+  outline: none !important; box-shadow: none !important;
+}
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible,
+[tabindex]:focus-visible { outline: 2px solid #b88a57 !important; outline-offset: 2px; }
+</style>
+<style id="madhav-back-to-top-style">
+#madhavBackToTop{position:fixed;right:22px;bottom:24px;z-index:950;width:48px;height:48px;border:1px solid rgba(238,207,157,.75);border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#244b3f,#142b26);color:#f2d7a5;box-shadow:0 8px 24px rgba(20,43,38,.28),inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px);transition:opacity .25s,transform .25s,visibility .25s,background .2s}
+#madhavBackToTop.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+#madhavBackToTop:hover{background:linear-gradient(145deg,#345f50,#1b3a30);transform:translateY(-3px)}
+#madhavBackToTop svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#madhavBackToTop:focus-visible{outline:3px solid #d7a071;outline-offset:4px}
+@media(max-width:600px){#madhavBackToTop{right:15px;bottom:calc(84px + env(safe-area-inset-bottom));width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){#madhavBackToTop{transition:none}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 <header class="header"><a class="brand" href="index.html"><img src="logo.png" alt="Madhav Book Dipo logo"><span><b>MADHAV BOOK DIPO</b><small>PENS & WRITING ESSENTIALS</small></span></a><div class="header-actions"><a class="home-link" href="index.html">← Home</a><button class="cart-button" id="openCart" type="button">🛒 Cart <span id="cartCount">0</span></button></div></header>
@@ -79,5 +101,11 @@ try{
   grid.innerHTML='<div class="state error">Could not load Pens from the live catalogue. '+escapeHtml(error.message||'Please refresh and try again.')+'</div>';
  });
 }catch(error){console.error(error);grid.innerHTML='<div class="state error">Firebase could not start. '+escapeHtml(error.message)+'</div>'}
+</script>
+<button id="madhavBackToTop" type="button" aria-label="Back to top" title="Back to top">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+</button>
+<script id="madhav-back-to-top-script">
+(()=>{const b=document.getElementById('madhavBackToTop');if(!b||b.dataset.ready)return;b.dataset.ready='1';let ticking=false;const check=()=>{b.classList.toggle('is-visible',(window.scrollY||document.documentElement.scrollTop)>320);ticking=false};window.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(check);ticking=true}},{passive:true});check();b.addEventListener('click',()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));})();
 </script>
 </body></html>
