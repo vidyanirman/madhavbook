@@ -1543,7 +1543,7 @@ main > .welcome-banner .welcome-button:hover{
   </div>
  </div>
  <div class="madhav-showcase-visual">
-  <img id="madhavShowcaseImage" src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=1400&q=85" alt="Premium notebooks and stationery arranged on a desk" loading="eager">
+  <img id="madhavShowcaseImage" src="https://topperskit.com/cdn/shop/files/146.jpg?v=1706005332&width=1946" alt="Premium notebooks and stationery arranged on a desk" loading="eager">
   <span class="madhav-showcase-number" id="madhavShowcaseNumber">01 / 05</span>
  </div>
 </section>
@@ -2217,5 +2217,63 @@ if("serviceWorker" in navigator){
  draw();
 })();
 </script>
+
+
+<style id="madhav-visual-consistency-cleanup">
+/* One calm retail design system: flat surfaces, restrained corners, no decorative glow. */
+:root{--madhav-surface:#fffdf7;--madhav-border:#e5e0d5;--madhav-deep:#244b3f}
+.portal,.portal-books,.portal-notebooks,.portal-pens,.portal-play{
+  background:#1d382e!important;background-image:none!important;border:1px solid #d8d2c4!important;
+  border-radius:4px!important;box-shadow:none!important;transition:border-color .18s ease!important
+}
+.portal:before,.portal:after{background:none!important;border:0!important;box-shadow:none!important}
+.portal:hover,.portal:active{transform:none!important;box-shadow:none!important;border-color:#a99a7c!important}
+.portal:focus-visible{outline:2px solid #244b3f!important;outline-offset:3px;box-shadow:none!important}
+.portal-visual,.round-arrow{border-radius:3px!important;box-shadow:none!important}
+.portal:hover .portal-visual{filter:none!important;transform:none!important}
+.portal:hover .round-arrow,.portal:active .round-arrow{transform:none!important;box-shadow:none!important}
+.product-card,.menu-style-row,.product-reviews,.catalog-toolbar,.catalog-empty,.stationery-showcase,
+.featured-item,.visit-card,.welcome-glass,.org-credit{
+  border-radius:4px!important;box-shadow:none!important
+}
+.product-card,.menu-style-row{transition:border-color .18s ease!important}
+.product-card:hover,.menu-style-row:hover{transform:none!important;box-shadow:none!important;border-color:#cfc6b4!important}
+.product-card.text-only{background:#fff!important;background-image:none!important}
+.catalog-toolbar,.product-reviews,.visit-card{background:#fffdf7!important;background-image:none!important}
+.manifesto,.visit,.about-owner{background-color:#f0ede4!important;background-image:none!important}
+.stationery-showcase{box-shadow:none!important}
+.welcome-banner{border-radius:4px!important;box-shadow:none!important}
+.welcome-glass{background:transparent!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.welcome-banner:before{filter:none!important}
+.welcome-kicker span,.welcome-orb,.orb-a,.orb-b,.welcome-decoration{box-shadow:none!important;text-shadow:none!important}
+.paper,.book,.notebook,.pen,.ball{box-shadow:none!important}
+.footer-inner .brandmark,.org-credit-logo{box-shadow:none!important}
+.org-credit{background:transparent!important;border:1px solid rgba(226,205,157,.24)!important}
+.developer-tag{border-radius:3px!important}
+.filter-chip,.product-category,.round-arrow,.portal-foot .round-arrow{border-radius:3px!important}
+.nav-cta,.btn-primary,.welcome-button,.cart-open,.header-cart,.add-cart,.menu-style-add,
+.detail-add,.detail-buy,.proceed-checkout,.review-submit,.developer-tag{
+  border-radius:3px!important;box-shadow:none!important;text-shadow:none!important;
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease!important
+}
+.nav-cta,.btn-primary,.cart-open,.header-cart,.add-cart,.menu-style-add,.detail-add,.detail-buy,.proceed-checkout,.review-submit{
+  background:#244b3f!important;color:#fff!important;border-color:#244b3f!important
+}
+.welcome-button{background:#f4ead7!important;color:#244b3f!important;border:1px solid #d9c9a9!important}
+.nav-cta:hover,.btn-primary:hover,.cart-open:hover,.header-cart:hover,.add-cart:hover,
+.menu-style-add:hover,.detail-add:hover,.detail-buy:hover,.proceed-checkout:hover,.review-submit:hover{
+  background:#19392e!important;color:#fff!important;transform:none!important
+}
+.welcome-button:hover{background:#fffaf0!important;transform:none!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid #244b3f!important;outline-offset:2px
+}
+/* Keep functional carousels, product navigation and checkout transitions intact. */
+@media(prefers-reduced-motion:reduce){
+  .portal,.product-card,.menu-style-row,.nav-cta,.btn-primary,.welcome-button,.cart-open,.header-cart,.add-cart{
+    transition:none!important
+  }
+}
+</style>
 
 </body></html>
