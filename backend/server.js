@@ -145,7 +145,8 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
     }
 
     const rawReply = data.choices?.[0]?.message?.content?.trim();
-    const reply = rawReply ? rawReply.replace(/\*{1,3}/g, "").replace(/<\/?[a-z][^>]*>/gi, "").trim() : "";
+    const cleanedReply = rawReply ? rawReply.replace(/\*{1,3}/g, "").trim() : "";
+    const reply = cleanedReply || rawReply || "";
     if (!reply) return res.status(502).json({ error: "AI returned an empty response. Please try again." });
     return res.json({ reply });
   } catch (error) {
