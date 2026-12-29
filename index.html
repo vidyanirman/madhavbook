@@ -2097,6 +2097,44 @@ if("serviceWorker" in navigator){
 </script>
 
 
+
+<style id="madhav-ai-float-style">
+#madhav-ai-launch{position:fixed;right:20px;bottom:154px;z-index:9999;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#f8edcf,#d8b66e);color:#4c3513;border:2px solid rgba(255,255,255,.95);box-shadow:0 7px 22px rgba(0,0,0,.24);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+#madhav-ai-launch:hover{transform:translateY(-3px) scale(1.06);box-shadow:0 10px 26px rgba(0,0,0,.3)}
+#madhav-ai-launch:focus-visible,#madhav-ai-send:focus-visible,#madhav-ai-close:focus-visible{outline:3px solid #c9a45c;outline-offset:3px}
+#madhav-ai-launch svg{width:31px;height:31px;display:block}
+#madhav-ai-panel{position:fixed;right:20px;bottom:224px;z-index:10000;width:min(360px,calc(100vw - 30px));height:min(470px,calc(100dvh - 250px));min-height:300px;display:none;flex-direction:column;overflow:hidden;border:1px solid #ddc58e;border-radius:18px;background:#fffdf8;box-shadow:0 14px 42px rgba(0,0,0,.22);font-family:inherit;color:#332819}
+#madhav-ai-panel.open{display:flex}
+#madhav-ai-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:#f4ead2;border-bottom:1px solid #e8d8b5;font-weight:700}
+#madhav-ai-head span{font-size:15px}
+#madhav-ai-close{border:0;background:transparent;color:#594522;font-size:24px;line-height:1;cursor:pointer;padding:2px 6px}
+#madhav-ai-messages{flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:10px}
+.madhav-ai-msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.madhav-ai-msg.bot{align-self:flex-start;background:#f3ead8;border-bottom-left-radius:4px}
+.madhav-ai-msg.user{align-self:flex-end;background:#e8d6ad;border-bottom-right-radius:4px}
+#madhav-ai-form{display:flex;gap:8px;padding:10px;border-top:1px solid #eadfc8;background:#fff}
+#madhav-ai-input{flex:1;min-width:0;border:1px solid #d9c79e;border-radius:22px;padding:10px 13px;font:inherit;font-size:14px;outline:none;background:#fffdf8;color:#332819}
+#madhav-ai-input:focus{border-color:#b9944f;box-shadow:0 0 0 2px rgba(185,148,79,.15)}
+#madhav-ai-send{border:0;border-radius:22px;padding:0 16px;background:#80602d;color:white;font-weight:700;cursor:pointer}
+#madhav-ai-send:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){#madhav-ai-launch{width:54px;height:54px;right:15px;bottom:calc(206px + env(safe-area-inset-bottom))}#madhav-ai-panel{right:15px;bottom:calc(270px + env(safe-area-inset-bottom));width:calc(100vw - 30px);height:min(450px,calc(100dvh - 300px))}}
+</style>
+<button id="madhav-ai-launch" type="button" aria-label="Open AI assistant" title="AI assistant">
+<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3.5 18.5 11l7.5 2.5-7.5 2.5-2.5 7.5-2.5-7.5L6 13.5 13.5 11 16 3.5Z" fill="currentColor"/><path d="m25 20 1.5 4.5L31 26l-4.5 1.5L25 32l-1.5-4.5L19 26l4.5-1.5L25 20Z" fill="currentColor"/><path d="m7 20 1.1 3.1L11 24l-2.9 1L7 28l-1-3-3-1 3-.9L7 20Z" fill="currentColor"/></svg>
+</button>
+<section id="madhav-ai-panel" aria-label="Madhav Book Dipo AI chat" aria-live="polite">
+<div id="madhav-ai-head"><span>Madhav Book Dipo</span><button id="madhav-ai-close" type="button" aria-label="Close chat">×</button></div>
+<div id="madhav-ai-messages"><div class="madhav-ai-msg bot">Namaste! Madhav Book Dipo mein aapka swagat hai. Books, stationery aur products ke baare mein poochhiye.</div></div>
+<form id="madhav-ai-form"><input id="madhav-ai-input" maxlength="700" autocomplete="off" placeholder="Apna sawaal likhein..." aria-label="Your message" required><button id="madhav-ai-send" type="submit">Send</button></form>
+</section>
+<script id="madhav-ai-widget-script">
+(()=>{const launch=document.getElementById('madhav-ai-launch'),panel=document.getElementById('madhav-ai-panel'),close=document.getElementById('madhav-ai-close'),form=document.getElementById('madhav-ai-form'),input=document.getElementById('madhav-ai-input'),messages=document.getElementById('madhav-ai-messages'),send=document.getElementById('madhav-ai-send');if(!launch||!panel||!form)return;
+const add=(text,who)=>{const node=document.createElement('div');node.className='madhav-ai-msg '+who;node.textContent=text;messages.appendChild(node);messages.scrollTop=messages.scrollHeight;return node};
+launch.addEventListener('click',()=>{panel.classList.add('open');input.focus()});close.addEventListener('click',()=>panel.classList.remove('open'));
+form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;add(message,'user');input.value='';send.disabled=true;const wait=add('Jawab taiyar ho raha hai…','bot');try{const response=await fetch('https://madhavbook-ai.onrender.com/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});let data={};try{data=await response.json()}catch(_){throw new Error('Server se sahi response nahi mila. Thodi der baad dobara try karein.')};if(!response.ok)throw new Error(data.error||'Abhi jawab nahi mil paaya. Dobara try karein.');wait.textContent=data.reply||data.answer||'Maaf kijiye, abhi jawab nahi mil paaya.'}catch(err){wait.textContent=err.message||'Connection issue. Thodi der baad dobara try karein.'}finally{send.disabled=false;input.focus()}});
+})();
+</script>
+
 <style id="madhav-floating-whatsapp-style">
 #madhav-floating-whatsapp{position:fixed;right:20px;bottom:84px;z-index:9998;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#25D366;color:#fff;box-shadow:0 7px 22px rgba(0,0,0,.24);border:2px solid rgba(255,255,255,.92);text-decoration:none;transition:transform .22s ease,box-shadow .22s ease}
 #madhav-floating-whatsapp:hover{transform:translateY(-3px) scale(1.06);box-shadow:0 10px 26px rgba(0,0,0,.3)}
