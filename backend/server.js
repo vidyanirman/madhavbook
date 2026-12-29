@@ -103,7 +103,7 @@ Follow the selected response language exactly:
 - hinglish: Use natural Hinglish in Roman script (Hindi written in English letters), with familiar English product/website terms where useful. Do not switch into Devanagari Hindi. Do not produce half Hindi-script and half English-script text.
 - hindi: Reply in clear, natural Hindi using Devanagari script.
 - english: Reply in clear, natural English.
-Keep replies clean, friendly, concise, and easy to scan. Prefer short bullet points using the • character. Use numbered steps for instructions. You MAY use ***bold italic emphasis*** sparingly for important words or short phrases when it improves readability, but do not overuse it. Do not use Markdown heading markers (#) or long decorative formatting. Do not mix languages unless the selected language is Hinglish.
+Keep replies clean, friendly, concise, and easy to scan. Prefer short bullet points using the • character. Use numbered steps for instructions. Use plain text only: do not use Markdown formatting, asterisks, bold/italic markers, HTML tags, XML tags, or decorative markup. Never include formatting symbols such as ***, **, or * in the reply. Do not use Markdown heading markers (#) or long decorative formatting. Do not mix languages unless the selected language is Hinglish.
 Do not ask for passwords, OTPs, payment PINs, card details, or sensitive personal information. Do not claim you can access a customer's private order record.`;
 
 app.post("/api/chat", chatLimiter, async (req, res) => {
@@ -144,7 +144,8 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       return res.status(502).json({ error: "AI is temporarily unavailable. Please try again shortly." });
     }
 
-    const reply = data.choices?.[0]?.message?.content?.trim();
+    const rawReply = data.choices?.[0]?.message?.content?.trim();
+    const reply = rawReply ? rawReply.replace(/\*{1,3}/g, "").replace(/<\/?[a-z][^>]*>/gi, "").trim() : "";
     if (!reply) return res.status(502).json({ error: "AI returned an empty response. Please try again." });
     return res.json({ reply });
   } catch (error) {
