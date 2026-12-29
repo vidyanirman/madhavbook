@@ -48,7 +48,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible,
 <section class="toolbar"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search product, brand or type…" aria-label="Search pens"></label><select class="filter" id="category" aria-label="Filter by type"><option value="All">All types</option></select></section>
 <section class="grid" id="productGrid" aria-live="polite"><div class="state">Connecting to the live Pens collection…</div></section></main>
 <div class="overlay" id="overlay"></div><aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-head"><h2>Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></div><div class="cart-lines" id="cartLines"></div><div class="drawer-foot"><div class="total"><span>Total</span><span id="cartTotal">₹0</span></div><button class="checkout" id="checkout">Continue to checkout →</button></div></aside>
-<script src="admin/config.js"></script>
+<script src="admin/config.js?v=20261229-pensfix2"></script>
 <script>
 const grid=document.getElementById('productGrid'),search=document.getElementById('search'),category=document.getElementById('category');
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
@@ -86,44 +86,41 @@ document.getElementById('openCart').addEventListener('click',openCart);document.
 search.addEventListener('input',render);category.addEventListener('change',render);
 renderCart();
 </script>
-<script>
-let pensLoadTimer=setTimeout(()=>{
+<script type="module">
+const loadingTimer=setTimeout(()=>{
  const current=grid.querySelector('.state');
  if(current&&current.textContent.includes('Connecting to the live Pens collection')){
   current.classList.add('error');
-  current.innerHTML='The Pens catalogue is taking longer than expected to respond. Please check your internet connection and refresh. If this continues, the Firebase connection needs checking.';
+  current.textContent='Pens collection response timed out. Check internet/Firebase connection and refresh.';
+  document.getElementById('resultCount').textContent='Catalogue unavailable';
  }
-},12000);
-</script>
-<script type="module">
-import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getFirestore,collection,getDocs,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+},15000);
 const showPensError=message=>{
- clearTimeout(pensLoadTimer);
+ clearTimeout(loadingTimer);
  console.error("Pens catalogue error:",message);
  grid.innerHTML='<div class="state error">Pens could not load. '+escapeHtml(message||'Please check your internet connection and Firebase access, then refresh.')+'</div>';
  document.getElementById('resultCount').textContent='Catalogue unavailable';
 };
-const applyPensSnapshot=snap=>{
- pens=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.active!==false).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
- clearTimeout(pensLoadTimer);
- renderCategories();render();renderCart();
-};
 try{
- if(!window.MADHAV_FIREBASE_CONFIG)throw new Error("Firebase configuration is missing. Check admin/config.js.");
+ if(!window.MADHAV_FIREBASE_CONFIG)throw new Error("Firebase configuration missing: admin/config.js did not load.");
+ const [{initializeApp,getApps,getApp},{getFirestore,collection,onSnapshot}]=await Promise.all([
+  import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+  import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+ ]);
  const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);
  const db=getFirestore(app);
  const pensRef=collection(db,"pens");
- // Fetch existing items first so a refresh can render saved products immediately.
- const firstLoad=await getDocs(pensRef);
- applyPensSnapshot(firstLoad);
- // Keep the portal synchronized with later Admin Panel changes.
- onSnapshot(pensRef,applyPensSnapshot,error=>{
-  console.error("Pens live updates failed:",error);
-  if(!pens.length)showPensError(error.code==="permission-denied"?"Firestore read permission denied. Check the published rules for the /pens collection.":error.message);
+ // Firestore listener immediately returns the current saved collection and then live changes.
+ onSnapshot(pensRef,snap=>{
+  pens=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.active!==false).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
+  clearTimeout(loadingTimer);
+  renderCategories();render();renderCart();
+ },error=>{
+  const message=error.code==="permission-denied"?"Firestore read permission denied. Check the published /pens rules and Firebase project.":error.code==="unavailable"?"Firebase is unavailable or the internet connection is offline.":error.message;
+  showPensError(message);
  });
 }catch(error){
- const message=error.code==="permission-denied"?"Firestore read permission denied. Check the published rules for the /pens collection.":error.code==="unavailable"?"Firebase is unavailable or the internet connection is offline.":error.message;
+ const message=error.code==="permission-denied"?"Firestore read permission denied. Check the published /pens rules and Firebase project.":error.code==="unavailable"?"Firebase is unavailable or the internet connection is offline.":error.message;
  showPensError(message);
 }
 </script>
