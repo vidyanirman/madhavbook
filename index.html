@@ -1955,7 +1955,7 @@ window.addEventListener("madhav-products-updated",e=>{
   localStorage.setItem("madhavBookCartVersion","4");
   localStorage.setItem("madhavBookWishlist",JSON.stringify(wishlist));
  }catch(storageError){console.warn("Could not update saved product references.",storageError);}
- renderProducts();renderFeaturedSlider();renderHeroStationery();renderCart();renderWishlist();window.dispatchEvent(new Event("madhav-products-updated"));
+ renderProducts();renderFeaturedSlider();renderHeroStationery();renderCart();renderWishlist();
 });
 renderProducts();renderCart();renderWishlist();
 </script>
