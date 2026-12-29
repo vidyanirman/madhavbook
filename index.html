@@ -1672,7 +1672,7 @@ footer{background:var(--ink);color:#d9dfd5;padding:25px 0}.footer-inner .brand{c
 <script>
 
 document.getElementById('year').textContent=new Date().getFullYear();
-let products=window.MADHAV_DEFAULT_PRODUCTS||[{"name":"Pentonic B-RT Ball Pen","price":20,"cat":"Pens","pack":"1 piece · Blue ink","image":"https://static-01.daraz.com.np/p/59c271f9aa5e64397d50a145d1b92303.jpg"},{"name":"Cello Butterflow Simply Gel Pen","price":95,"cat":"Pens","pack":"10 pieces · Blue & black","image":"https://web.truewholesale.in/storage/product-images/17319122400.jpg"},{"name":"Reynolds Racer Gel Pen","price":150,"cat":"Pens","pack":"10 pieces · Blue ink","image":"https://instamart-media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto/NI_CATALOG/IMAGES/CIW/2026/4/6/5cf0caf7-31a2-4f1d-9fdc-7210e3be07c8_835698.jpg"},{"name":"Flair Glass Gel Pen","price":30,"cat":"Pens","pack":"3 pieces · Blue, black & red","image":"https://gifthubmart.com/cdn/shop/files/61FsSXgcTeL._SL1500.jpg?v=1718966135&width=1946"},{"name":"Hauser XO Ball Pen","price":100,"cat":"Pens","pack":"10 pieces · Blue ink","image":"https://cdn.quicksell.co/-OPUG_3Bqu_8BZ310_PN/products/-OTqdOq7lWJqY4g4qw_1.jpg"},{"name":"Elkos Fun GL Direct Fill Pen","price":35,"cat":"Pens","pack":"5 pieces · Assorted colours","image":"https://www.elkospens.com/image/product/Fun-GL-pen-all-thumbnailsl2.jpg"},{"name":"Classmate Octane Neon Gel Pen","price":50,"cat":"Pens","pack":"5 pieces · Assorted colours","image":"https://topperskit.com/cdn/shop/files/191_570472f5-2a13-45fd-89ce-b26c431a4b0e.jpg?v=1706021070"}];
+let products=[];
 
 const grid=document.getElementById('productGrid'),search=document.getElementById('productSearch'),filters=document.getElementById('catalogFilters');
 let activeFilter='All',cart={},wishlist=[];
@@ -1918,19 +1918,13 @@ document.getElementById('utrForm').addEventListener('submit',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(checkoutHistoryOpen||detailHistoryOpen)history.back();else closeCheckout()}});
 window.addEventListener("madhav-products-updated",e=>{
  const rows=Array.isArray(e.detail)?e.detail:[];
- const retiredProductNames=new Set(["pentonic g-rt retractable gel pen","pentonic clr transparent ball pen","linc pentonic ball pen"]);
- const ordered=rows.filter(r=>!retiredProductNames.has(String(r.name||"").trim().toLocaleLowerCase())).map((r,index)=>({...r,_originalIndex:index})).sort((a,b)=>{
+ const ordered=rows.map((r,index)=>({...r,_originalIndex:index})).sort((a,b)=>{
   const av=a.sortOrder!==undefined&&a.sortOrder!==null&&Number.isFinite(Number(a.sortOrder))?Number(a.sortOrder):null;
   const bv=b.sortOrder!==undefined&&b.sortOrder!==null&&Number.isFinite(Number(b.sortOrder))?Number(b.sortOrder):null;
   if(av===null&&bv===null)return a._originalIndex-b._originalIndex;
   if(av===null)return -1;if(bv===null)return 1;return av-bv||a._originalIndex-b._originalIndex;
  });
- const names=new Set(ordered.map(r=>String(r.name||"").trim().toLowerCase()).filter(Boolean));
- const next=ordered.map((r,index)=>({...r,sortOrder:index}));
- (window.MADHAV_DEFAULT_PRODUCTS||[]).forEach(p=>{
-  const key=String(p.name||"").trim().toLowerCase();
-  if(key&&!names.has(key)){next.push({...p,sortOrder:next.length});names.add(key);}
- });
+ const next=ordered.map(r=>{const copy={...r};delete copy._originalIndex;return copy;});
  // Preserve cart and wishlist references by product identity, not by the shifting array index.
  const identityKeys=list=>{
   const seen=new Map();
@@ -1973,7 +1967,7 @@ renderProducts();renderCart();renderWishlist();
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getFirestore,collection,onSnapshot,addDoc,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 try{const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG),db=getFirestore(app);
-onSnapshot(collection(db,"products"),snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()}));window.dispatchEvent(new CustomEvent("madhav-products-updated",{detail:rows}));},e=>console.warn("Madhav live product sync failed; showing the built-in catalogue.",e));
+onSnapshot(collection(db,"products"),snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()}));window.dispatchEvent(new CustomEvent("madhav-products-updated",{detail:rows}));},e=>{console.error("Madhav live product sync failed.",e);const count=document.getElementById("resultCount"),empty=document.getElementById("catalogEmpty"),grid=document.getElementById("productGrid");if(count)count.textContent="Products could not load";if(grid)grid.innerHTML="";if(empty){empty.hidden=false;empty.textContent="Could not load the live catalogue. Please refresh or try again shortly.";}});
 
 let activeProductId="",activeProductName="",reviewUnsubscribe=null;const list=document.getElementById("reviewsList"),summary=document.getElementById("reviewsSummary"),average=document.getElementById("reviewsAverage"),form=document.getElementById("productReviewForm"),feedback=document.getElementById("reviewFeedback");
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
