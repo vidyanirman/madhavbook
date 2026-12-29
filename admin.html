@@ -164,6 +164,24 @@ button:focus-visible{
 .image-crop-modal{position:fixed;inset:0;z-index:2147483000;background:rgba(20,25,20,.72);display:grid;place-items:center;padding:14px;overscroll-behavior:contain}.image-crop-modal .image-crop-panel{position:relative;transform:none;max-height:calc(100dvh - 28px);overscroll-behavior:contain}.image-crop-modal .gallery-crop-stage{flex:none;max-height:48vh;}.image-crop-modal .gallery-extra-tools{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}.image-crop-modal .gallery-extra-tools button{min-width:0;padding:9px 3px;font-size:10px}.image-crop-modal .gallery-zoom{position:relative;display:grid;grid-template-columns:48px 1fr;align-items:center;gap:10px;margin:8px 0}.image-crop-modal .gallery-zoom input{min-width:0}.image-crop-modal .image-crop-panel{width:min(100%,430px);overflow-y:auto;overscroll-behavior:contain}.image-crop-panel{width:min(100%,430px);max-height:92vh;overflow:auto;background:#fffdf8;color:#26352a;border-radius:17px;padding:16px;box-shadow:0 18px 60px #0005}.image-crop-panel header,.image-crop-panel footer{display:flex;align-items:center;justify-content:space-between;gap:10px}.image-crop-panel header strong{font-size:15px}.image-crop-panel header button{font-size:24px;padding:3px 10px}.image-crop-panel p,.image-crop-panel small{font-size:11px;color:#777568}.image-crop-panel canvas{display:block;width:min(100%,330px);aspect-ratio:1;object-fit:contain;margin:12px auto;border:1px solid #e5dccd;border-radius:10px;background:#eee}.image-crop-panel label{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:10px;font-size:11px;margin:12px 0}.image-crop-panel input{width:100%;accent-color:#9a7742}.image-crop-panel footer{justify-content:flex-end;margin-top:15px}.image-crop-panel footer button{padding:10px 14px;border-radius:9px;background:#eee7da;color:#29392d}.image-crop-panel footer [data-crop-save]{background:#304d38;color:white}.image-crop-panel footer button:disabled{opacity:.5}
  .image-crop-panel canvas{cursor:grab;touch-action:none} .crop-drag-hint{font-size:11px;color:#777568;text-align:center}
  .crop-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}.crop-toolbar button{min-width:0;padding:10px 5px;border:1px solid #dfd3bf;border-radius:10px;background:#f3ecdf;color:#344437;font-size:10px;font-weight:700}.crop-toolbar button:active{background:#e5d5b9}.image-crop-panel canvas{max-height:48vh;width:auto;max-width:100%;height:auto;object-fit:contain}
+<style id="madhav-live-overview-dashboard">
+.overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:4px 0 18px}
+.overview-card{min-width:0;background:linear-gradient(145deg,#fffdf8,#faf5e9);border:1px solid #e9dfcf;border-radius:15px;padding:19px;box-shadow:0 8px 24px #263b2a08}
+.overview-card span,.overview-card small{display:block;color:#777568;font-size:11px;font-weight:700}
+.overview-card strong{display:block;color:#263b2b;font-size:27px;line-height:1.25;margin:10px 0 7px;overflow-wrap:anywhere}
+.overview-card small{font-weight:500;line-height:1.5}
+.overview-card .overview-popular{font-size:17px}
+.overview-report{background:#fffdf8;border:1px solid #e9dfcf;border-radius:15px;padding:19px;margin-top:14px}
+.overview-report h3{font:700 17px "DM Sans",sans-serif;color:#263b2b;margin:0 0 16px}
+.overview-bars{display:grid;gap:12px}
+.overview-bar-row{display:grid;grid-template-columns:66px minmax(40px,1fr) auto;align-items:center;gap:10px;font-size:11px;color:#6d6a5d}
+.overview-bar-row>div{height:9px;border-radius:20px;background:#f0eadf;overflow:hidden}
+.overview-bar-row i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#b78a4b,#d7b778)}
+.overview-bar-row b{color:#263b2b;font-size:11px;white-space:nowrap}
+.overview-report>small{display:block;color:#8a8578;margin-top:14px;line-height:1.5}
+.overview-note{font-size:11px;line-height:1.6;color:#777568;margin:14px 2px 0}
+@media(max-width:760px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.overview-card{padding:15px}.overview-card strong{font-size:23px}}
+@media(max-width:390px){.overview-grid{grid-template-columns:1fr}}
 </style>
 <script src="admin/config.js"></script><script src="default-catalog.js"></script>
 <script type="module">
@@ -245,7 +263,7 @@ async function optimizeImageForUpload(file){
 }
 async function deleteSupabaseImage(path){const user=auth.currentUser;if(!user||!ownerAllowed(user))throw new Error("Please sign in with the authorized owner account again.");const token=await user.getIdToken();const response=await fetch(SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET,{method:"DELETE",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({prefixes:[path]})});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}}
 const loginView=$("#loginView"),adminView=$("#adminView"),loginForm=$("#loginForm"),loginButton=$("#loginButton"),loginMessage=$("#loginMessage"),setupStatus=$("#setupStatus"),tableWrap=$("#tableWrap"),editor=$("#editor");
-let activeSection="orders", verifiedUid=null, verificationPromise=null, ordersUnsubscribe=null, recordsUnsubscribe=null, seededCollections=new Set(), visibleOrderCount=30;
+let activeSection="orders", verifiedUid=null, verificationPromise=null, ordersUnsubscribe=null, recordsUnsubscribe=null, overviewUnsubscribes=[], seededCollections=new Set(), visibleOrderCount=30;
 const pendingImageUploads=new Set();
 const permanentlyRemovedProductNames=new Set(["pentonic g-rt retractable gel pen","pentonic clr transparent ball pen","linc pentonic ball pen"]);
 const sections={
@@ -315,14 +333,55 @@ $("#resetButton").addEventListener("click",async()=>{const email=$("#email").val
 $("#signOutButton").addEventListener("click",()=>signOut(auth));
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));loadSection(b.dataset.section);if(window.innerWidth<980)b.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});window.scrollTo({top:0,behavior:"smooth"});}));
 $("#addButton").addEventListener("click",()=>openEditor());
+function formatOverviewMoney(value){return "₹"+Number(value||0).toLocaleString("en-IN",{maximumFractionDigits:2});}
+function renderOverview(data){
+ const activeCount=["products","books","pens","playingItems"].reduce((n,k)=>n+(data[k]||[]).filter(x=>x.active!==false).length,0);
+ const orders=(data.orders||[]).filter(x=>x.isArchived!==true);
+ const pending=orders.filter(x=>!["delivered","cancelled"].includes(String(x.status||"pending").toLowerCase()));
+ const delivered=orders.filter(x=>String(x.status||"").toLowerCase()==="delivered");
+ const earnings=delivered.reduce((n,x)=>n+Number(x.total||0),0);
+ const pendingValue=pending.reduce((n,x)=>n+Number(x.total||0),0);
+ const now=new Date(),monthOrders=orders.filter(x=>{const d=x.createdAt?.toDate?.();return d&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
+ const monthSales=monthOrders.reduce((n,x)=>n+Number(x.total||0),0);
+ const popular={};orders.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{const name=String(i.name||"Unnamed product");popular[name]=(popular[name]||0)+Number(i.quantity||1);}));
+ const top=Object.entries(popular).sort((a,b)=>b[1]-a[1])[0];
+ const daily={};orders.forEach(o=>{const d=o.createdAt?.toDate?.();if(d){const key=d.toISOString().slice(0,10);daily[key]=(daily[key]||0)+Number(o.total||0);}});
+ const recent=Object.entries(daily).sort((a,b)=>a[0].localeCompare(b[0])).slice(-7).reverse(),maxBar=Math.max(1,...recent.map(x=>x[1]));
+ const report=recent.length?'<div class="overview-report"><h3>Recent sales report</h3><div class="overview-bars">'+recent.map(([key,val])=>'<div class="overview-bar-row"><span>'+safe(new Date(key+"T12:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short"}))+'</span><div><i style="width:'+Math.max(3,val/maxBar*100)+'%"></i></div><b>'+formatOverviewMoney(val)+'</b></div>').join("")+'</div><small>Daily order value based on order dates. This is an order report, not a payment settlement statement.</small></div>':'<div class="overview-report"><h3>Recent sales report</h3><p class="muted">Sales report will appear when dated orders are received.</p></div>';
+ tableWrap.innerHTML='<div class="overview-grid">'+
+ '<article class="overview-card"><span>Total earnings</span><strong>'+formatOverviewMoney(earnings)+'</strong><small>Delivered orders only</small></article>'+
+ '<article class="overview-card"><span>Total products</span><strong>'+activeCount.toLocaleString("en-IN")+'</strong><small>Active Products, Books, Pens & Playing Items</small></article>'+
+ '<article class="overview-card"><span>Total orders</span><strong>'+orders.length.toLocaleString("en-IN")+'</strong><small>Excludes archived orders</small></article>'+
+ '<article class="overview-card"><span>Pending orders</span><strong>'+pending.length.toLocaleString("en-IN")+'</strong><small>Awaiting completion · '+formatOverviewMoney(pendingValue)+'</small></article>'+
+ '<article class="overview-card"><span>This month sales</span><strong>'+formatOverviewMoney(monthSales)+'</strong><small>'+monthOrders.length+' orders this month</small></article>'+
+ '<article class="overview-card"><span>Popular product</span><strong class="overview-popular">'+(top?safe(top[0]):"—")+'</strong><small>'+(top?top[1]+" units in recorded orders":"No product orders yet")+'</small></article></div>'+report+
+ '<p class="overview-note">Earnings are calculated from orders marked <b>Delivered</b>. Pending order value is shown separately. Product count includes active items only.</p>';
+}
+function loadOverview(){
+ const data={products:[],books:[],pens:[],playingItems:[],orders:[]};
+ overviewUnsubscribes=["products","books","pens","playingItems","orders"].map(key=>onSnapshot(collection(db,key),snap=>{
+  if(activeSection!=="overview")return;
+  data[key]=snap.docs.map(d=>({id:d.id,...d.data()}));renderOverview(data);
+ },error=>{if(activeSection==="overview")tableWrap.innerHTML='<div class="empty error-text">Could not load overview data: '+safe(error.message)+'</div>';}));
+}
+
 async function loadSection(section){
- activeSection=section;const meta=sections[section];
+ activeSection=section;
+ if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
+ if(recordsUnsubscribe){recordsUnsubscribe();recordsUnsubscribe=null;}
+ overviewUnsubscribes.forEach(unsub=>unsub());overviewUnsubscribes=[];
+ if(section==="overview"){
+  $("#sectionTitle").textContent="Overview";
+  $("#sectionDescription").textContent="Live store performance, earnings, inventory and sales reports.";
+  $("#addButton").hidden=true;editor.hidden=true;
+  tableWrap.innerHTML='<div class="empty">Loading live business overview…</div>';
+  loadOverview();return;
+ }
+ const meta=sections[section];
  $("#sectionTitle").textContent=section==="orders"?"Orders":meta.title;
  $("#sectionDescription").textContent=section==="orders"?"Live customer orders from website checkout. Update order and payment status here.":meta.desc;
  $("#addButton").hidden=section==="orders";if(meta)$("#addButton").textContent=meta.add;
  editor.hidden=true;tableWrap.innerHTML='<div class="empty">Loading…</div>';
- if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
- if(recordsUnsubscribe){recordsUnsubscribe();recordsUnsubscribe=null;}
  if(section==="orders"){
   visibleOrderCount=30;
   ordersUnsubscribe=onSnapshot(collection(db,"orders"),snap=>{
@@ -573,7 +632,7 @@ a:focus-visible, button:focus-visible,
 <button id="resetButton" class="text-button" type="button">Forgot password?</button><p id="loginMessage" class="message" role="status" aria-live="polite"></p><div class="foot">Firebase Authentication · Owner UID verification</div></div></section>
 <section id="adminView" hidden><div class="welcome-row"><div><div class="eyebrow">OWNER DASHBOARD</div><h1>Good to see you.</h1><p id="ownerEmail" class="muted"></p></div><button id="signOutButton" class="secondary small">Sign out</button></div>
 <div id="globalMessage" class="notice" hidden></div>
-<nav class="tabs" aria-label="Admin sections"><button class="tab" data-section="products">Products</button><button class="tab" data-section="books">Books</button><button class="tab" data-section="pens">Pens</button><button class="tab" data-section="playingItems">Playing Items</button><button class="tab" data-section="categories">Categories</button><button class="tab active" data-section="orders">Orders</button><button class="tab" data-section="portals">Portals</button><button class="tab" data-section="coupons">Coupons</button><button class="tab" data-section="reviews">Reviews</button></nav>
+<nav class="tabs" aria-label="Admin sections"><button class="tab" data-section="products">Products</button><button class="tab" data-section="books">Books</button><button class="tab" data-section="overview">Overview</button><button class="tab" data-section="pens">Pens</button><button class="tab" data-section="playingItems">Playing Items</button><button class="tab" data-section="categories">Categories</button><button class="tab active" data-section="orders">Orders</button><button class="tab" data-section="portals">Portals</button><button class="tab" data-section="coupons">Coupons</button><button class="tab" data-section="reviews">Reviews</button></nav>
 <section class="panel workspace"><div class="section-head"><div><div class="eyebrow">MANAGE STORE</div><h2 id="sectionTitle">Orders</h2><p id="sectionDescription" class="muted">Live customer orders from website checkout. Update order and payment status here.</p></div><button id="addButton" class="primary small" hidden>＋ Add product</button></div><div id="editor" class="editor" hidden></div><div id="tableWrap" class="table-wrap"><div class="empty">Loading orders…</div></div></section>
 <p class="dashboard-foot">Photos are stored in Supabase Storage; catalogue details are saved in Firebase Firestore.</p></section></main></body>
 </html>
