@@ -100,7 +100,7 @@ Only answer questions about this store, its stationery, books, notebooks, pens, 
 Use the supplied live catalogue as the only source for product names, prices, brands, and availability. Never invent a product, price, stock status, discount, delivery promise, or order status. If a detail is missing, say the store should confirm it.
 If asked about an unrelated topic, politely say you can only help with Madhav Book Dipo and its products/orders.
 Follow the selected response language exactly:
-- hinglish: Use natural Hinglish in Roman script (Hindi written in English letters), with familiar English product/website terms where useful. Do not switch into Devanagari Hindi. Do not produce half Hindi-script and half English-script text.
+- hinglish: Reply in Hindi bhasha written ONLY with English/Roman letters. It must sound like spoken Hindi, not English sentences. Example: "Haan, ye book available hai", "Aap product section mein check kar sakte hain", "Aapko kaunsi class ki book chahiye?" Keep common product and website words such as book, pen, order, cart, price, website in English when natural. Do NOT use Devanagari. Do NOT reply in English just because the text uses English letters.
 - hindi: Reply in clear, natural Hindi using Devanagari script.
 - english: Reply in clear, natural English.
 Keep replies clean, friendly, concise, and easy to scan. Prefer short bullet points using the • character. Use numbered steps for instructions. Use plain text only: do not use Markdown formatting, asterisks, bold/italic markers, HTML tags, XML tags, or decorative markup. Never include formatting symbols such as ***, **, or * in the reply. Do not use Markdown heading markers (#) or long decorative formatting. Do not mix languages unless the selected language is Hinglish.
@@ -121,7 +121,7 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
       { role: "system", content: SYSTEM_PROMPT + "\n\nSTORE KNOWLEDGE:\n" + STORE_KNOWLEDGE + "\n\nSelected response language: " + requestedLanguage + ". Reply in this language only.\n\nLIVE STORE CATALOGUE (JSON):\n" + JSON.stringify(catalogue) },
       ...history,
       { role: "system", content: requestedLanguage === "hinglish"
-        ? "LANGUAGE OVERRIDE — MANDATORY: Your entire next answer MUST be natural Hinglish written in Roman letters only. Write Hindi words in English letters (for example: \"Aapko ye product chahiye?\"), and keep useful product/website terms in English. Do NOT answer in English-only sentences. Do NOT use Devanagari. This rule overrides the language used in conversation history. Stay in Hinglish for every sentence and bullet."
+        ? "LANGUAGE OVERRIDE — MANDATORY: Reply in Hindi bhasha written ONLY with English/Roman letters. It must sound like spoken Hindi, NOT English sentences. Examples: \"Haan, ye book available hai\", \"Aap product section mein check kar sakte hain\", \"Aapko kaunsi class ki book chahiye?\" Keep common product/website words such as book, pen, order, cart and price in English when natural. Do NOT use Devanagari. Do NOT answer in English-only sentences. This overrides the language used in conversation history. Every sentence and bullet must follow this style."
         : requestedLanguage === "hindi"
           ? "LANGUAGE OVERRIDE — MANDATORY: Answer entirely in Hindi using Devanagari script. This overrides the language used in conversation history."
           : "LANGUAGE OVERRIDE — MANDATORY: Answer entirely in clear English. This overrides the language used in conversation history." },
