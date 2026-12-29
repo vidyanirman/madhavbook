@@ -44,9 +44,9 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible,
 </head>
 <body>
 <header class="header"><a class="brand" href="index.html"><img src="logo.png" alt="Madhav Book Dipo logo"><span><b>MADHAV BOOK DIPO</b><small>PENS & WRITING ESSENTIALS</small></span></a><div class="header-actions"><a class="home-link" href="index.html">← Home</a><button class="cart-button" id="openCart" type="button">🛒 Cart <span id="cartCount">0</span></button></div></header>
-<main><section class="intro"><div><div class="eyebrow">MADHAV BOOK DIPO · WRITING COLLECTION</div><h1>Make your mark.</h1><p>Explore pens, pencils, markers and everyday writing essentials.</p></div><div class="count" id="resultCount">Loading pens…</div></section>
+<main><section class="intro"><div><div class="eyebrow">MADHAV BOOK DIPO · WRITING COLLECTION</div><h1>Make your mark.</h1><p>Explore pens, pencils, markers and everyday writing essentials.</p></div><div class="count" id="resultCount"></div></section>
 <section class="toolbar"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search product, brand or type…" aria-label="Search pens"></label><select class="filter" id="category" aria-label="Filter by type"><option value="All">All types</option></select></section>
-<section class="grid" id="productGrid" aria-live="polite"><div class="state">Connecting to the live Pens collection…</div></section></main>
+<section class="grid" id="productGrid" aria-live="polite"></section></main>
 <div class="overlay" id="overlay"></div><aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-head"><h2>Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></div><div class="cart-lines" id="cartLines"></div><div class="drawer-foot"><div class="total"><span>Total</span><span id="cartTotal">₹0</span></div><button class="checkout" id="checkout">Continue to checkout →</button></div></aside>
 <script src="admin/config.js?v=20261229-pensfix2"></script>
 <script>
@@ -87,16 +87,7 @@ search.addEventListener('input',render);category.addEventListener('change',rende
 renderCart();
 </script>
 <script type="module">
-const loadingTimer=setTimeout(()=>{
- const current=grid.querySelector('.state');
- if(current&&current.textContent.includes('Connecting to the live Pens collection')){
-  current.classList.add('error');
-  current.textContent='Pens collection response timed out. Check internet/Firebase connection and refresh.';
-  document.getElementById('resultCount').textContent='Catalogue unavailable';
- }
-},15000);
 const showPensError=message=>{
- clearTimeout(loadingTimer);
  console.error("Pens catalogue error:",message);
  grid.innerHTML='<div class="state error">Pens could not load. '+escapeHtml(message||'Please check your internet connection and Firebase access, then refresh.')+'</div>';
  document.getElementById('resultCount').textContent='Catalogue unavailable';
