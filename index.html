@@ -2105,7 +2105,7 @@ if("serviceWorker" in navigator){
 
 
 <style id="madhav-product-showcase-slider-style">
-.stationery-showcase#madhav-product-showcase{width:min(1220px,calc(100% - 40px));min-height:330px;margin:28px auto 34px;padding:30px 4.5%;display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:34px;overflow:hidden;border-radius:12px;background:linear-gradient(120deg,#f4efe3,#e9e1d1);box-shadow:0 16px 42px rgba(43,54,43,.09)}
+.stationery-showcase#madhav-product-showcase{width:min(1220px,calc(100% - 40px));min-height:330px;margin:28px auto 34px;padding:30px 4.5%;display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:34px;overflow:hidden;border:1px solid #e8dfcf;border-radius:12px;background:linear-gradient(120deg,#f7f2e8,#eee5d5);box-shadow:0 16px 42px rgba(43,54,43,.09)}
 #madhav-product-showcase .madhav-showcase-copy{grid-column:1;grid-row:1;min-width:0;padding:8px 0}
 #madhav-product-showcase .madhav-showcase-copy>small{font-size:9px;letter-spacing:2px;font-weight:800;color:#96764d}
 #madhav-product-showcase .madhav-showcase-copy h2{font:700 clamp(28px,3.5vw,43px)/1.12 'DM Serif Display','Playfair Display',serif;letter-spacing:-.7px;color:#1c332d;margin:15px 0 12px;max-width:430px}
@@ -2115,30 +2115,35 @@ if("serviceWorker" in navigator){
 #madhav-product-showcase .madhav-showcase-dots{display:flex;gap:8px;margin-top:24px}
 #madhav-product-showcase .madhav-showcase-dots button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:#b9b19f;cursor:pointer;transition:width .25s,background .25s}
 #madhav-product-showcase .madhav-showcase-dots button[aria-current=true]{width:24px;border-radius:8px;background:#a7794e}
-#madhav-product-showcase .madhav-showcase-visual{grid-column:2;grid-row:1;position:relative;height:270px;min-width:0;overflow:hidden;border-radius:8px;background:#e1d9ca}
-#madhav-product-showcase .madhav-showcase-visual img{width:100%;height:100%;display:block;object-fit:cover;opacity:1;transform:scale(1);transition:opacity .42s ease,transform 2s ease}
-#madhav-product-showcase .madhav-showcase-visual img.is-changing{opacity:.12;transform:scale(1.035)}
-#madhav-product-showcase .madhav-showcase-number{position:absolute;right:13px;bottom:13px;padding:8px 11px;border-radius:3px;background:rgba(20,43,38,.82);color:#fff4df;font:700 9px 'Manrope',sans-serif;letter-spacing:1.5px}
-@media(max-width:650px){.stationery-showcase#madhav-product-showcase{width:calc(100% - 24px);min-height:0;margin:20px auto 26px;padding:22px 18px;grid-template-columns:1fr;gap:17px}#madhav-product-showcase .madhav-showcase-copy{grid-column:1;grid-row:1;padding:0}#madhav-product-showcase .madhav-showcase-copy h2{font-size:30px;margin:10px 0 8px}#madhav-product-showcase .madhav-showcase-copy p{font-size:11px;margin-bottom:14px}#madhav-product-showcase .madhav-showcase-dots{margin-top:15px}#madhav-product-showcase .madhav-showcase-visual{grid-column:1;grid-row:2;height:205px}}
+#madhav-product-showcase .madhav-showcase-visual{grid-column:2;grid-row:1;position:relative;height:290px;min-width:0;overflow:hidden;border:1px solid #e7dfd0;border-radius:8px;background:#fffdf8;display:grid;place-items:center;padding:14px}
+#madhav-product-showcase .madhav-showcase-visual img{width:100%;height:100%;display:block;object-fit:contain;opacity:1;transform:scale(1);transition:opacity .35s ease,transform .6s ease}
+#madhav-product-showcase .madhav-showcase-visual img.is-changing{opacity:.12;transform:scale(.98)}
+#madhav-product-showcase .madhav-showcase-number{position:absolute;right:13px;bottom:13px;padding:8px 11px;border-radius:3px;background:rgba(20,43,38,.86);color:#fff4df;font:700 9px 'Manrope',sans-serif;letter-spacing:1.5px}
+@media(max-width:650px){.stationery-showcase#madhav-product-showcase{width:calc(100% - 24px);min-height:0;margin:20px auto 26px;padding:22px 18px;grid-template-columns:1fr;gap:17px}#madhav-product-showcase .madhav-showcase-copy{grid-column:1;grid-row:1;padding:0}#madhav-product-showcase .madhav-showcase-copy h2{font-size:30px;margin:10px 0 8px}#madhav-product-showcase .madhav-showcase-copy p{font-size:11px;margin-bottom:14px}#madhav-product-showcase .madhav-showcase-dots{margin-top:15px}#madhav-product-showcase .madhav-showcase-visual{grid-column:1;grid-row:2;height:220px;padding:10px}}
 @media(prefers-reduced-motion:reduce){#madhav-product-showcase .madhav-showcase-visual img{transition:none}}
 </style>
 <script id="madhav-product-showcase-slider-script">
 (()=>{
  const root=document.getElementById('madhav-product-showcase');if(!root||root.dataset.sliderReady)return;root.dataset.sliderReady='1';
- const slides=[
-  {title:'Notebooks for every new idea.',text:'Find your everyday notebooks, registers and pages to plan, learn and create.',eyebrow:'WRITE · PLAN · CREATE',image:'https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=1400&q=85',alt:'Notebooks and journals arranged on a desk'},
-  {title:'Writing essentials, ready to go.',text:'Pens, pencils and everyday tools for every class and study session.',eyebrow:'PENS · PENCILS · WRITING',image:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1400&q=85',alt:'Writing desk with pen and notebook'},
-  {title:'Bring your creativity to life.',text:'Explore art and craft inspiration for projects, drawing and creative work.',eyebrow:'ART · CRAFT · CREATIVITY',image:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1400&q=85',alt:'Colourful art supplies and creative materials'},
-  {title:'A little more room to learn.',text:'Books and study essentials to keep your learning journey moving.',eyebrow:'BOOKS · READING · LEARNING',image:'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1400&q=85',alt:'Books and study materials stacked together'},
-  {title:'Make your study desk inspiring.',text:'Useful stationery and thoughtful supplies for an organised study space.',eyebrow:'STUDY DESK · DAILY PICKS',image:'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1400&q=85',alt:'Stationery and study desk essentials'}
- ];
- const img=root.querySelector('#madhavShowcaseImage'),title=root.querySelector('#madhavShowcaseTitle'),copy=root.querySelector('#madhavShowcaseText'),eyebrow=root.querySelector('#madhavShowcaseEyebrow'),number=root.querySelector('#madhavShowcaseNumber'),dots=[...root.querySelectorAll('[data-showcase-dot]')];let index=0,timer;
- const show=(n)=>{index=(n+slides.length)%slides.length;const item=slides[index];img.classList.add('is-changing');window.setTimeout(()=>{img.src=item.image;img.alt=item.alt;title.textContent=item.title;copy.textContent=item.text;eyebrow.textContent=item.eyebrow;number.textContent=String(index+1).padStart(2,'0')+' / 05';img.classList.remove('is-changing');},220);dots.forEach((d,i)=>d.setAttribute('aria-current',String(i===index)));};
- const restart=()=>{window.clearInterval(timer);timer=window.setInterval(()=>show(index+1),2000);};
- dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);restart();}));
- root.addEventListener('mouseenter',()=>window.clearInterval(timer));root.addEventListener('mouseleave',restart);
- root.addEventListener('focusin',()=>window.clearInterval(timer));root.addEventListener('focusout',restart);
- show(0);restart();
+ const img=root.querySelector('#madhavShowcaseImage'),title=root.querySelector('#madhavShowcaseTitle'),copy=root.querySelector('#madhavShowcaseText'),eyebrow=root.querySelector('#madhavShowcaseEyebrow'),number=root.querySelector('#madhavShowcaseNumber'),dotsHost=root.querySelector('.madhav-showcase-dots');
+ let slides=[],index=0,timer=null;
+ const photoOf=p=>(Array.isArray(p.images)&&p.images.find(Boolean))||p.image||p.photo||'';
+ const safeText=v=>String(v??'').trim();
+ const build=()=>{
+  if(!Array.isArray(window.products)&&typeof products==='undefined')return false;
+  const catalogue=Array.isArray(products)?products:(window.products||[]);
+  slides=catalogue.filter(p=>p&&p.active!==false&&photoOf(p)).slice(0,5).map(p=>({title:safeText(p.name)||'Featured product',text:[safeText(p.cat||p.category),safeText(p.pack),p.price!==undefined?'Price ₹'+p.price:''].filter(Boolean).join(' · ')||'Explore this item at Madhav Book Dipo.',eyebrow:(safeText(p.cat||p.category)||'MADHAV BOOK DIPO').toUpperCase()+' · FEATURED ITEM',image:photoOf(p),alt:safeText(p.name)||'Madhav Book Dipo product'}));
+  if(!slides.length)return false;
+  dotsHost.innerHTML=slides.map((p,i)=>'<button type="button" data-showcase-dot="'+i+'" aria-label="Show product '+(i+1)+'"'+(i===0?' aria-current="true"':'')+'></button>').join('');
+  dotsHost.querySelectorAll('[data-showcase-dot]').forEach((d,i)=>d.addEventListener('click',()=>{show(i);restart();}));
+  return true;
+ };
+ const show=n=>{if(!slides.length)return;index=(n+slides.length)%slides.length;const item=slides[index];img.classList.add('is-changing');window.setTimeout(()=>{img.src=item.image;img.alt=item.alt;title.textContent=item.title;copy.textContent=item.text;eyebrow.textContent=item.eyebrow;number.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');img.classList.remove('is-changing');},180);dotsHost.querySelectorAll('[data-showcase-dot]').forEach((d,i)=>d.setAttribute('aria-current',String(i===index)));};
+ const restart=()=>{window.clearInterval(timer);if(slides.length>1)timer=window.setInterval(()=>show(index+1),2600);};
+ const init=()=>{if(!build())return;show(0);restart();};
+ root.addEventListener('mouseenter',()=>window.clearInterval(timer));root.addEventListener('mouseleave',restart);root.addEventListener('focusin',()=>window.clearInterval(timer));root.addEventListener('focusout',restart);
+ if(Array.isArray(products)&&products.length)init();else window.addEventListener('madhav-products-updated',init);
+ init();
 })();
 </script>
 
