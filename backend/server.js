@@ -1,0 +1,144 @@
+require("dotenv").config();
+const express = require("express");
+const cors = require("cors");
+const { rateLimit } = require("express-rate-limit");
+
+const app = express();
+const PORT = Number(process.env.PORT || 10000);
+const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "madhav-book-admin";
+const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+
+const allowedOrigins = new Set(
+  (process.env.ALLOWED_ORIGINS || "https://madhavbookdipo.site,https://www.madhavbookdipo.site,https://vidyanirman.github.io")
+    .split(",").map(value => value.trim()).filter(Boolean)
+);
+
+app.disable("x-powered-by");
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(new Error("Origin not allowed"));
+  },
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type"]
+}));
+app.use(express.json({ limit: "20kb" }));
+
+const chatLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 12,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many messages. Please wait a minute and try again." }
+});
+
+app.get("/", (_req, res) => res.json({ service: "Madhav Book Dipo AI", status: "ok" }));
+app.get("/health", (_req, res) => res.json({ ok: true }));
+
+function decodeValue(value) {
+  if (!value || typeof value !== "object") return null;
+  if ("stringValue" in value) return value.stringValue;
+  if ("integerValue" in value) return Number(value.integerValue);
+  if ("doubleValue" in value) return Number(value.doubleValue);
+  if ("booleanValue" in value) return value.booleanValue;
+  if ("nullValue" in value) return null;
+  if ("timestampValue" in value) return value.timestampValue;
+  if ("arrayValue" in value) return (value.arrayValue.values || []).map(decodeValue);
+  if ("mapValue" in value) return decodeFields(value.mapValue.fields || {});
+  return null;
+}
+
+function decodeFields(fields) {
+  return Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, decodeValue(value)]));
+}
+
+async function readCollection(collectionName) {
+  const rows = [];
+  let pageToken = "";
+  for (let page = 0; page < 5; page++) {
+    const url = new URL(
+      `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(PROJECT_ID)}/databases/(default)/documents/${collectionName}`
+    );
+    url.searchParams.set("pageSize", "200");
+    if (pageToken) url.searchParams.set("pageToken", pageToken);
+    const response = await fetch(url);
+    if (response.status === 404) return rows;
+    if (!response.ok) throw new Error(`Firebase catalogue read failed (${response.status})`);
+    const data = await response.json();
+    for (const doc of data.documents || []) {
+      const fields = decodeFields(doc.fields || {});
+      if (fields.active !== false) rows.push({ ...fields, id: doc.name.split("/").pop(), collection: collectionName });
+    }
+    pageToken = data.nextPageToken || "";
+    if (!pageToken) break;
+  }
+  return rows;
+}
+
+async function getCatalogue() {
+  const collections = ["products", "books", "pens", "playingItems"];
+  const results = await Promise.all(collections.map(readCollection));
+  return results.flat().slice(0, 350).map(item => ({
+    name: String(item.name || item.title || "Unnamed item").slice(0, 120),
+    category: String(item.cat || item.category || item.collection || "Stationery").slice(0, 60),
+    brand: String(item.brand || item.manufacturer || "").slice(0, 80),
+    details: String(item.details || item.description || item.pack || item.author || "").slice(0, 240),
+    price: Number.isFinite(Number(item.price)) ? Number(item.price) : null,
+    stock: item.stock ?? item.quantity ?? null,
+    active: item.active !== false
+  }));
+}
+
+const SYSTEM_PROMPT = `You are Madhav AI, the shopping assistant for Madhav Book Dipo.
+Only answer questions about this store, its stationery, books, notebooks, pens, pencils, art supplies, school supplies, playing items, product availability, listed prices, and basic website/order navigation.
+Use the supplied live catalogue as the only source for product names, prices, brands, and availability. Never invent a product, price, stock status, discount, delivery promise, or order status. If a detail is missing, say the store should confirm it.
+If asked about an unrelated topic, politely say you can only help with Madhav Book Dipo and its products/orders.
+Reply naturally in the language used by the customer (Hindi, English, or Hinglish). Be concise and helpful.
+Do not ask for passwords, OTPs, payment PINs, card details, or sensitive personal information. Do not claim you can access a customer's private order record.`;
+
+app.post("/api/chat", chatLimiter, async (req, res) => {
+  try {
+    if (!GROQ_API_KEY) return res.status(503).json({ error: "AI service is not configured yet." });
+    const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+    if (!message || message.length > 700) {
+      return res.status(400).json({ error: "Please send a message between 1 and 700 characters." });
+    }
+
+    const catalogue = await getCatalogue();
+    const messages = [
+      { role: "system", content: SYSTEM_PROMPT + "\n\nLIVE STORE CATALOGUE (JSON):\n" + JSON.stringify(catalogue) },
+      { role: "user", content: message }
+    ];
+
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${GROQ_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages,
+        temperature: 0.25,
+        max_tokens: 450
+      }),
+      signal: AbortSignal.timeout(25000)
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      console.error("Groq API error:", response.status, data.error?.message || "Unknown error");
+      return res.status(502).json({ error: "AI is temporarily unavailable. Please try again shortly." });
+    }
+
+    const reply = data.choices?.[0]?.message?.content?.trim();
+    if (!reply) return res.status(502).json({ error: "AI returned an empty response. Please try again." });
+    return res.json({ reply });
+  } catch (error) {
+    console.error("Madhav AI request failed:", error.message);
+    return res.status(500).json({ error: "Could not process your message. Please try again." });
+  }
+});
+
+app.listen(PORT, () => console.log(`Madhav AI backend listening on port ${PORT}`));
