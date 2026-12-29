@@ -1431,12 +1431,11 @@ main > .welcome-banner .welcome-button:hover{
 </style>
 
 
-<style id="madhav-logo-intro-style">
-#madhav-logo-intro{position:fixed;inset:0;z-index:1000000;background:#fff;display:flex;align-items:center;justify-content:center;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
-#madhav-logo-intro img{display:block;width:min(190px,48vw);height:auto;max-height:48vh;object-fit:contain;transform:scale(1);transition:transform .72s cubic-bezier(.2,.75,.25,1),opacity .55s ease}
-#madhav-logo-intro.is-zooming img{transform:scale(2.35);opacity:0}
-#madhav-logo-intro.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-@media(prefers-reduced-motion:reduce){#madhav-logo-intro,#madhav-logo-intro img{transition-duration:.01ms}}
+<style id="madhav-premium-page-reveal">
+@keyframes madhavPageReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+body>.topline,body>header.nav,body>.market-categorybar,body>main{animation:madhavPageReveal .38s cubic-bezier(.2,.7,.25,1) both}
+body>header.nav{animation-delay:.025s}body>.market-categorybar{animation-delay:.045s}body>main{animation-delay:.065s}
+@media(prefers-reduced-motion:reduce){body>.topline,body>header.nav,body>.market-categorybar,body>main{animation:none!important}}
 </style>
 
 
@@ -1468,17 +1467,6 @@ main > .welcome-banner .welcome-button:hover{
 </style>
 </head>
 <body>
-
-<div id="madhav-logo-intro" aria-label="Madhav Book Dipo loading">
- <img src="./logo.png" alt="Madhav Book Dipo">
-</div>
-<script id="madhav-logo-intro-script">
-(()=>{
- const intro=document.getElementById('madhav-logo-intro');if(!intro)return;
- const finish=()=>{intro.classList.add('is-zooming');window.setTimeout(()=>{intro.classList.add('is-hidden');window.setTimeout(()=>intro.remove(),600);},720);};
- window.setTimeout(finish,2000);
-})();
-</script>
 
 <div class="topline">YOUR NEIGHBOURHOOD STATIONERY DESTINATION <span>✦</span></div>
 <header class="nav wrap">
