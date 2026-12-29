@@ -1377,8 +1377,9 @@ main > .welcome-banner{
 }
 </style>
 
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1800&q=85" fetchpriority="high">
 <style id="madhav-hero-smooth-crossfade-and-content">
-main > .welcome-banner{background:none!important;position:relative;isolation:isolate}
+main > .welcome-banner{background-image:linear-gradient(112deg,rgba(12,20,18,.80) 0%,rgba(25,35,30,.48) 54%,rgba(63,45,29,.22) 100%),url("https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1800&q=85")!important;background-position:center!important;background-size:cover!important;position:relative;isolation:isolate}
 main > .welcome-banner:before{display:none!important}
 .madhav-hero-bg-layer{position:absolute;inset:0;z-index:0;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .9s cubic-bezier(.22,.61,.36,1)}
 .madhav-hero-bg-layer.is-active{opacity:1}
