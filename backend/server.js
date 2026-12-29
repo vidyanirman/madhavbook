@@ -120,6 +120,11 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
     const messages = [
       { role: "system", content: SYSTEM_PROMPT + "\n\nSTORE KNOWLEDGE:\n" + STORE_KNOWLEDGE + "\n\nSelected response language: " + requestedLanguage + ". Reply in this language only.\n\nLIVE STORE CATALOGUE (JSON):\n" + JSON.stringify(catalogue) },
       ...history,
+      { role: "system", content: requestedLanguage === "hinglish"
+        ? "LANGUAGE OVERRIDE — MANDATORY: Your entire next answer MUST be natural Hinglish written in Roman letters only. Write Hindi words in English letters (for example: \"Aapko ye product chahiye?\"), and keep useful product/website terms in English. Do NOT answer in English-only sentences. Do NOT use Devanagari. This rule overrides the language used in conversation history. Stay in Hinglish for every sentence and bullet."
+        : requestedLanguage === "hindi"
+          ? "LANGUAGE OVERRIDE — MANDATORY: Answer entirely in Hindi using Devanagari script. This overrides the language used in conversation history."
+          : "LANGUAGE OVERRIDE — MANDATORY: Answer entirely in clear English. This overrides the language used in conversation history." },
       { role: "user", content: message }
     ];
 
