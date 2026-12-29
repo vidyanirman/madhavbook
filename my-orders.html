@@ -33,13 +33,15 @@ a:focus-visible, button:focus-visible,
   outline-offset: 2px;
 }
 </style>
-</head>
+<style id="madhav-smart-orders-upgrade">
+.timeline{display:flex;gap:5px;margin:20px 0 15px}.timeline-step{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;color:#98a096;font-size:8px;font-weight:700}.timeline-step i{width:13px;height:13px;border:2px solid #d9ded5;border-radius:50%;background:#fff}.timeline-step.done{color:#315e43}.timeline-step.done i{background:#547d61;border-color:#547d61;box-shadow:0 0 0 3px #e5eee5}.timeline-cancelled{margin:15px 0;padding:10px 12px;border-radius:7px;background:#f8e9e4;color:#9a4c39;font-size:10px;font-weight:700}.order-actions{display:flex;justify-content:flex-end;margin-top:13px}.invoice-btn{background:#244b3f;padding:10px 13px}.order{box-shadow:0 7px 22px #263c2b08}.status.pending{background:#f5efdc;color:#85682e}.status.confirmed{background:#e5f1e7;color:#28633d}.status.delivered{background:#e5f1e7;color:#28633d}@media(max-width:560px){.timeline-step{font-size:7px}.order-actions{justify-content:stretch}.invoice-btn{width:100%}}
+</style></head>
 <body>
 <header class="top"><a class="brand" href="index.html"><img src="logo.png" alt="Madhav Book Dipo"><span>MADHAV BOOK DIPO<small>HALDI, BALLIA</small></span></a><a class="back" href="index.html">← Back to Store</a></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">YOUR PURCHASES · YOUR UPDATES</div><h1>My Orders</h1><p>Sign in with the same Google account used at checkout, then enter your order ID to view its live status.</p></section>
+<section class="hero"><div class="eyebrow">YOUR PURCHASES · YOUR UPDATES</div><h1>My Orders</h1><p>Sign in with the same email address used at checkout to see your complete order history, live status updates and printable invoices.</p></section>
 <section class="panel" id="loginPanel">
- <h2>Access your orders</h2><p class="muted">Use the same email address entered at checkout. Continue with Google or sign in using your email and password.</p>
+ <h2>Access your orders</h2><p class="muted">Continue with the Google account whose email address you entered during checkout. Your orders will load automatically.</p>
  <button class="btn" id="googleSignIn" type="button">Continue with Google →</button>
  <div id="orderLookup" class="hidden">
   <div class="field"><label for="orderId">Order ID</label><input id="orderId" type="text" autocomplete="off" maxlength="48" placeholder="e.g. MBD-..."></div>
@@ -48,7 +50,7 @@ a:focus-visible, button:focus-visible,
  <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
 </section>
 <section class="panel hidden" id="ordersPanel">
- <div class="orders-head"><div><h2>Your orders</h2><p class="muted" id="signedPhone" style="margin:5px 0 0"></p></div></div>
+ <div class="orders-head"><div><h2>Order history</h2><p class="muted" id="signedPhone" style="margin:5px 0 0">Live updates are enabled</p></div></div>
  <div id="ordersList"><div class="empty">Loading your orders…</div></div>
 </section>
 <p class="foot">Secure order access · Madhav Book Dipo</p>
@@ -62,47 +64,51 @@ const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG)
 const auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
 provider.setCustomParameters({prompt:"select_account"});
 const $=id=>document.getElementById(id);
-let ordersUnsubscribe=null;
+let ordersUnsubscribe=null,ordersById=new Map();
 const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=value=>"₹"+Number(value||0).toLocaleString("en-IN");
+const steps=[["pending","Order placed"],["confirmed","Confirmed"],["packed","Packed"],["shipped","Shipped"],["delivered","Delivered"]];
 function feedback(message,error=true){$("feedback").textContent=message;$("feedback").style.color=error?"#9a5238":"#47704e";}
+function dateText(r){return r.createdAt?.toDate?.()?r.createdAt.toDate().toLocaleString("en-IN"):"Date unavailable";}
+function renderOrders(rows){
+ ordersById=new Map(rows.map(r=>[r.id,r]));
+ if(!rows.length){$("ordersList").innerHTML='<div class="empty">No orders found for this Google account yet. Orders placed with another email will not appear here.</div>';return;}
+ $("ordersList").innerHTML=rows.map(r=>{
+  const status=String(r.status||"pending").toLowerCase(),index=steps.findIndex(x=>x[0]===status),cancelled=status==="cancelled";
+  const timeline=cancelled?'<div class="timeline-cancelled">This order has been cancelled.</div>':'<div class="timeline">'+steps.map((step,i)=>'<div class="timeline-step '+(index>=0&&i<=index?"done":"")+'"><i></i><span>'+step[1]+'</span></div>').join("")+'</div>';
+  const itemRows=Array.isArray(r.items)?r.items.map(x=>'<div>'+safe(x.name)+' × '+safe(x.quantity)+' · '+money(Number(x.price||0)*Number(x.quantity||0))+'</div>').join(""):"";
+  return '<article class="order"><div class="order-top"><div><div class="order-id">'+safe(r.orderNumber||r.id)+'</div><div class="order-date">'+safe(dateText(r))+'</div></div><span class="status '+safe(status)+'">'+safe(status.replace(/_/g," "))+'</span></div>'+timeline+'<div class="items">'+itemRows+'</div><div class="order-bottom"><span>Payment: '+safe(r.paymentStatus||"Pending verification")+'</span><strong>'+money(r.total)+'</strong></div><div class="order-actions"><button type="button" class="btn invoice-btn" data-invoice="'+safe(r.id)+'">Download / Print Invoice ↗</button></div></article>';
+ }).join("");
+}
 $("googleSignIn").addEventListener("click",async()=>{
  $("googleSignIn").disabled=true;feedback("Opening Google sign-in…",false);
- try{await signInWithPopup(auth,provider);}
- catch(error){feedback(error.message||"Google sign-in failed.");}
+ try{await signInWithPopup(auth,provider);}catch(error){feedback(error.message||"Google sign-in failed.");}
  finally{$("googleSignIn").disabled=false;}
 });
-$("findOrder").addEventListener("click",()=>{
- const user=auth.currentUser,orderId=$("orderId").value.trim();
- if(!user||!user.email){feedback("Please sign in with Google first.");return;}
- if(!orderId||orderId.length>48){feedback("Enter a valid order ID.");return;}
- if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
- $("ordersPanel").classList.remove("hidden");
- $("ordersList").innerHTML='<div class="empty">Looking up your order…</div>';
- const q=query(collection(db,"orders"),where("email","==",user.email.toLowerCase()),where("orderNumber","==",orderId));
- ordersUnsubscribe=onSnapshot(q,snap=>{
-  if(snap.empty){$("ordersList").innerHTML='<div class="empty">No matching order found for this Google account. Check the Order ID and the email used at checkout.</div>';return;}
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
-  $("ordersList").innerHTML=rows.map(r=>{
-   const steps=["pending","confirmed","packed","shipped","delivered"],status=String(r.status||"pending").toLowerCase(),index=steps.indexOf(status);
-   const track=status==="cancelled"?"":'<div class="track" aria-label="Order progress">'+steps.map((step,i)=>'<span class="'+(index>=0&&i<=index?"done":"")+'"></span>').join("")+'</div>';
-   const itemRows=Array.isArray(r.items)?r.items.map(x=>'<div>'+safe(x.name)+' × '+safe(x.quantity)+' · '+money(Number(x.price||0)*Number(x.quantity||0))+'</div>').join(""):"";
-   const date=r.createdAt?.toDate?.()?r.createdAt.toDate().toLocaleString("en-IN"):"Recently placed";
-   return '<article class="order"><div class="order-top"><div><div class="order-id">'+safe(r.orderNumber||r.id)+'</div><div class="order-date">'+safe(date)+'</div></div><span class="status '+safe(status)+'">'+safe(status)+'</span></div>'+track+'<div class="items">'+itemRows+'</div><div class="order-bottom"><span>Payment: '+safe(r.paymentStatus||"Pending verification")+'</span><strong>'+money(r.total)+'</strong></div></article>';
-  }).join("");
- },error=>{$("ordersList").innerHTML='<div class="empty">Could not load order. '+safe(error.message||"Please try again.")+'</div>';});
-});
 $("signOut").addEventListener("click",async()=>{if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}await signOut(auth);});
+$("ordersList").addEventListener("click",e=>{
+ const button=e.target.closest("[data-invoice]");if(!button)return;
+ const r=ordersById.get(button.dataset.invoice);if(!r)return;
+ const lines=Array.isArray(r.items)?r.items.map(x=>'<tr><td>'+safe(x.name)+'</td><td>'+safe(x.quantity)+'</td><td>'+money(x.price)+'</td><td>'+money(Number(x.price||0)*Number(x.quantity||0))+'</td></tr>').join(""):"";
+ const w=window.open("","_blank","width=850,height=700");if(!w){feedback("Please allow pop-ups to print your invoice.");return;}
+ w.document.write('<!doctype html><html><head><title>Invoice '+safe(r.orderNumber||r.id)+'</title><style>body{font:14px Arial,sans-serif;color:#20382d;padding:35px}h1{font-size:26px}small{color:#68766c}table{width:100%;border-collapse:collapse;margin-top:25px}th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}th{background:#f1f2eb}.total{text-align:right;font-size:20px;font-weight:bold;margin-top:25px}.meta{line-height:1.8;margin-top:20px}.foot{margin-top:45px;color:#68766c;font-size:11px}</style></head><body><h1>MADHAV BOOK DIPO</h1><small>Haldi, Ballia · Order Invoice</small><div class="meta"><b>Order ID:</b> '+safe(r.orderNumber||r.id)+'<br><b>Date:</b> '+safe(dateText(r))+'<br><b>Customer:</b> '+safe(r.customerName)+'<br><b>Mobile:</b> '+safe(r.phone)+'<br><b>Address:</b> '+safe([r.village,r.district,r.state,r.address].filter(Boolean).join(", "))+'<br><b>Status:</b> '+safe(r.status)+'<br><b>Payment:</b> '+safe(r.paymentStatus)+'</div><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>'+lines+'</tbody></table><div class="total">Total: '+money(r.total)+'</div><p class="foot">Thank you for shopping with Madhav Book Dipo.</p><script>window.onload=()=>window.print()<\/script></body></html>');
+ w.document.close();
+});
 onAuthStateChanged(auth,user=>{
  if(user&&user.email){
   $("loginPanel").classList.remove("hidden");$("googleSignIn").classList.add("hidden");$("orderLookup").classList.remove("hidden");
-  feedback("Signed in as "+user.email+". Enter your Order ID.",false);
+  feedback("Signed in as "+user.email+". Loading your order history…",false);
+  if(ordersUnsubscribe)ordersUnsubscribe();
+  $("ordersPanel").classList.remove("hidden");$("ordersList").innerHTML='<div class="empty">Loading your orders…</div>';
+  const q=query(collection(db,"orders"),where("email","==",user.email.toLowerCase()));
+  ordersUnsubscribe=onSnapshot(q,snap=>{
+   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+   renderOrders(rows);feedback(rows.length+" order"+(rows.length===1?"":"s")+" found · Live status updates on",false);
+  },error=>{$("ordersList").innerHTML='<div class="empty">Could not load orders. '+safe(error.message||"Please try again.")+'</div>';});
  }else{
   if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
   $("ordersPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");
-  $("googleSignIn").classList.remove("hidden");$("orderLookup").classList.add("hidden");
-  feedback("",false);
+  $("googleSignIn").classList.remove("hidden");$("orderLookup").classList.add("hidden");feedback("",false);
  }
-});
-</script>
+});</script>
 </body></html>
