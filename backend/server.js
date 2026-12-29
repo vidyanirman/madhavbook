@@ -1,4 +1,6 @@
 require("dotenv").config();
+const fs = require("node:fs");
+const path = require("node:path");
 const express = require("express");
 const cors = require("cors");
 const { rateLimit } = require("express-rate-limit");
@@ -8,6 +10,7 @@ const PORT = Number(process.env.PORT || 10000);
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "madhav-book-admin";
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+const STORE_KNOWLEDGE = fs.readFileSync(path.join(__dirname, "madhav-book-details.md"), "utf8");
 
 const allowedOrigins = new Set(
   (process.env.ALLOWED_ORIGINS || "https://madhavbookdipo.site,https://www.madhavbookdipo.site,https://vidyanirman.github.io")
@@ -103,13 +106,16 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
   try {
     if (!GROQ_API_KEY) return res.status(503).json({ error: "AI service is not configured yet." });
     const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+    const requestedLanguage = ["hinglish", "hindi", "english"].includes(req.body?.language) ? req.body.language : "hinglish";
+    const history = Array.isArray(req.body?.history) ? req.body.history.slice(-12).filter(item => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string").map(item => ({ role: item.role, content: item.content.slice(0, 700) })) : [];
     if (!message || message.length > 700) {
       return res.status(400).json({ error: "Please send a message between 1 and 700 characters." });
     }
 
     const catalogue = await getCatalogue();
     const messages = [
-      { role: "system", content: SYSTEM_PROMPT + "\n\nLIVE STORE CATALOGUE (JSON):\n" + JSON.stringify(catalogue) },
+      { role: "system", content: SYSTEM_PROMPT + "\n\nSTORE KNOWLEDGE:\n" + STORE_KNOWLEDGE + "\n\nSelected response language: " + requestedLanguage + ". Reply in this language only.\n\nLIVE STORE CATALOGUE (JSON):\n" + JSON.stringify(catalogue) },
+      ...history,
       { role: "user", content: message }
     ];
 
