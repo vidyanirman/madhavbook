@@ -86,21 +86,46 @@ document.getElementById('openCart').addEventListener('click',openCart);document.
 search.addEventListener('input',render);category.addEventListener('change',render);
 renderCart();
 </script>
+<script>
+let pensLoadTimer=setTimeout(()=>{
+ const current=grid.querySelector('.state');
+ if(current&&current.textContent.includes('Connecting to the live Pens collection')){
+  current.classList.add('error');
+  current.innerHTML='The Pens catalogue is taking longer than expected to respond. Please check your internet connection and refresh. If this continues, the Firebase connection needs checking.';
+ }
+},12000);
+</script>
 <script type="module">
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import {getFirestore,collection,getDocs,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const showPensError=message=>{
+ clearTimeout(pensLoadTimer);
+ console.error("Pens catalogue error:",message);
+ grid.innerHTML='<div class="state error">Pens could not load. '+escapeHtml(message||'Please check your internet connection and Firebase access, then refresh.')+'</div>';
+ document.getElementById('resultCount').textContent='Catalogue unavailable';
+};
+const applyPensSnapshot=snap=>{
+ pens=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.active!==false).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
+ clearTimeout(pensLoadTimer);
+ renderCategories();render();renderCart();
+};
 try{
- if(!window.MADHAV_FIREBASE_CONFIG)throw new Error("Firebase configuration is missing.");
+ if(!window.MADHAV_FIREBASE_CONFIG)throw new Error("Firebase configuration is missing. Check admin/config.js.");
  const app=getApps().length?getApp():initializeApp(window.MADHAV_FIREBASE_CONFIG);
  const db=getFirestore(app);
- onSnapshot(collection(db,"pens"),snap=>{
-  pens=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.active!==false).sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
-  renderCategories();render();renderCart();
- },error=>{
-  console.error("Pens catalogue listener failed:",error);
-  grid.innerHTML='<div class="state error">Could not load Pens from the live catalogue. '+escapeHtml(error.message||'Please refresh and try again.')+'</div>';
+ const pensRef=collection(db,"pens");
+ // Fetch existing items first so a refresh can render saved products immediately.
+ const firstLoad=await getDocs(pensRef);
+ applyPensSnapshot(firstLoad);
+ // Keep the portal synchronized with later Admin Panel changes.
+ onSnapshot(pensRef,applyPensSnapshot,error=>{
+  console.error("Pens live updates failed:",error);
+  if(!pens.length)showPensError(error.code==="permission-denied"?"Firestore read permission denied. Check the published rules for the /pens collection.":error.message);
  });
-}catch(error){console.error(error);grid.innerHTML='<div class="state error">Firebase could not start. '+escapeHtml(error.message)+'</div>'}
+}catch(error){
+ const message=error.code==="permission-denied"?"Firestore read permission denied. Check the published rules for the /pens collection.":error.code==="unavailable"?"Firebase is unavailable or the internet connection is offline.":error.message;
+ showPensError(message);
+}
 </script>
 <button id="madhavBackToTop" type="button" aria-label="Back to top" title="Back to top">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
