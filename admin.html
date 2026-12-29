@@ -245,7 +245,7 @@ async function optimizeImageForUpload(file){
 }
 async function deleteSupabaseImage(path){const user=auth.currentUser;if(!user||!ownerAllowed(user))throw new Error("Please sign in with the authorized owner account again.");const token=await user.getIdToken();const response=await fetch(SUPABASE_URL+"/storage/v1/object/"+SUPABASE_BUCKET,{method:"DELETE",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({prefixes:[path]})});if(!response.ok){let detail="";try{const body=await response.json();detail=body.message||body.error||JSON.stringify(body);}catch{}throw new Error("Supabase Storage "+response.status+(detail?": "+detail:""));}}
 const loginView=$("#loginView"),adminView=$("#adminView"),loginForm=$("#loginForm"),loginButton=$("#loginButton"),loginMessage=$("#loginMessage"),setupStatus=$("#setupStatus"),tableWrap=$("#tableWrap"),editor=$("#editor");
-let activeSection="orders", verifiedUid=null, verificationPromise=null, ordersUnsubscribe=null, recordsUnsubscribe=null, seededCollections=new Set();
+let activeSection="orders", verifiedUid=null, verificationPromise=null, ordersUnsubscribe=null, recordsUnsubscribe=null, overviewUnsubscribes=[], seededCollections=new Set();
 const pendingImageUploads=new Set();
 const permanentlyRemovedProductNames=new Set(["pentonic g-rt retractable gel pen","pentonic clr transparent ball pen","linc pentonic ball pen"]);
 const sections={
@@ -315,8 +315,52 @@ $("#resetButton").addEventListener("click",async()=>{const email=$("#email").val
 $("#signOutButton").addEventListener("click",()=>signOut(auth));
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));loadSection(b.dataset.section);if(window.innerWidth<980)b.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});window.scrollTo({top:0,behavior:"smooth"});}));
 $("#addButton").addEventListener("click",()=>openEditor());
+
+function formatOverviewMoney(value){return "₹"+Number(value||0).toLocaleString("en-IN",{maximumFractionDigits:2});}
+function renderOverview(data){
+ const activeCount=["products","books","pens","playingItems"].reduce((n,k)=>n+(data[k]||[]).filter(x=>x.active!==false).length,0);
+ const orders=(data.orders||[]).filter(x=>x.isArchived!==true);
+ const pending=orders.filter(x=>!["delivered","cancelled"].includes(String(x.status||"pending").toLowerCase()));
+ const delivered=orders.filter(x=>String(x.status||"").toLowerCase()==="delivered");
+ const earnings=delivered.reduce((n,x)=>n+Number(x.total||0),0);
+ const pendingValue=pending.reduce((n,x)=>n+Number(x.total||0),0);
+ const now=new Date(),monthOrders=orders.filter(x=>{const d=x.createdAt?.toDate?.();return d&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
+ const monthSales=monthOrders.reduce((n,x)=>n+Number(x.total||0),0);
+ const popular={};orders.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{const name=String(i.name||"Unnamed product");popular[name]=(popular[name]||0)+Number(i.quantity||1);}));
+ const top=Object.entries(popular).sort((a,b)=>b[1]-a[1])[0];
+ const daily={};orders.forEach(o=>{const d=o.createdAt?.toDate?.();if(d){const k=d.toLocaleDateString("en-IN",{day:"2-digit",month:"short"});daily[k]=(daily[k]||0)+Number(o.total||0);}});
+ const recent=Object.entries(daily).slice(-7).reverse(),maxBar=Math.max(1,...recent.map(x=>x[1]));
+ const report=recent.length?'<div class="overview-report"><h3>Recent sales report</h3><div class="overview-bars">'+recent.map(([day,val])=>'<div class="overview-bar-row"><span>'+safe(day)+'</span><div><i style="width:'+Math.max(3,val/maxBar*100)+'%"></i></div><b>'+formatOverviewMoney(val)+'</b></div>').join("")+'</div><small>Daily order value based on order dates. This is an order report, not a payment settlement statement.</small></div>':'<div class="overview-report"><h3>Recent sales report</h3><p class="muted">Sales report will appear when dated orders are received.</p></div>';
+ tableWrap.innerHTML='<div class="overview-grid">'+
+ '<article class="overview-card"><span>Total earnings</span><strong>'+formatOverviewMoney(earnings)+'</strong><small>Delivered orders only</small></article>'+
+ '<article class="overview-card"><span>Total products</span><strong>'+activeCount.toLocaleString("en-IN")+'</strong><small>Active Products, Books, Pens & Playing Items</small></article>'+
+ '<article class="overview-card"><span>Total orders</span><strong>'+orders.length.toLocaleString("en-IN")+'</strong><small>Excludes archived orders</small></article>'+
+ '<article class="overview-card"><span>Pending orders</span><strong>'+pending.length.toLocaleString("en-IN")+'</strong><small>Awaiting completion · '+formatOverviewMoney(pendingValue)+'</small></article>'+
+ '<article class="overview-card"><span>This month sales</span><strong>'+formatOverviewMoney(monthSales)+'</strong><small>'+monthOrders.length+' orders this month</small></article>'+
+ '<article class="overview-card"><span>Popular product</span><strong class="overview-popular">'+(top?safe(top[0]):"—")+'</strong><small>'+(top?top[1]+" units in recorded orders":"No product orders yet")+'</small></article></div>'+report+
+ '<p class="overview-note">Earnings are calculated from orders marked <b>Delivered</b>. Pending order value is shown separately. Product count includes active items only.</p>';
+}
+function loadOverview(){
+ const data={products:[],books:[],pens:[],playingItems:[],orders:[]};
+ overviewUnsubscribes=["products","books","pens","playingItems","orders"].map(key=>onSnapshot(collection(db,key),snap=>{
+  if(activeSection!=="overview")return;
+  data[key]=snap.docs.map(d=>({id:d.id,...d.data()}));renderOverview(data);
+ },error=>{if(activeSection==="overview")tableWrap.innerHTML='<div class="empty error-text">Could not load overview data: '+safe(error.message)+'</div>';}));
+}
+
 async function loadSection(section){
- activeSection=section;const meta=sections[section];
+ activeSection=section;
+ if(ordersUnsubscribe){ordersUnsubscribe();ordersUnsubscribe=null;}
+ if(recordsUnsubscribe){recordsUnsubscribe();recordsUnsubscribe=null;}
+ overviewUnsubscribes.forEach(unsub=>unsub());overviewUnsubscribes=[];
+ if(section==="overview"){
+  $("#sectionTitle").textContent="Overview";
+  $("#sectionDescription").textContent="Live store performance, earnings, inventory and sales reports.";
+  $("#addButton").hidden=true;editor.hidden=true;
+  tableWrap.innerHTML='<div class="empty">Loading live business overview…</div>';
+  loadOverview();return;
+ }
+ const meta=sections[section];
  $("#sectionTitle").textContent=section==="orders"?"Orders":meta.title;
  $("#sectionDescription").textContent=section==="orders"?"Live customer orders from website checkout. Update order and payment status here.":meta.desc;
  $("#addButton").hidden=section==="orders";if(meta)$("#addButton").textContent=meta.add;
@@ -398,7 +442,28 @@ function renderOrders(rows){
   const items=Array.isArray(order.items)?order.items.map(x=>'<tr><td>'+safe(x.name||"Item")+'</td><td>'+safe(x.quantity??1)+'</td><td>₹'+safe(x.price??0)+'</td><td>₹'+safe(Number(x.price||0)*Number(x.quantity||0))+'</td></tr>').join(""):'';
   const fullAddress=[order.address,order.village,order.district,order.state].filter(Boolean).map(safe).join(", ");
   popup.document.open();
-  popup.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Order receipt · '+safe(order.orderNumber||order.id)+'</title><style>*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#26352a;margin:0;padding:34px;background:#fff}main{max-width:760px;margin:auto;border:1px solid #e5dccd;padding:30px;border-radius:12px}header{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #b78a4b;padding-bottom:18px}h1{font-size:25px;margin:0 0 6px;color:#263b2b}h2{font-size:16px;margin:25px 0 10px}.muted{color:#777;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}.box{background:#faf7f0;border:1px solid #eee5d6;padding:13px;border-radius:8px;line-height:1.7;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #eee5d6}th{background:#f8f4eb;font-size:11px;text-transform:uppercase}.total{text-align:right;font-size:20px;font-weight:bold;margin-top:20px}.foot{border-top:1px solid #eee5d6;margin-top:28px;padding-top:13px;color:#777;font-size:11px}@media(max-width:560px){body{padding:10px}main{padding:16px}.grid{grid-template-columns:1fr}header{display:block}}@media print{body{padding:0}main{border:0;padding:0;max-width:none}.no-print{display:none}}</style></head><body><main><header><div><h1>Madhav Book Dipo</h1><div class="muted">Order receipt · Customer copy</div></div><div style="text-align:right"><b>Order '+safe(order.orderNumber||order.id)+'</b><div class="muted">'+safe(date)+'</div></div></header><div class="grid"><section><h2>Customer information</h2><div class="box"><b>'+safe(order.customerName||"—")+'</b><br>Phone: '+safe(order.phone||order.mobile||"—")+'<br>Email: '+safe(order.email||"—")+'</div></section><section><h2>Delivery address</h2><div class="box">'+(fullAddress||"Address not provided")+'</div></section></div><h2>Order items</h2><table><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>'+(items||'<tr><td colspan="4">Item details unavailable</td></tr>')+'</tbody></table><div class="total">Order total: ₹'+safe(order.total??0)+'</div><div class="grid"><section><h2>Payment information</h2><div class="box">Method: '+safe(order.paymentMethod||"—")+'<br>Status: '+safe(order.paymentStatus||"—")+'<br>UTR / reference: '+safe(order.utr||"—")+'</div></section><section><h2>Order status</h2><div class="box">'+safe(order.status||"pending")+'</div></section></div><div class="foot">This is an order receipt generated from the website order details. It is not a GST tax invoice.</div><p class="no-print"><button onclick="window.print()">Print / Save as PDF</button></p></main></body></html>');
+  popup.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Order receipt · '+safe(order.orderNumber||order.id)+'</title><style>*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#26352a;margin:0;padding:34px;background:#fff}main{max-width:760px;margin:auto;border:1px solid #e5dccd;padding:30px;border-radius:12px}header{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #b78a4b;padding-bottom:18px}h1{font-size:25px;margin:0 0 6px;color:#263b2b}h2{font-size:16px;margin:25px 0 10px}.muted{color:#777;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}.box{background:#faf7f0;border:1px solid #eee5d6;padding:13px;border-radius:8px;line-height:1.7;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #eee5d6}th{background:#f8f4eb;font-size:11px;text-transform:uppercase}.total{text-align:right;font-size:20px;font-weight:bold;margin-top:20px}.foot{border-top:1px solid #eee5d6;margin-top:28px;padding-top:13px;color:#777;font-size:11px}@media(max-width:560px){body{padding:10px}main{padding:16px}.grid{grid-template-columns:1fr}header{display:block}}@media print{body{padding:0}main{border:0;padding:0;max-width:none}.no-print{display:none}}</style>
+<style id="madhav-live-overview-dashboard">
+.overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:4px 0 18px}
+.overview-card{min-width:0;background:linear-gradient(145deg,#fffdf8,#faf5e9);border:1px solid #e9dfcf;border-radius:15px;padding:19px;box-shadow:0 8px 24px #263b2a08}
+.overview-card span,.overview-card small{display:block;color:#777568;font-size:11px;font-weight:700}
+.overview-card strong{display:block;color:#263b2b;font-size:27px;line-height:1.25;margin:10px 0 7px;overflow-wrap:anywhere}
+.overview-card small{font-weight:500;line-height:1.5}
+.overview-card .overview-popular{font-size:17px}
+.overview-report{background:#fffdf8;border:1px solid #e9dfcf;border-radius:15px;padding:19px;margin-top:14px}
+.overview-report h3{font:700 17px "DM Sans",sans-serif;color:#263b2b;margin:0 0 16px}
+.overview-bars{display:grid;gap:12px}
+.overview-bar-row{display:grid;grid-template-columns:66px minmax(40px,1fr) auto;align-items:center;gap:10px;font-size:11px;color:#6d6a5d}
+.overview-bar-row>div{height:9px;border-radius:20px;background:#f0eadf;overflow:hidden}
+.overview-bar-row i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#b78a4b,#d7b778)}
+.overview-bar-row b{color:#263b2b;font-size:11px;white-space:nowrap}
+.overview-report>small{display:block;color:#8a8578;margin-top:14px;line-height:1.5}
+.overview-note{font-size:11px;line-height:1.6;color:#777568;margin:14px 2px 0}
+@media(max-width:760px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.overview-card{padding:15px}.overview-card strong{font-size:23px}}
+@media(max-width:390px){.overview-grid{grid-template-columns:1fr}}
+</style>
+
+</head><body><main><header><div><h1>Madhav Book Dipo</h1><div class="muted">Order receipt · Customer copy</div></div><div style="text-align:right"><b>Order '+safe(order.orderNumber||order.id)+'</b><div class="muted">'+safe(date)+'</div></div></header><div class="grid"><section><h2>Customer information</h2><div class="box"><b>'+safe(order.customerName||"—")+'</b><br>Phone: '+safe(order.phone||order.mobile||"—")+'<br>Email: '+safe(order.email||"—")+'</div></section><section><h2>Delivery address</h2><div class="box">'+(fullAddress||"Address not provided")+'</div></section></div><h2>Order items</h2><table><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>'+(items||'<tr><td colspan="4">Item details unavailable</td></tr>')+'</tbody></table><div class="total">Order total: ₹'+safe(order.total??0)+'</div><div class="grid"><section><h2>Payment information</h2><div class="box">Method: '+safe(order.paymentMethod||"—")+'<br>Status: '+safe(order.paymentStatus||"—")+'<br>UTR / reference: '+safe(order.utr||"—")+'</div></section><section><h2>Order status</h2><div class="box">'+safe(order.status||"pending")+'</div></section></div><div class="foot">This is an order receipt generated from the website order details. It is not a GST tax invoice.</div><p class="no-print"><button onclick="window.print()">Print / Save as PDF</button></p></main></body></html>');
   popup.document.close();popup.focus();setTimeout(()=>popup.print(),350);
  }));
 }
@@ -570,7 +635,7 @@ a:focus-visible, button:focus-visible,
 <button id="resetButton" class="text-button" type="button">Forgot password?</button><p id="loginMessage" class="message" role="status" aria-live="polite"></p><div class="foot">Firebase Authentication · Owner UID verification</div></div></section>
 <section id="adminView" hidden><div class="welcome-row"><div><div class="eyebrow">OWNER DASHBOARD</div><h1>Good to see you.</h1><p id="ownerEmail" class="muted"></p></div><button id="signOutButton" class="secondary small">Sign out</button></div>
 <div id="globalMessage" class="notice" hidden></div>
-<nav class="tabs" aria-label="Admin sections"><button class="tab" data-section="products">Products</button><button class="tab" data-section="books">Books</button><button class="tab" data-section="pens">Pens</button><button class="tab" data-section="playingItems">Playing Items</button><button class="tab" data-section="categories">Categories</button><button class="tab active" data-section="orders">Orders</button><button class="tab" data-section="portals">Portals</button><button class="tab" data-section="coupons">Coupons</button><button class="tab" data-section="reviews">Reviews</button></nav>
+<nav class="tabs" aria-label="Admin sections"><button class="tab" data-section="products">Products</button><button class="tab" data-section="books">Books</button><button class="tab" data-section="overview">Overview</button><button class="tab" data-section="pens">Pens</button><button class="tab" data-section="playingItems">Playing Items</button><button class="tab" data-section="categories">Categories</button><button class="tab active" data-section="orders">Orders</button><button class="tab" data-section="portals">Portals</button><button class="tab" data-section="coupons">Coupons</button><button class="tab" data-section="reviews">Reviews</button></nav>
 <section class="panel workspace"><div class="section-head"><div><div class="eyebrow">MANAGE STORE</div><h2 id="sectionTitle">Orders</h2><p id="sectionDescription" class="muted">Live customer orders from website checkout. Update order and payment status here.</p></div><button id="addButton" class="primary small" hidden>＋ Add product</button></div><div id="editor" class="editor" hidden></div><div id="tableWrap" class="table-wrap"><div class="empty">Loading orders…</div></div></section>
 <p class="dashboard-foot">Photos are stored in Supabase Storage; catalogue details are saved in Firebase Firestore.</p></section></main></body>
 </html>
