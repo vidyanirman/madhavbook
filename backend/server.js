@@ -7,7 +7,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 10000);
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "madhav-book-admin";
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
 
 const allowedOrigins = new Set(
   (process.env.ALLOWED_ORIGINS || "https://madhavbookdipo.site,https://www.madhavbookdipo.site,https://vidyanirman.github.io")
@@ -15,6 +15,8 @@ const allowedOrigins = new Set(
 );
 
 app.disable("x-powered-by");
+// Render runs behind a trusted reverse proxy; trust only the nearest proxy.
+app.set("trust proxy", 1);
 app.use(cors({
   origin(origin, callback) {
     if (!origin || allowedOrigins.has(origin)) return callback(null, true);
