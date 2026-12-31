@@ -1545,41 +1545,6 @@ main > .welcome-banner{
 .madhav-hero-bg-layer{display:none!important}
 </style>
 
-<style id="madhav-text-entry-transitions">
-@keyframes madhavTextEntry {
-  from { opacity: .01; transform: translateY(9px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-body.madhav-text-entry-ready main h1,
-body.madhav-text-entry-ready main h2,
-body.madhav-text-entry-ready main h3,
-body.madhav-text-entry-ready main h4,
-body.madhav-text-entry-ready main p,
-body.madhav-text-entry-ready main a,
-body.madhav-text-entry-ready main button,
-body.madhav-text-entry-ready main label,
-body.madhav-text-entry-ready main li,
-body.madhav-text-entry-ready main small,
-body.madhav-text-entry-ready main strong {
-  animation: madhavTextEntry .55s cubic-bezier(.22,.61,.36,1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  body.madhav-text-entry-ready main h1,
-  body.madhav-text-entry-ready main h2,
-  body.madhav-text-entry-ready main h3,
-  body.madhav-text-entry-ready main h4,
-  body.madhav-text-entry-ready main p,
-  body.madhav-text-entry-ready main a,
-  body.madhav-text-entry-ready main button,
-  body.madhav-text-entry-ready main label,
-  body.madhav-text-entry-ready main li,
-  body.madhav-text-entry-ready main small,
-  body.madhav-text-entry-ready main strong {
-    animation: none !important;
-  }
-}
-</style>
-
 </head>
 <body>
 <div class="topline">YOUR NEIGHBOURHOOD STATIONERY DESTINATION <span>✦</span></div>
@@ -2335,19 +2300,5 @@ form.addEventListener('submit',async e=>{e.preventDefault();const message=input.
 
 
 
-
-<script id="madhav-text-entry-transitions-script">
-(function () {
-  function enableTextEntry() {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    document.body.classList.add('madhav-text-entry-ready');
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', enableTextEntry, { once: true });
-  } else {
-    enableTextEntry();
-  }
-})();
-</script>
 
 </body></html>
