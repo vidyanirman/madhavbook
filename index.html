@@ -1618,8 +1618,10 @@ main > .welcome-banner .welcome-glass{
 <a class="portal portal-play" href="playing-items.html"><span class="portal-num">04 / COLLECTION</span><div class="portal-foot"><div><h3>Playing Items</h3><p>Fun picks, games & playtime essentials</p></div><span class="round-arrow">↗</span></div></a>
 </div></section>
 
-
-
+<section id="madhav-recently-viewed" hidden aria-label="Recently viewed products">
+ <div class="recent-head"><div><small>YOUR RECENT PICKS</small><h2>Recently viewed</h2></div><button class="recent-clear" type="button" id="madhavClearRecent">Clear history</button></div>
+ <div class="recent-grid" id="madhavRecentGrid"></div>
+</section>
 
 <section class="catalog-section" id="productCatalog">
  <div class="catalog-wrap">
@@ -2303,10 +2305,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();const message=input.
 #madhav-recently-viewed .recent-copy small{display:block;margin-top:6px;font:700 12px Manrope,sans-serif;color:#315a45}
 @media(max-width:700px){#madhav-recently-viewed{width:calc(100% - 24px);margin-bottom:55px}#madhav-recently-viewed .recent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#madhav-recently-viewed .recent-card{gap:8px;padding:8px}#madhav-recently-viewed .recent-card img,#madhav-recently-viewed .recent-placeholder{width:45px;height:45px;flex-basis:45px}}
 </style>
-<section id="madhav-recently-viewed" hidden aria-label="Recently viewed products">
- <div class="recent-head"><div><small>YOUR RECENT PICKS</small><h2>Recently viewed</h2></div><button class="recent-clear" type="button" id="madhavClearRecent">Clear history</button></div>
- <div class="recent-grid" id="madhavRecentGrid"></div>
-</section>
+
 <script id="madhav-recently-viewed-script">
 (()=> {
  const grid=document.getElementById('productGrid'),section=document.getElementById('madhav-recently-viewed'),host=document.getElementById('madhavRecentGrid');
