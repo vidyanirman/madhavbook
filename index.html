@@ -1769,12 +1769,22 @@ function openProductDetail(id){
 }
 function hideProductDetail(){
  detailOverlay.classList.remove('open');detailOverlay.setAttribute('aria-hidden','true');syncOrderModalLock();
- const restoreY=detailReturnScrollY,styles=detailBodyStyles;
+ const restoreY=Math.max(0,detailReturnScrollY||0),styles=detailBodyStyles,root=document.documentElement;
+ // Restore the exact catalogue position without triggering the site's global smooth-scroll animation.
+ root.style.setProperty('scroll-behavior','auto','important');
  if(styles){document.body.style.position=styles.position;document.body.style.top=styles.top;document.body.style.left=styles.left;document.body.style.right=styles.right;document.body.style.width=styles.width;document.body.style.overflow=styles.overflow;}
- document.documentElement.style.scrollBehavior='auto';
- window.scrollTo(0,restoreY);document.documentElement.scrollTop=restoreY;document.body.scrollTop=restoreY;
- requestAnimationFrame(()=>{window.scrollTo(0,restoreY);document.documentElement.scrollTop=restoreY;});
- setTimeout(()=>{window.scrollTo(0,restoreY);document.documentElement.scrollTop=restoreY;history.scrollRestoration=detailPreviousScrollRestoration;document.documentElement.style.scrollBehavior='';detailBodyStyles=null;},120);
+ const restorePosition=()=>{
+  window.scrollTo({top:restoreY,left:0,behavior:'instant'});
+  root.scrollTop=restoreY;document.body.scrollTop=restoreY;
+ };
+ restorePosition();
+ requestAnimationFrame(()=>{restorePosition();requestAnimationFrame(restorePosition);});
+ window.setTimeout(()=>{
+  restorePosition();
+  history.scrollRestoration=detailPreviousScrollRestoration;
+  root.style.removeProperty('scroll-behavior');
+  detailBodyStyles=null;
+ },250);
 }
 function closeProductDetail(){
  if(!detailOverlay.classList.contains('open'))return;
